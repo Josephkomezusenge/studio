@@ -30,6 +30,11 @@ export function ProfileContent({ initialBalance, billingHistory, onRefreshData, 
                         initialBalance={initialBalance}
                         loading={loading}
                     />
+                    <BillingHistory 
+                        history={billingHistory}
+                        loading={loading}
+                        onBillDeleted={onRefreshData}
+                    />
                     <Card>
                         <CardHeader>
                             <CardTitle>Daily Consumption</CardTitle>
@@ -39,11 +44,6 @@ export function ProfileContent({ initialBalance, billingHistory, onRefreshData, 
                             <DailyConsumptionChart />
                         </CardContent>
                     </Card>
-                    <BillingHistory 
-                        history={billingHistory}
-                        loading={loading}
-                        onBillDeleted={onRefreshData}
-                    />
                 </div>
                 <div className="space-y-6">
                     <UsageStatistics />
