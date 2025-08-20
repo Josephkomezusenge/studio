@@ -3,7 +3,7 @@
 
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Banknote, Package, ShieldAlert, Users } from "lucide-react"
+import { Banknote, ChevronDown, Package, ShieldAlert, Users } from "lucide-react"
 import { ConsumptionChart } from "./consumption-chart"
 import { RecentIncidents } from "./recent-incidents"
 import { TheftMap } from "./theft-map"
@@ -12,6 +12,9 @@ import { useEffect, useState } from "react"
 import { getDashboardStats, DashboardStats, getRecentIncidents, Incident } from "@/services/consumer-data"
 import { Skeleton } from "../ui/skeleton"
 import { format } from "date-fns"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../ui/dropdown-menu"
+import jsPDF from "jspdf"
+import "jspdf-autotable"
 
 function StatCard({ title, value, change, icon, loading }: { title: string, value: string, change: string, icon: React.ReactNode, loading: boolean }) {
     return (
@@ -52,7 +55,7 @@ export function DashboardContent() {
         fetchData();
     }, []);
     
-    const handleDownloadReport = async () => {
+    const handleDownloadReport = async (formatType: 'csv' | 'pdf') => {
         setIsDownloading(true);
         const incidents = await getRecentIncidents(1000); // Fetch all incidents
 
@@ -69,37 +72,56 @@ export function DashboardContent() {
             "Resolution Date",
             "Report"
         ];
-
+        
         const rows = incidents.map(incident => [
-            `"${incident.id}"`,
-            `"${incident.consumerName || ''}"`,
-            `"${incident.meterId}"`,
-            `"${incident.location}"`,
-            `"${incident.date}"`,
-            `"${incident.status}"`,
-            `"${incident.assignedTechnician || 'N/A'}"`,
-            `"${incident.assignmentDate ? format(new Date(incident.assignmentDate), 'PPpp') : 'N/A'}"`,
-            `"${incident.resolutionDeadline ? format(new Date(incident.resolutionDeadline), 'PPpp') : 'N/A'}"`,
-            `"${incident.resolutionDate ? format(new Date(incident.resolutionDate), 'PPpp') : 'N/A'}"`,
-            `"${incident.report.replace(/"/g, '""')}"`
+            incident.id,
+            incident.consumerName || '',
+            incident.meterId,
+            incident.location,
+            incident.date,
+            incident.status,
+            incident.assignedTechnician || 'N/A',
+            incident.assignmentDate ? format(new Date(incident.assignmentDate), 'PPpp') : 'N/A',
+            incident.resolutionDeadline ? format(new Date(incident.resolutionDeadline), 'PPpp') : 'N/A',
+            incident.resolutionDate ? format(new Date(incident.resolutionDate), 'PPpp') : 'N/A',
+            // Clean up the report string for CSV and PDF
+            incident.report.replace(/"/g, '""').replace(/\n/g, ' ')
         ]);
+        
+        const fileName = `KwezaPower_Incidents_Report_${new Date().toISOString().split('T')[0]}`;
 
-        const csvContent = [
-            headers.join(','),
-            ...rows.map(row => row.join(','))
-        ].join('\n');
+        if (formatType === 'csv') {
+            const csvContent = [
+                headers.join(','),
+                ...rows.map(row => row.map(field => `"${field}"`).join(','))
+            ].join('\n');
 
-        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-        const link = document.createElement("a");
-        if (link.href) {
-            URL.revokeObjectURL(link.href);
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement("a");
+            const url = URL.createObjectURL(blob);
+            link.setAttribute("href", url);
+            link.setAttribute("download", `${fileName}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        } else if (formatType === 'pdf') {
+            const doc = new jsPDF({ orientation: "landscape" });
+            
+            doc.text("Kweza Power Incidents Report", 14, 16);
+            
+            (doc as any).autoTable({
+                head: [headers],
+                body: rows,
+                startY: 20,
+                styles: { fontSize: 8 },
+                headStyles: { fillColor: [22, 163, 74] },
+                margin: { top: 10 }
+            });
+
+            doc.save(`${fileName}.pdf`);
         }
-        const url = URL.createObjectURL(blob);
-        link.setAttribute("href", url);
-        link.setAttribute("download", `KwezaPower_Incidents_Report_${new Date().toISOString().split('T')[0]}.csv`);
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
+        
         setIsDownloading(false);
     };
 
@@ -111,9 +133,22 @@ export function DashboardContent() {
                 </h1>
                 <div className="flex items-center space-x-2">
                     <CalendarDateRangePicker />
-                    <Button onClick={handleDownloadReport} disabled={isDownloading}>
-                        {isDownloading ? 'Downloading...' : 'Download Report'}
-                    </Button>
+                     <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button disabled={isDownloading}>
+                                {isDownloading ? 'Downloading...' : 'Download Report'}
+                                <ChevronDown className="ml-2 h-4 w-4" />
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent>
+                            <DropdownMenuItem onSelect={() => handleDownloadReport('csv')}>
+                                Download as CSV
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onSelect={() => handleDownloadReport('pdf')}>
+                                Download as PDF
+                            </DropdownMenuItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
                 </div>
             </div>
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
