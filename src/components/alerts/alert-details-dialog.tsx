@@ -135,60 +135,42 @@ export function AlertDetailsDialog({ incident, isOpen, onClose, onUpdateIncident
                   </div>
                 </div>
 
-                {/* Resolution Section */}
-                <div>
-                   <h3 className="font-semibold text-lg flex items-center gap-2 mb-2">
-                        {incident.status === 'Resolved' ? <CheckCircle className="text-green-500"/> : <Wrench className="text-primary"/>}
-                        {incident.status === 'Resolved' ? 'Issue Resolved' : 'Resolution Status'}
-                    </h3>
-                    <div className="p-4 border rounded-lg space-y-4">
-                        {incident.status !== 'Resolved' && (
+                {/* Resolution Section (conditionally rendered) */}
+                {incident.status === 'Resolved' && incident.resolution && (
+                   <div>
+                    <h3 className="font-semibold text-lg flex items-center gap-2 mb-2">
+                            <CheckCircle className="text-green-500"/>
+                            Issue Resolved
+                        </h3>
+                        <div className="p-4 border rounded-lg space-y-4">
                             <div className="space-y-2">
-                                <Label>Technician Progress Notes</Label>
-                                <Textarea readOnly value={incident.progressNotes || "Technician has been dispatched and is en route to the location. Initial assessment will be provided upon arrival."} rows={4} className="bg-muted" />
-                                <div className="flex justify-end">
-                                    <Button onClick={handleMarkAsResolved}>Mark as Resolved</Button>
+                                <Label>Final Technician Report</Label>
+                                <Textarea readOnly value={incident.resolution.details} rows={4} className="bg-muted" />
+                            </div>
+                            <div className="grid grid-cols-2 gap-4">
+                                <div className="space-y-2">
+                                    <Label>Before Photo</Label>
+                                    <div className="relative w-full h-40 rounded-md overflow-hidden bg-muted">
+                                    <Image src={incident.resolution.beforePhotoUrl} alt="Before resolution" layout="fill" objectFit="cover" data-ai-hint="damaged meter" />
+                                    </div>
+                                </div>
+                                <div className="space-y-2">
+                                    <Label>After Photo</Label>
+                                    <div className="relative w-full h-40 rounded-md overflow-hidden bg-muted">
+                                    <Image src={incident.resolution.afterPhotoUrl} alt="After resolution" layout="fill" objectFit="cover" data-ai-hint="repaired meter" />
+                                    </div>
                                 </div>
                             </div>
-                        )}
-                        
-                        {incident.status === 'Resolved' && incident.resolution ? (
-                            <>
-                               <div className="space-y-2">
-                                 <Label>Final Technician Report</Label>
-                                 <Textarea readOnly value={incident.resolution.details} rows={4} className="bg-muted" />
-                               </div>
-                               <div className="grid grid-cols-2 gap-4">
-                                    <div className="space-y-2">
-                                        <Label>Before Photo</Label>
-                                        <div className="relative w-full h-40 rounded-md overflow-hidden bg-muted">
-                                        <Image src={incident.resolution.beforePhotoUrl} alt="Before resolution" layout="fill" objectFit="cover" data-ai-hint="damaged meter" />
-                                        </div>
-                                    </div>
-                                    <div className="space-y-2">
-                                        <Label>After Photo</Label>
-                                        <div className="relative w-full h-40 rounded-md overflow-hidden bg-muted">
-                                        <Image src={incident.resolution.afterPhotoUrl} alt="After resolution" layout="fill" objectFit="cover" data-ai-hint="repaired meter" />
-                                        </div>
-                                    </div>
-                               </div>
-                            </>
-                        ) : (
-                             incident.status !== 'Resolved' && (
-                                <div className="text-center text-sm text-muted-foreground py-8">
-                                    <p>Awaiting technician report and resolution details.</p>
-                                </div>
-                             )
-                        )}
+                        </div>
                     </div>
-                </div>
+                )}
               </div>
             )}
             
             {activeView === 'assign' && (
                 <div>
                     <h3 className="font-semibold text-lg flex items-center gap-2 mb-2"><UserCheck className="text-primary"/> Dispatch Center</h3>
-                     <div className="p-4 border rounded-lg">
+                     <div className="p-4 border rounded-lg space-y-4">
                          {assignmentComplete ? (
                             <div className="p-4 bg-green-100 dark:bg-green-900/50 border border-green-200 dark:border-green-800 rounded-md text-center">
                                 <p className="text-green-800 dark:text-green-200 font-medium">Technician Assigned</p>
@@ -216,6 +198,19 @@ export function AlertDetailsDialog({ incident, isOpen, onClose, onUpdateIncident
                               </Button>
                             </div>
                          )}
+
+                        <div className="mt-4 pt-4 border-t">
+                             <h4 className="font-medium mb-2">Technician Actions</h4>
+                             <p className="text-sm text-muted-foreground mb-3">Once on site, the technician can provide progress notes or mark the issue as resolved.</p>
+                             <div className="space-y-2">
+                                <Label>Progress Notes</Label>
+                                <Textarea readOnly value={incident.progressNotes || (incident.status.startsWith('Technician Assigned') ? "Technician has been dispatched and is en route to the location. Initial assessment will be provided upon arrival." : "Awaiting technician assignment.")} rows={4} className="bg-muted" />
+                            </div>
+                             <div className="flex justify-end mt-4">
+                                <Button onClick={handleMarkAsResolved} disabled={incident.status === 'Resolved' || !incident.assignedTechnician}>Mark as Resolved</Button>
+                            </div>
+                        </div>
+
                     </div>
                 </div>
             )}
