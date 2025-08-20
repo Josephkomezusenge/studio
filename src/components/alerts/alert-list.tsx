@@ -60,7 +60,7 @@ export function AlertList() {
   const filteredIncidents = (status: Incident['status'] | 'All' | 'Technician Assigned' | 'In Progress') => {
     if (status === 'All') return incidents;
     if (status === 'Technician Assigned') return incidents.filter(incident => incident.status.startsWith('Technician Assigned'));
-    if (status === 'In Progress') return incidents.filter(incident => incident.status === 'In Progress' || incident.status.startsWith('Technician Assigned'));
+    if (status === 'In Progress') return incidents.filter(incident => (incident.status === 'In Progress' || incident.status.startsWith('Technician Assigned')) && incident.assignedTechnician);
     return incidents.filter(incident => incident.status === status);
   }
 
@@ -71,7 +71,6 @@ export function AlertList() {
           <TableHead>Case ID</TableHead>
           <TableHead>Consumer ID</TableHead>
           <TableHead>Location</TableHead>
-          <TableHead>Severity</TableHead>
           <TableHead>Date</TableHead>
           <TableHead>Status</TableHead>
           <TableHead>
@@ -85,9 +84,6 @@ export function AlertList() {
             <TableCell className="font-medium">{incident.id}</TableCell>
             <TableCell>{incident.consumerId}</TableCell>
             <TableCell>{incident.location}</TableCell>
-            <TableCell>
-              <Badge variant={getBadgeVariant(incident.severity)}>{incident.severity}</Badge>
-            </TableCell>
             <TableCell>{incident.date}</TableCell>
              <TableCell>{incident.status}</TableCell>
             <TableCell>
@@ -122,13 +118,13 @@ export function AlertList() {
         <Table>
           <TableHeader>
             <TableRow>
-              {[...Array(7)].map((_, i) => <TableHead key={i}><Skeleton className="h-5 w-full" /></TableHead>)}
+              {[...Array(6)].map((_, i) => <TableHead key={i}><Skeleton className="h-5 w-full" /></TableHead>)}
             </TableRow>
           </TableHeader>
           <TableBody>
             {[...Array(5)].map((_, i) => (
               <TableRow key={i}>
-                {[...Array(7)].map((_, j) => <TableCell key={j}><Skeleton className="h-5 w-full" /></TableCell>)}
+                {[...Array(6)].map((_, j) => <TableCell key={j}><Skeleton className="h-5 w-full" /></TableCell>)}
               </TableRow>
             ))}
           </TableBody>

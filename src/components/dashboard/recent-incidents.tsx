@@ -33,17 +33,6 @@ export function RecentIncidents() {
     fetchIncidents()
   }, [])
 
-  const getBadgeVariant = (severity: string): "destructive" | "secondary" | "default" => {
-    switch (severity) {
-      case "High":
-        return "destructive"
-      case "Medium":
-        return "secondary"
-      default:
-        return "default"
-    }
-  }
-
   return (
     <Card>
       <CardHeader>
@@ -56,7 +45,6 @@ export function RecentIncidents() {
             <TableRow>
               <TableHead>Case ID</TableHead>
               <TableHead>Location</TableHead>
-              <TableHead>Severity</TableHead>
               <TableHead>Status</TableHead>
               <TableHead>
                 <span className="sr-only">Actions</span>
@@ -68,9 +56,6 @@ export function RecentIncidents() {
               <TableRow key={incident.id}>
                 <TableCell className="font-medium">{incident.id}</TableCell>
                 <TableCell>{incident.location}</TableCell>
-                <TableCell>
-                  <Badge variant={getBadgeVariant(incident.severity)}>{incident.severity}</Badge>
-                </TableCell>
                 <TableCell>
                     {incident.status}
                 </TableCell>
