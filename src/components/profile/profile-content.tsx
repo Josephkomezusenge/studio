@@ -1,13 +1,13 @@
 
-
 "use client";
 
 import { RecentNotifications } from "./recent-notifications";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
-import { DailyConsumptionChart } from "./daily-consumption-chart";
 import { BalanceCard } from "./balance-card";
 import { BillingHistory } from "./billing-history";
 import { BillingHistoryItem } from "@/services/consumer-data";
+import { UsageHistory } from "./usage-history";
+
 
 interface ProfileContentProps {
     initialBalance: number | null;
@@ -34,15 +34,6 @@ export function ProfileContent({ initialBalance, billingHistory, onRefreshData, 
                         loading={loading}
                         onBillDeleted={onRefreshData}
                     />
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Daily Consumption</CardTitle>
-                            <CardDescription>Your electricity usage over the last 7 days.</CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                            <DailyConsumptionChart />
-                        </CardContent>
-                    </Card>
                 </div>
                 <div className="space-y-6">
                     <RecentNotifications />

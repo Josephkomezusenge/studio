@@ -7,6 +7,7 @@ import { ConsumerDashboardLayout } from '@/components/profile/consumer-layout';
 import { Skeleton } from '@/components/ui/skeleton';
 import { UsageStatistics } from '@/components/profile/usage-statistics';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { StatisticsChart } from '@/components/profile/statistics-chart';
 
 export default function StatisticsPage() {
   const router = useRouter();
@@ -42,15 +43,22 @@ export default function StatisticsPage() {
 
   return (
     <ConsumerDashboardLayout>
-        <Card>
-            <CardHeader>
-                <CardTitle>Usage Statistics</CardTitle>
-                <CardDescription>Key metrics about your electricity consumption.</CardDescription>
-            </CardHeader>
-            <CardContent>
-                <UsageStatistics />
-            </CardContent>
-        </Card>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="lg:col-span-1">
+                 <UsageStatistics />
+            </div>
+            <div className="lg:col-span-2">
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Daily Usage Analysis</CardTitle>
+                        <CardDescription>A bar chart showing your consumption over the last 7 days.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <StatisticsChart />
+                    </CardContent>
+                </Card>
+            </div>
+        </div>
     </ConsumerDashboardLayout>
   );
 }
