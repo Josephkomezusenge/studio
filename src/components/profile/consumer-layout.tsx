@@ -3,7 +3,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   Bell,
   Home,
@@ -15,6 +15,7 @@ import {
   LogOut,
   Wallet,
   BarChart,
+  DollarSign,
 } from 'lucide-react';
 import {
   Card,
@@ -40,6 +41,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ThemeToggle } from '../theme-toggle';
 import { getConsumerDashboardData } from '@/services/consumer-data';
+import { cn } from '@/lib/utils';
 
 type Notification = {
   id: string;
@@ -50,6 +52,7 @@ type Notification = {
 
 export function ConsumerDashboardLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
+  const pathname = usePathname();
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [username, setUsername] = useState('Consumer');
   
@@ -62,85 +65,122 @@ export function ConsumerDashboardLayout({ children }: { children: React.ReactNod
     if (userString) {
         const user = JSON.parse(userString);
         setUsername(user.username);
+    } else {
+        router.replace('/login');
     }
     loadData();
-  }, []);
+  }, [router]);
 
   const handleLogout = () => {
     localStorage.removeItem('user');
     router.push('/login');
   };
 
+  const navLinks = [
+    { href: "/profile", icon: Home, label: "Dashboard" },
+    { href: "#", icon: DollarSign, label: "Billing" },
+    { href: "#", icon: BarChart, label: "Usage History" },
+    { href: "#", icon: Settings, label: "Settings" },
+  ];
+
   return (
-    <div className="flex min-h-screen w-full flex-col">
-      <header className="sticky top-0 flex h-16 items-center gap-4 border-b bg-background px-4 md:px-6">
-        <nav className="hidden flex-col gap-6 text-lg font-medium md:flex md:flex-row md:items-center md:gap-5 md:text-sm lg:gap-6">
-          <Link
-            href="/profile"
-            className="flex items-center gap-2 text-lg font-semibold md:text-base"
-          >
-            <Zap className="h-6 w-6 text-primary" />
-            <span className="sr-only">Kweza Power</span>
-          </Link>
-          <Link
-            href="/profile"
-            className="text-foreground transition-colors hover:text-foreground"
-          >
-            Dashboard
-          </Link>
-           <Link
-            href="#"
-            className="text-muted-foreground transition-colors hover:text-foreground"
-          >
-            Billing
-          </Link>
-          <Link
-            href="#"
-            className="text-muted-foreground transition-colors hover:text-foreground"
-          >
-            Settings
-          </Link>
-        </nav>
-        <Sheet>
-          <SheetTrigger asChild>
-            <Button
-              variant="outline"
-              size="icon"
-              className="shrink-0 md:hidden"
-            >
-              <Menu className="h-5 w-5" />
-              <span className="sr-only">Toggle navigation menu</span>
-            </Button>
-          </SheetTrigger>
-          <SheetContent side="left">
-            <nav className="grid gap-6 text-lg font-medium">
-              <Link
-                href="/profile"
-                className="flex items-center gap-2 text-lg font-semibold"
-              >
-                <Zap className="h-6 w-6 text-primary" />
-                <span className="sr-only">Kweza Power</span>
-              </Link>
-              <Link href="/profile" className="hover:text-foreground">
-                Dashboard
-              </Link>
-               <Link
-                href="#"
-                className="text-muted-foreground hover:text-foreground"
-              >
-                Billing
-              </Link>
-              <Link
-                href="#"
-                className="text-muted-foreground hover:text-foreground"
-              >
-                Settings
-              </Link>
+    <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
+      <div className="hidden border-r bg-card md:block">
+        <div className="flex h-full max-h-screen flex-col gap-2">
+          <div className="flex h-14 items-center border-b px-4 lg:h-[60px] lg:px-6">
+            <Link href="/profile" className="flex items-center gap-2 font-semibold text-foreground">
+              <Zap className="h-6 w-6 text-primary" />
+              <span>Kweza Power</span>
+            </Link>
+          </div>
+          <div className="flex-1">
+            <nav className="grid items-start px-2 text-sm font-medium lg:px-4">
+              {navLinks.map((link) => (
+                <Link
+                  key={link.label}
+                  href={link.href}
+                  className={cn(
+                    "flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary",
+                    pathname === link.href && "text-primary bg-muted"
+                  )}
+                >
+                  <link.icon className="h-4 w-4" />
+                  {link.label}
+                </Link>
+              ))}
             </nav>
-          </SheetContent>
-        </Sheet>
-        <div className="flex w-full items-center gap-4 md:ml-auto md:gap-2 lg:gap-4">
-           <div className="ml-auto flex-1 sm:flex-initial" />
+          </div>
+          <div className="mt-auto p-4">
+            <Card>
+              <CardHeader className="p-2 pt-0 md:p-4">
+                <CardTitle>Low on units?</CardTitle>
+                <CardDescription>
+                  Buy more electricity tokens now to stay connected.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="p-2 pt-0 md:p-4 md:pt-0">
+                <Button size="sm" className="w-full">
+                  Buy Token
+                </Button>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </div>
+      <div className="flex flex-col">
+        <header className="flex h-14 items-center gap-4 border-b bg-background px-4 lg:h-[60px] lg:px-6">
+          <Sheet>
+            <SheetTrigger asChild>
+              <Button
+                variant="outline"
+                size="icon"
+                className="shrink-0 md:hidden"
+              >
+                <Menu className="h-5 w-5" />
+                <span className="sr-only">Toggle navigation menu</span>
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="left" className="flex flex-col">
+              <nav className="grid gap-2 text-lg font-medium">
+                <Link
+                  href="/profile"
+                  className="flex items-center gap-2 text-lg font-semibold mb-4"
+                >
+                  <Zap className="h-6 w-6" />
+                  <span className="sr-only">Kweza Power</span>
+                </Link>
+                {navLinks.map((link) => (
+                  <Link
+                    key={link.label}
+                    href={link.href}
+                    className={cn(
+                      "mx-[-0.65rem] flex items-center gap-4 rounded-xl px-3 py-2 text-muted-foreground hover:text-foreground",
+                       pathname === link.href && "text-foreground bg-muted"
+                    )}
+                  >
+                    <link.icon className="h-5 w-5" />
+                    {link.label}
+                  </Link>
+                ))}
+              </nav>
+              <div className="mt-auto">
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Low on units?</CardTitle>
+                    <CardDescription>
+                      Buy more electricity tokens now to stay connected.
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <Button size="sm" className="w-full">
+                      Buy Token
+                    </Button>
+                  </CardContent>
+                </Card>
+              </div>
+            </SheetContent>
+          </Sheet>
+          <div className="w-full flex-1" />
           <ThemeToggle />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -201,11 +241,11 @@ export function ConsumerDashboardLayout({ children }: { children: React.ReactNod
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-        </div>
-      </header>
-      <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
-        {children}
-      </main>
+        </header>
+        <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
+          {children}
+        </main>
+      </div>
     </div>
   );
 }
