@@ -81,7 +81,7 @@ export function BalanceCard() {
                 resetPurchaseFlow();
             }, 2000);
         }
-    }
+    };
 
     const renderDialogContent = () => {
         switch (purchaseStep) {
@@ -146,7 +146,7 @@ export function BalanceCard() {
             default:
                 return null;
         }
-    }
+    };
 
 
     return (
@@ -171,18 +171,18 @@ export function BalanceCard() {
                 )}
             </CardContent>
             <CardFooter>
-                 <Dialog open={isDialogOpen} onOpenChange={(isOpen) => { if (!isOpen && !isBuying) resetPurchaseFlow() else if(isOpen) setIsDialogOpen(true)}}>
+                 <Dialog open={isDialogOpen} onOpenChange={(isOpen) => { if (!isOpen && !isBuying) resetPurchaseFlow(); else if(isOpen) setIsDialogOpen(true);}}>
                     <DialogTrigger asChild>
                          <Button>
                             <PlusCircle className="mr-2"/>
                             Buy Token
                         </Button>
                     </DialogTrigger>
-                    <DialogContent onInteractOutside={(e) => { e.preventDefault(); if(!isBuying) {resetPurchaseFlow()}}}>
+                    <DialogContent onInteractOutside={(e) => { if(!isBuying) { e.preventDefault(); resetPurchaseFlow();}}}>
                         {renderDialogContent()}
                     </DialogContent>
                 </Dialog>
             </CardFooter>
         </Card>
-    )
+    );
 }
