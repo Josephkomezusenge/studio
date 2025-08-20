@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { KwezaPowerDashboard } from '@/components/dashboard/layout';
 import { Skeleton } from '@/components/ui/skeleton';
 import { UserManagement } from '@/components/admin/user-management';
+import { ActivityFeed } from '@/components/admin/activity-feed';
 
 
 export default function AdminPage() {
@@ -43,7 +44,14 @@ export default function AdminPage() {
 
   return (
     <KwezaPowerDashboard>
-      <UserManagement />
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="lg:col-span-2">
+                <UserManagement />
+            </div>
+            <div>
+                <ActivityFeed />
+            </div>
+        </div>
     </KwezaPowerDashboard>
   );
 }

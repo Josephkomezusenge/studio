@@ -10,6 +10,14 @@ export interface User {
     lastLogin: string;
 }
 
+export interface Activity {
+    id: string;
+    user: string;
+    action: string;
+    timestamp: string;
+    details?: string;
+}
+
 // Mock user data - in a real application, this would come from a secure database
 let users: User[] = [
     { id: 'usr_001', username: 'dispatch@123', role: 'dispatch', status: 'active', lastLogin: '2024-07-25 10:00 AM' },
@@ -18,7 +26,20 @@ let users: User[] = [
     { id: 'usr_004', username: 'inactive_user', role: 'dispatch', status: 'inactive', lastLogin: '2024-06-10 09:00 AM' },
 ];
 
+let activities: Activity[] = [
+    { id: 'act_001', user: 'dispatch@123', action: 'Assigned Technician', details: 'Assigned Mary N. to CASE-87652', timestamp: '2024-07-25 10:05 AM' },
+    { id: 'act_002', user: 'dispatch@123', action: 'Updated Status', details: 'Changed CASE-87651 to "To be rechecked"', timestamp: '2024-07-25 09:45 AM' },
+    { id: 'act_003', user: 'tech_john', action: 'User Login', timestamp: '2024-07-24 08:00 PM' },
+    { id: 'act_004', user: 'dispatch@123', action: 'Viewed Report', details: 'Viewed details for CASE-87650', timestamp: '2024-07-24 04:30 PM'},
+    { id: 'act_005', user: 'admin23', action: 'Deleted User', details: 'Removed user "old_dispatch"', timestamp: '2024-07-23 02:00 PM' }
+]
+
 const mockDelay = (ms: number) => new Promise(res => setTimeout(res, ms));
+
+export async function getRecentActivities(): Promise<Activity[]> {
+    await mockDelay(600);
+    return Promise.resolve(activities.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()));
+}
 
 export async function getUsers(): Promise<User[]> {
     await mockDelay(500);
