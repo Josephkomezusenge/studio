@@ -112,7 +112,7 @@ export function AlertDetailsDialog({ incident, isOpen, onClose, onUpdateIncident
                     onClick={() => setActiveView('assign')}
                 >
                     <UserPlus className="h-4 w-4" />
-                    Assign Technician
+                    Assign & Resolve
                 </Button>
               </nav>
           </aside>
@@ -177,7 +177,7 @@ export function AlertDetailsDialog({ incident, isOpen, onClose, onUpdateIncident
                      <div className="p-4 border rounded-lg space-y-4">
                          <div className="space-y-4">
                             <p className="text-sm text-muted-foreground">
-                                {isTechnicianAssigned && !isResolved ? 'Re-assign a technician to investigate this incident.' : 'Select a technician to dispatch to investigate this incident.'}
+                                {isTechnicianAssigned && !isResolved ? 'Re-assign a technician or mark the incident as resolved.' : 'Select a technician to dispatch to investigate this incident.'}
                             </p>
                               <div className="space-y-2">
                                 <Label htmlFor="technician">
