@@ -3,7 +3,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   Bell,
   Home,
@@ -58,6 +58,7 @@ import { getRecentIncidents, Incident } from '@/services/consumer-data';
 
 export function KwezaPowerDashboard({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const [incidentCounts, setIncidentCounts] = useState({
     pending: 0,
     inProgress: 0,
@@ -124,6 +125,11 @@ export function KwezaPowerDashboard({ children }: { children: React.ReactNode })
   ];
   
   const isAlertsRouteActive = pathname.startsWith('/alerts');
+
+  const handleLogout = () => {
+    localStorage.removeItem('user');
+    router.push('/login');
+  };
 
   return (
     <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
@@ -382,7 +388,7 @@ export function KwezaPowerDashboard({ children }: { children: React.ReactNode })
               <DropdownMenuItem>Settings</DropdownMenuItem>
               <DropdownMenuItem>Support</DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem>Logout</DropdownMenuItem>
+              <DropdownMenuItem onSelect={handleLogout}>Logout</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </header>
