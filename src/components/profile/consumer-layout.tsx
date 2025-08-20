@@ -18,6 +18,7 @@ import {
   BarChart,
   DollarSign,
   TrendingUp,
+  Gauge,
 } from 'lucide-react';
 import {
   Card,
@@ -45,6 +46,7 @@ import { ThemeToggle } from '../theme-toggle';
 import { getConsumerDashboardData, markNotificationAsRead } from '@/services/consumer-data';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
+import { Separator } from '../ui/separator';
 
 type Notification = {
   id: string;
@@ -58,6 +60,7 @@ export function ConsumerDashboardLayout({ children }: { children: React.ReactNod
   const pathname = usePathname();
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [username, setUsername] = useState('Consumer');
+  const [meterId, setMeterId] = useState('');
   const { toast } = useToast();
   
   useEffect(() => {
@@ -69,6 +72,7 @@ export function ConsumerDashboardLayout({ children }: { children: React.ReactNod
     if (userString) {
         const user = JSON.parse(userString);
         setUsername(user.username);
+        setMeterId(user.meterId || 'N/A');
     } else {
         router.replace('/login');
     }
@@ -116,6 +120,18 @@ export function ConsumerDashboardLayout({ children }: { children: React.ReactNod
           </div>
           <div className="flex-1">
             <nav className="grid items-start px-2 text-sm font-medium lg:px-4">
+               {meterId && (
+                <div className="px-3 py-2">
+                    <div className="flex items-center gap-3 rounded-lg text-green-600 dark:text-green-400">
+                        <Gauge className="h-4 w-4" />
+                        <div className="flex flex-col">
+                            <span className="text-xs text-muted-foreground">Meter ID</span>
+                            <span className="font-semibold">{meterId}</span>
+                        </div>
+                    </div>
+                </div>
+              )}
+              <Separator className="my-2" />
               {navLinks.map((link) => (
                 <Link
                   key={link.label}
@@ -170,6 +186,18 @@ export function ConsumerDashboardLayout({ children }: { children: React.ReactNod
                   <Zap className="h-6 w-6" />
                   <span className="sr-only">Kweza Power</span>
                 </Link>
+                {meterId && (
+                    <div className="px-3 py-2">
+                        <div className="flex items-center gap-4 text-green-600 dark:text-green-400">
+                            <Gauge className="h-5 w-5" />
+                            <div>
+                                <p className="text-xs text-muted-foreground">Meter ID</p>
+                                <p className="font-semibold">{meterId}</p>
+                            </div>
+                        </div>
+                    </div>
+                 )}
+                 <Separator className="my-2" />
                 {navLinks.map((link) => (
                   <Link
                     key={link.label}
