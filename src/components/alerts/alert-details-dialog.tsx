@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useState } from 'react';
+import Image from 'next/image';
 import {
   Dialog,
   DialogContent,
@@ -24,15 +25,17 @@ import { Incident } from '@/services/consumer-data';
 import { analyzeTheftReport, AnalyzeTheftReportOutput } from '@/ai/flows/analyze-theft-report';
 import { Skeleton } from '../ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
-import { Terminal } from 'lucide-react';
+import { Terminal, CheckCircle } from 'lucide-react';
+import { Separator } from '../ui/separator';
 
 interface AlertDetailsDialogProps {
   incident: Incident | null;
   isOpen: boolean;
   onClose: () => void;
+  onUpdateIncident: (updatedIncident: Incident) => void;
 }
 
-export function AlertDetailsDialog({ incident, isOpen, onClose }: AlertDetailsDialogProps) {
+export function AlertDetailsDialog({ incident, isOpen, onClose, onUpdateIncident }: AlertDetailsDialogProps) {
   const [analysis, setAnalysis] = useState<AnalyzeTheftReportOutput | null>(null);
   const [loadingAnalysis, setLoadingAnalysis] = useState(false);
   const [technician, setTechnician] = useState('');
@@ -41,17 +44,17 @@ export function AlertDetailsDialog({ incident, isOpen, onClose }: AlertDetailsDi
 
   useEffect(() => {
     if (incident && isOpen) {
+      setAssignmentComplete(incident.status.startsWith('Technician Assigned') || incident.status === 'Resolved');
+      setTechnician(incident.assignedTechnician || '');
+
       async function getAnalysis() {
         setLoadingAnalysis(true);
         setAnalysis(null);
-        setAssignmentComplete(false);
-        setTechnician('');
         try {
-          const result = await analyzeTheftReport({ report: incident.report });
+          const result = await analyzeTheftReport({ report: incident!.report });
           setAnalysis(result);
         } catch (error) {
           console.error('Failed to analyze report:', error);
-          // Optionally set an error state to show in the UI
         } finally {
           setLoadingAnalysis(false);
         }
@@ -61,29 +64,37 @@ export function AlertDetailsDialog({ incident, isOpen, onClose }: AlertDetailsDi
   }, [incident, isOpen]);
 
   const handleAssignTechnician = async () => {
-    if (!technician) return;
+    if (!technician || !incident) return;
     setIsAssigning(true);
-    // Simulate API call
+    // Simulate API call to assign technician and update status
     await new Promise(resolve => setTimeout(resolve, 1000));
+    
+    const updatedIncident = { 
+        ...incident, 
+        status: `Technician Assigned (${technician})` as Incident['status'],
+        assignedTechnician: technician,
+    };
+    onUpdateIncident(updatedIncident);
+
     setIsAssigning(false);
     setAssignmentComplete(true);
-    //
   };
 
   if (!incident) return null;
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-2xl">
+      <DialogContent className="sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle>Incident Details: {incident.id}</DialogTitle>
           <DialogDescription>
-            Review the full incident report, AI analysis, and assign a technician.
+            Review report, AI analysis, assign technicians, and view resolution details.
           </DialogDescription>
         </DialogHeader>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 py-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6 py-4">
+          {/* Left Column */}
           <div className="space-y-4">
-            <h3 className="font-semibold">Incident Report</h3>
+            <h3 className="font-semibold text-lg">Incident Report</h3>
             <div className="space-y-2 text-sm">
               <p><strong>Consumer ID:</strong> {incident.consumerId}</p>
               <p><strong>Location:</strong> {incident.location}</p>
@@ -93,58 +104,85 @@ export function AlertDetailsDialog({ incident, isOpen, onClose }: AlertDetailsDi
             </div>
             <div className="space-y-2">
                 <Label htmlFor="report">Full Report</Label>
-                 <Textarea id="report" readOnly value={incident.report} rows={8} className="bg-muted" />
+                 <Textarea id="report" readOnly value={incident.report} rows={incident.resolution ? 4 : 10} className="bg-muted" />
             </div>
-          </div>
-          <div className="space-y-4">
-            <h3 className="font-semibold">AI Analysis & Recommendation</h3>
-             {loadingAnalysis ? (
-              <div className="space-y-2">
-                <Skeleton className="h-20 w-full" />
-                <Skeleton className="h-20 w-full" />
-              </div>
-            ) : analysis ? (
-                <Alert>
-                  <Terminal className="h-4 w-4" />
-                  <AlertTitle>Analysis Complete</AlertTitle>
-                  <AlertDescription className="space-y-4">
-                     <div>
-                        <h4 className="font-semibold mb-1">Summary</h4>
-                        <p className="text-sm">{analysis.summary}</p>
-                     </div>
-                      <div>
-                        <h4 className="font-semibold mb-1">Recommended Actions</h4>
-                         <p className="text-sm">{analysis.recommendedActions}</p>
-                      </div>
-                  </AlertDescription>
-                </Alert>
-            ) : (
-                <p className="text-sm text-muted-foreground">Could not load AI analysis.</p>
-            )}
             
-            <div className="space-y-2 pt-4">
-                <h3 className="font-semibold">Assign Technician</h3>
-                 {assignmentComplete ? (
-                    <div className="p-4 bg-green-100 dark:bg-green-900 border border-green-200 dark:border-green-800 rounded-md">
-                        <p className="text-green-800 dark:text-green-200 text-sm">Technician {technician} has been assigned successfully.</p>
+            {incident.status === 'Resolved' && incident.resolution && (
+              <>
+                <Separator />
+                <div className="space-y-4 pt-2">
+                  <h3 className="font-semibold text-lg flex items-center gap-2"><CheckCircle className="text-green-500"/> Issue Resolved</h3>
+                   <div className="space-y-2">
+                     <Label>Technician Notes</Label>
+                     <Textarea readOnly value={incident.resolution.details} rows={4} className="bg-muted" />
+                   </div>
+                   <div className="space-y-2">
+                      <Label>Resolution Photo</Label>
+                      <div className="relative w-full h-48 rounded-md overflow-hidden bg-muted">
+                        <Image src={incident.resolution.photoUrl} alt="Resolution photo" layout="fill" objectFit="cover" data-ai-hint="technician repair" />
+                      </div>
+                   </div>
+                </div>
+              </>
+            )}
+
+          </div>
+
+          {/* Right Column */}
+          <div className="space-y-6">
+            <div>
+              <h3 className="font-semibold text-lg">AI Analysis & Recommendation</h3>
+              {loadingAnalysis ? (
+                <div className="space-y-2 mt-2">
+                  <Skeleton className="h-20 w-full" />
+                  <Skeleton className="h-20 w-full" />
+                </div>
+              ) : analysis ? (
+                  <Alert className="mt-2">
+                    <Terminal className="h-4 w-4" />
+                    <AlertTitle>Analysis Complete</AlertTitle>
+                    <AlertDescription className="space-y-3">
+                      <div>
+                          <h4 className="font-semibold mb-1">Summary</h4>
+                          <p className="text-sm">{analysis.summary}</p>
+                      </div>
+                        <div>
+                          <h4 className="font-semibold mb-1">Recommended Actions</h4>
+                          <p className="text-sm">{analysis.recommendedActions}</p>
+                        </div>
+                    </AlertDescription>
+                  </Alert>
+              ) : (
+                  <p className="text-sm text-muted-foreground mt-2">Could not load AI analysis.</p>
+              )}
+            </div>
+
+            <Separator />
+            
+            <div>
+                <h3 className="font-semibold text-lg">Dispatch Center</h3>
+                 {assignmentComplete || incident.status === 'Resolved' ? (
+                    <div className="mt-2 p-4 bg-green-100 dark:bg-green-900 border border-green-200 dark:border-green-800 rounded-md">
+                        <p className="text-green-800 dark:text-green-200 text-sm font-medium">Technician {incident.assignedTechnician || technician} has been assigned to this case.</p>
+                        <p className="text-green-700 dark:text-green-300 text-xs mt-1">Current Status: {incident.status}</p>
                     </div>
                  ) : (
-                    <>
-                    <Label htmlFor="technician">Select Technician</Label>
-                    <Select onValueChange={setTechnician} value={technician}>
-                        <SelectTrigger id="technician">
-                            <SelectValue placeholder="Select a technician" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="John K.">John K.</SelectItem>
-                            <SelectItem value="Mary N.">Mary N.</SelectItem>
-                            <SelectItem value="Peter M.">Peter M.</SelectItem>
-                        </SelectContent>
-                    </Select>
-                    <Button onClick={handleAssignTechnician} disabled={!technician || isAssigning} className="w-full">
-                        {isAssigning ? 'Assigning...' : 'Assign Technician'}
-                    </Button>
-                    </>
+                    <div className="space-y-2 mt-2">
+                      <Label htmlFor="technician">Assign Technician</Label>
+                      <Select onValueChange={setTechnician} value={technician}>
+                          <SelectTrigger id="technician">
+                              <SelectValue placeholder="Select a technician" />
+                          </SelectTrigger>
+                          <SelectContent>
+                              <SelectItem value="John K.">John K.</SelectItem>
+                              <SelectItem value="Mary N.">Mary N.</SelectItem>
+                              <SelectItem value="Peter M.">Peter M.</SelectItem>
+                          </SelectContent>
+                      </Select>
+                      <Button onClick={handleAssignTechnician} disabled={!technician || isAssigning} className="w-full">
+                          {isAssigning ? 'Assigning...' : 'Confirm Assignment'}
+                      </Button>
+                    </div>
                  )}
             </div>
           </div>

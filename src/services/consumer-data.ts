@@ -1,13 +1,20 @@
 'use server';
 
+export interface IncidentResolution {
+  details: string;
+  photoUrl: string;
+}
+
 export interface Incident {
   id: string;
   date: string;
   severity: 'High' | 'Medium' | 'Low';
-  status: 'Pending' | 'In Progress' | 'Resolved';
+  status: 'Pending' | 'In Progress' | 'Resolved' | `Technician Assigned (${string})` | 'Action Required';
   report: string;
   consumerId: string;
   location: string;
+  assignedTechnician?: string;
+  resolution?: IncidentResolution;
 }
 
 export interface Consumer {
@@ -121,8 +128,13 @@ const consumers: Consumer[] = [
         date: '2024-07-17',
         severity: 'Low',
         status: 'Resolved',
+        assignedTechnician: 'Mary N.',
         report:
           'A minor discrepancy was noted between the central server data and the meter reading. A remote diagnostic confirmed a communication error which has now been resolved. No evidence of theft.',
+        resolution: {
+            details: "Performed remote reset of the meter's communication module and verified data synchronization. Consumption levels are now reporting accurately. No signs of physical tampering.",
+            photoUrl: "https://placehold.co/600x400.png"
+        }
       },
     ],
   },

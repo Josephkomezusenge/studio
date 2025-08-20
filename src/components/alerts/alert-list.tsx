@@ -37,6 +37,14 @@ export function AlertList() {
     setIsDialogOpen(false);
     setSelectedIncident(null);
   };
+  
+  const handleUpdateIncident = (updatedIncident: Incident) => {
+    setIncidents(prevIncidents => 
+      prevIncidents.map(inc => 
+        inc.id === updatedIncident.id ? updatedIncident : inc
+      )
+    );
+  };
 
   const getBadgeVariant = (severity: 'High' | 'Medium' | 'Low'): 'destructive' | 'secondary' | 'default' => {
     switch (severity) {
@@ -49,8 +57,9 @@ export function AlertList() {
     }
   };
 
-  const filteredIncidents = (status: 'Pending' | 'In Progress' | 'Resolved' | 'All') => {
+  const filteredIncidents = (status: Incident['status'] | 'All' | 'Technician Assigned') => {
     if (status === 'All') return incidents;
+    if (status === 'Technician Assigned') return incidents.filter(incident => incident.status.startsWith('Technician Assigned'));
     return incidents.filter(incident => incident.status === status);
   }
 
@@ -93,8 +102,11 @@ export function AlertList() {
                   <DropdownMenuItem onSelect={() => handleViewDetails(incident)}>
                     View Details
                   </DropdownMenuItem>
-                  <DropdownMenuItem>Assign Dispatch</DropdownMenuItem>
-                   <DropdownMenuItem>Analyze Report</DropdownMenuItem>
+                  {incident.status !== 'Resolved' && (
+                    <DropdownMenuItem onSelect={() => handleViewDetails(incident)}>
+                      Assign Technician
+                    </DropdownMenuItem>
+                  )}
                 </DropdownMenuContent>
               </DropdownMenu>
             </TableCell>
@@ -140,10 +152,11 @@ export function AlertList() {
       </CardHeader>
       <CardContent>
          <Tabs defaultValue="all">
-          <TabsList>
+          <TabsList className="grid w-full grid-cols-5">
             <TabsTrigger value="all">All</TabsTrigger>
             <TabsTrigger value="pending">Pending</TabsTrigger>
             <TabsTrigger value="in-progress">In Progress</TabsTrigger>
+            <TabsTrigger value="assigned">Assigned</TabsTrigger>
             <TabsTrigger value="resolved">Resolved</TabsTrigger>
           </TabsList>
           <TabsContent value="all">
@@ -155,6 +168,9 @@ export function AlertList() {
           <TabsContent value="in-progress">
              {renderTable(filteredIncidents('In Progress'))}
           </TabsContent>
+          <TabsContent value="assigned">
+             {renderTable(filteredIncidents('Technician Assigned'))}
+          </TabsContent>
           <TabsContent value="resolved">
              {renderTable(filteredIncidents('Resolved'))}
           </TabsContent>
@@ -165,6 +181,7 @@ export function AlertList() {
         isOpen={isDialogOpen}
         onClose={handleCloseDialog}
         incident={selectedIncident}
+        onUpdateIncident={handleUpdateIncident}
     />
     </>
   );
