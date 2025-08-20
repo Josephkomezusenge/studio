@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { MoreHorizontal, User } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Skeleton } from '../ui/skeleton';
+import { Avatar, AvatarFallback } from '../ui/avatar';
 
 export function ConsumerList() {
   const [consumers, setConsumers] = useState<Consumer[]>([]);
@@ -80,26 +81,29 @@ export function ConsumerList() {
         {consumers.map((consumer) => (
           <Card key={consumer.id} className="flex flex-col">
             <CardHeader className="flex-row gap-4 items-center">
+               <Avatar className="w-12 h-12 border">
+                 <AvatarFallback><User /></AvatarFallback>
+               </Avatar>
                <div className="flex-grow">
-                 <CardTitle className="text-lg flex justify-between items-center">
-                    <span>{consumer.name}</span>
-                    <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                        <Button aria-haspopup="true" size="icon" variant="ghost">
-                            <MoreHorizontal className="h-4 w-4" />
-                            <span className="sr-only">Toggle menu</span>
-                        </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                        <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                        <DropdownMenuItem>View Details</DropdownMenuItem>
-                        <DropdownMenuItem>Check Consumption</DropdownMenuItem>
-                        <DropdownMenuItem>Disconnect Meter</DropdownMenuItem>
-                        </DropdownMenuContent>
-                    </DropdownMenu>
+                 <CardTitle className="text-xl">
+                    {consumer.name}
                 </CardTitle>
                 <CardDescription>{consumer.location}</CardDescription>
                </div>
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                    <Button aria-haspopup="true" size="icon" variant="ghost">
+                        <MoreHorizontal className="h-4 w-4" />
+                        <span className="sr-only">Toggle menu</span>
+                    </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                    <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                    <DropdownMenuItem>View Details</DropdownMenuItem>
+                    <DropdownMenuItem>Check Consumption</DropdownMenuItem>
+                    <DropdownMenuItem>Disconnect Meter</DropdownMenuItem>
+                    </DropdownMenuContent>
+                </DropdownMenu>
             </CardHeader>
             <CardContent className="flex-grow space-y-2 text-sm">
                 <p><strong>Meter ID:</strong> {consumer.id}</p>
