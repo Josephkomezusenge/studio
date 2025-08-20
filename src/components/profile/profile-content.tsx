@@ -15,7 +15,8 @@ export function ProfileContent() {
             </h1>
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <div className="lg:col-span-2 space-y-6">
-                     <Card>
+                    <BalanceDisplay />
+                    <Card>
                         <CardHeader>
                             <CardTitle>Daily Consumption</CardTitle>
                             <CardDescription>Your electricity usage over the last 7 days.</CardDescription>
@@ -26,7 +27,6 @@ export function ProfileContent() {
                     </Card>
                 </div>
                 <div className="space-y-6">
-                    <BalanceDisplay />
                     <UsageStatistics />
                     <RecentNotifications />
                 </div>
