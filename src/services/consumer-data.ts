@@ -260,14 +260,7 @@ const consumers: Consumer[] = [
   },
 ];
 
-let mockBillingHistory: Omit<BillingHistoryItem, 'units'>[] = [
-    { id: 'TXN-001', date: '2024-07-15T10:30:00Z', amount: 10000, status: 'Completed' },
-    { id: 'TXN-002', date: '2024-06-20T14:00:00Z', amount: 15000, status: 'Completed' },
-    { id: 'TXN-003', date: '2024-05-18T08:00:00Z', amount: 5000, status: 'Completed' },
-    { id: 'TXN-004', date: '2024-04-10T18:45:00Z', amount: 20000, status: 'Completed' },
-    { id: 'TXN-005', date: '2024-03-05T12:00:00Z', amount: 10000, status: 'Completed' },
-    { id: 'TXN-006', date: '2024-02-19T09:15:00Z', amount: 5000, status: 'Failed' },
-];
+let mockBillingHistory: Omit<BillingHistoryItem, 'units'>[] = [];
 
 let mockNotifications: Notification[] = [
     { id: 'notif-2', type: 'Theft Alert', message: 'Unusual activity detected on your meter. An investigation is underway.', date: '2024-07-20T00:00:00Z' },
