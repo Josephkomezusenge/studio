@@ -53,14 +53,14 @@ export function AlertList() {
     );
   };
 
-  const filteredIncidents = (status: Incident['status'] | 'All' | 'Technician Assigned' | 'In Progress') => {
+  const filteredIncidents = (status: 'All' | 'Pending' | 'In Progress' | 'Technician Assigned' | 'Resolved') => {
     if (status === 'All') return incidents;
     if (status === 'Technician Assigned') return incidents.filter(incident => incident.status.startsWith('Technician Assigned'));
-    if (status === 'In Progress') return incidents.filter(incident => (incident.status === 'In Progress' || incident.status.startsWith('Technician Assigned')) && incident.assignedTechnician);
+    if (status === 'In Progress') return incidents.filter(incident => (incident.status === 'In Progress' || incident.status.startsWith('Technician Assigned')) && incident.assignedTechnician && incident.status !== 'Resolved');
     return incidents.filter(incident => incident.status === status);
   }
   
-  const getCount = (status: Incident['status'] | 'All' | 'Technician Assigned' | 'In Progress') => {
+  const getCount = (status: 'All' | 'Pending' | 'In Progress' | 'Technician Assigned' | 'Resolved') => {
     return filteredIncidents(status).length;
   }
 

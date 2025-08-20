@@ -9,12 +9,13 @@ export interface IncidentResolution {
 export interface Incident {
   id: string;
   date: string;
-  severity: 'High' | 'Medium' | 'Low';
   status: 'Pending' | 'In Progress' | 'Resolved' | `Technician Assigned (${string})` | 'Action Required';
   report: string;
   meterId: string;
   location: string;
   assignedTechnician?: string;
+  assignmentDate?: string;
+  resolutionDate?: string;
   progressNotes?: string;
   resolution?: IncidentResolution;
 }
@@ -65,7 +66,6 @@ const consumers: Consumer[] = [
         meterId: '1234567890',
         location: 'Kacyiru Sector',
         date: '2024-07-20',
-        severity: 'High',
         status: 'Pending',
         report:
           'Unusually high meter reading of 450kWh detected. Standard deviation analysis suggests potential meter tampering or direct line hooking. Historical data for this consumer shows no similar spikes.',
@@ -87,9 +87,9 @@ const consumers: Consumer[] = [
         meterId: '2345678901',
         location: 'Kimihurura Sector',
         date: '2024-07-19',
-        severity: 'Medium',
         status: 'In Progress',
         assignedTechnician: 'Mary N.',
+        assignmentDate: '2024-07-20T10:00:00Z',
         report:
           'Slight but persistent energy consumption reported during a known grid outage. This could indicate an illegal bypass or a secondary power source connected improperly. Dispatch team investigating.',
         progressNotes: "Technician Mary N. is on site. Initial inspection reveals a possible weather-damaged meter seal. Further investigation of wiring integrity is underway.",
@@ -110,7 +110,6 @@ const consumers: Consumer[] = [
         meterId: '3456789012',
         location: 'Gikondo Sector',
         date: '2024-07-18',
-        severity: 'High',
         status: 'Pending',
         report:
           'Meter readings dropped to near-zero for two consecutive days before returning to normal. This pattern is a strong indicator of meter tampering or a temporary bypass. Immediate follow-up required.',
@@ -131,9 +130,10 @@ const consumers: Consumer[] = [
         meterId: '4567890123',
         location: 'Nyamirambo Sector',
         date: '2024-07-17',
-        severity: 'Low',
         status: 'Resolved',
         assignedTechnician: 'Mary N.',
+        assignmentDate: '2024-07-17T14:00:00Z',
+        resolutionDate: '2024-07-17T18:30:00Z',
         report:
           'A minor discrepancy was noted between the central server data and the meter reading. A remote diagnostic confirmed a communication error which has now been resolved. No evidence of theft.',
         resolution: {
@@ -158,9 +158,9 @@ const consumers: Consumer[] = [
         meterId: '5678901234',
         location: 'Remera Sector',
         date: '2024-07-16',
-        severity: 'Medium',
         status: 'In Progress',
         assignedTechnician: 'John K.',
+        assignmentDate: '2024-07-16T09:00:00Z',
         report:
           'Irregular consumption patterns detected at night. While not drastically outside norms, the timing is suspicious and aligns with known local patterns of illegal connections. A field agent is scheduled to visit.',
         progressNotes: "Technician John K. has been assigned. Scheduled to visit the site tomorrow morning to perform a physical inspection and interview the consumer."
@@ -182,7 +182,7 @@ export async function getConsumerById(id: string): Promise<Consumer | undefined>
   return Promise.resolve(consumers.find(c => c.id === id));
 }
 
-export async function getRecentIncidents(limit = 5): Promise<Incident[]> {
+export async function getRecentIncidents(limit = 20): Promise<Incident[]> {
   await mockDelay(800);
   const allIncidents = consumers.flatMap(c => c.incidents);
   allIncidents.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());

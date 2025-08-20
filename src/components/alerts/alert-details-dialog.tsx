@@ -3,7 +3,6 @@
 
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
 import {
   Dialog,
   DialogContent,
@@ -22,7 +21,8 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { Incident } from '@/services/consumer-data';
-import { CheckCircle, Lightbulb, UserCheck, Wrench, FileText, UserPlus } from 'lucide-react';
+import { CheckCircle, Lightbulb, UserCheck, Wrench, FileText, UserPlus, CalendarDays, Pencil } from 'lucide-react';
+import { format } from 'date-fns';
 
 interface AlertDetailsDialogProps {
   incident: Incident | null;
@@ -34,13 +34,10 @@ interface AlertDetailsDialogProps {
 export function AlertDetailsDialog({ incident, isOpen, onClose, onUpdateIncident }: AlertDetailsDialogProps) {
   const [technician, setTechnician] = useState('');
   const [isAssigning, setIsAssigning] = useState(false);
-  const [assignmentComplete, setAssignmentComplete] = useState(false);
   const [activeView, setActiveView] = useState<'details' | 'assign'>('details');
 
   useEffect(() => {
     if (incident && isOpen) {
-      const isAssigned = incident.status.startsWith('Technician Assigned') || incident.status === 'Resolved';
-      setAssignmentComplete(isAssigned);
       setTechnician(incident.assignedTechnician || '');
       setActiveView('details'); // Reset to details view when dialog opens
     }
@@ -56,11 +53,11 @@ export function AlertDetailsDialog({ incident, isOpen, onClose, onUpdateIncident
         ...incident, 
         status: `Technician Assigned (${technician})` as Incident['status'],
         assignedTechnician: technician,
+        assignmentDate: new Date().toISOString(),
     };
     onUpdateIncident(updatedIncident);
 
     setIsAssigning(false);
-    setAssignmentComplete(true);
   };
   
   const handleMarkAsResolved = async () => {
@@ -72,6 +69,7 @@ export function AlertDetailsDialog({ incident, isOpen, onClose, onUpdateIncident
     const updatedIncident: Incident = {
         ...incident, 
         status: 'Resolved',
+        resolutionDate: new Date().toISOString(),
         resolution: {
             details: "Technician identified and repaired a faulty connection at the meter base. The meter was recalibrated and is now functioning correctly. The area has been secured.",
             beforePhotoUrl: "https://placehold.co/600x400.png",
@@ -86,6 +84,9 @@ export function AlertDetailsDialog({ incident, isOpen, onClose, onUpdateIncident
   };
 
   if (!incident) return null;
+
+  const isTechnicianAssigned = !!incident.assignedTechnician;
+  const isResolved = incident.status === 'Resolved';
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
@@ -126,8 +127,10 @@ export function AlertDetailsDialog({ incident, isOpen, onClose, onUpdateIncident
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm p-4 bg-muted rounded-lg">
                     <p><strong>Meter ID:</strong> {incident.meterId}</p>
                     <p><strong>Location:</strong> {incident.location}</p>
-                    <p><strong>Date:</strong> {incident.date}</p>
+                    <p><strong>Date Reported:</strong> {incident.date}</p>
                     <p><strong>Status:</strong> {incident.status}</p>
+                    {isTechnicianAssigned && <p><strong>Assigned To:</strong> {incident.assignedTechnician}</p>}
+                    {incident.assignmentDate && <p><strong>Assignment Date:</strong> {format(new Date(incident.assignmentDate), 'PPpp')}</p>}
                   </div>
                   <div className="mt-4">
                       <Label htmlFor="report">Full Report</Label>
@@ -136,13 +139,14 @@ export function AlertDetailsDialog({ incident, isOpen, onClose, onUpdateIncident
                 </div>
 
                 {/* Resolution Section (conditionally rendered) */}
-                {incident.status === 'Resolved' && incident.resolution && (
+                {isResolved && incident.resolution && (
                    <div>
                     <h3 className="font-semibold text-lg flex items-center gap-2 mb-2">
                             <CheckCircle className="text-green-500"/>
                             Issue Resolved
                         </h3>
                         <div className="p-4 border rounded-lg space-y-4">
+                            {incident.resolutionDate && <p className="text-sm text-muted-foreground"><strong>Resolution Date:</strong> {format(new Date(incident.resolutionDate), 'PPpp')}</p>}
                             <div className="space-y-2">
                                 <Label>Final Technician Report</Label>
                                 <Textarea readOnly value={incident.resolution.details} rows={4} className="bg-muted" />
@@ -171,18 +175,15 @@ export function AlertDetailsDialog({ incident, isOpen, onClose, onUpdateIncident
                 <div>
                     <h3 className="font-semibold text-lg flex items-center gap-2 mb-2"><UserCheck className="text-primary"/> Dispatch Center</h3>
                      <div className="p-4 border rounded-lg space-y-4">
-                         {assignmentComplete ? (
-                            <div className="p-4 bg-green-100 dark:bg-green-900/50 border border-green-200 dark:border-green-800 rounded-md text-center">
-                                <p className="text-green-800 dark:text-green-200 font-medium">Technician Assigned</p>
-                                <p className="text-2xl font-bold text-green-900 dark:text-green-100 mt-1">{incident.assignedTechnician || technician}</p>
-                                <p className="text-green-700 dark:text-green-300 text-sm mt-2">Current Status: {incident.status}</p>
-                            </div>
-                         ) : (
-                            <div className="space-y-4">
-                              <p className="text-sm text-muted-foreground">Select a technician to dispatch to investigate this incident.</p>
+                         <div className="space-y-4">
+                            <p className="text-sm text-muted-foreground">
+                                {isTechnicianAssigned && !isResolved ? 'Re-assign a technician to investigate this incident.' : 'Select a technician to dispatch to investigate this incident.'}
+                            </p>
                               <div className="space-y-2">
-                                <Label htmlFor="technician">Assign Technician</Label>
-                                <Select onValueChange={setTechnician} value={technician}>
+                                <Label htmlFor="technician">
+                                    {isTechnicianAssigned ? 'Change Technician' : 'Assign Technician'}
+                                </Label>
+                                <Select onValueChange={setTechnician} defaultValue={technician} disabled={isResolved}>
                                     <SelectTrigger id="technician">
                                         <SelectValue placeholder="Select a technician" />
                                     </SelectTrigger>
@@ -193,9 +194,15 @@ export function AlertDetailsDialog({ incident, isOpen, onClose, onUpdateIncident
                                     </SelectContent>
                                 </Select>
                               </div>
-                              <Button onClick={handleAssignTechnician} disabled={!technician || isAssigning} className="w-full">
-                                  {isAssigning ? 'Assigning...' : 'Confirm Assignment'}
+                              <Button onClick={handleAssignTechnician} disabled={!technician || isAssigning || isResolved} className="w-full">
+                                  {isAssigning ? 'Assigning...' : (isTechnicianAssigned ? 'Re-assign Technician' : 'Confirm Assignment')}
                               </Button>
+                         </div>
+                         {isTechnicianAssigned && (
+                            <div className="p-4 bg-blue-100 dark:bg-blue-900/50 border border-blue-200 dark:border-blue-800 rounded-md text-center">
+                                <p className="text-blue-800 dark:text-blue-200 font-medium">Currently Assigned</p>
+                                <p className="text-2xl font-bold text-blue-900 dark:text-blue-100 mt-1">{incident.assignedTechnician}</p>
+                                {incident.assignmentDate && <p className="text-blue-700 dark:text-blue-300 text-sm mt-2">Assigned on: {format(new Date(incident.assignmentDate), 'PP')}</p>}
                             </div>
                          )}
 
@@ -204,10 +211,10 @@ export function AlertDetailsDialog({ incident, isOpen, onClose, onUpdateIncident
                              <p className="text-sm text-muted-foreground mb-3">Once on site, the technician can provide progress notes or mark the issue as resolved.</p>
                              <div className="space-y-2">
                                 <Label>Progress Notes</Label>
-                                <Textarea readOnly value={incident.progressNotes || (incident.status.startsWith('Technician Assigned') ? "Technician has been dispatched and is en route to the location. Initial assessment will be provided upon arrival." : "Awaiting technician assignment.")} rows={4} className="bg-muted" />
+                                <Textarea readOnly value={incident.progressNotes || (isTechnicianAssigned ? "Technician has been dispatched and is en route to the location. Initial assessment will be provided upon arrival." : "Awaiting technician assignment.")} rows={4} className="bg-muted" />
                             </div>
                              <div className="flex justify-end mt-4">
-                                <Button onClick={handleMarkAsResolved} disabled={incident.status === 'Resolved' || !incident.assignedTechnician}>Mark as Resolved</Button>
+                                <Button onClick={handleMarkAsResolved} disabled={isResolved || !isTechnicianAssigned}>Mark as Resolved</Button>
                             </div>
                         </div>
 
