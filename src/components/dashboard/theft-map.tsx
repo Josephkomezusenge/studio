@@ -36,11 +36,11 @@ export function TheftMap() {
                     ) : (
                         <>
                             <Image
-                                src="https://placehold.co/800x600/e5f8ed/3cb371"
-                                alt="Map of Kigali"
+                                src="https://placehold.co/800x600/272e3a/ffffff"
+                                alt="Satellite Map of Kigali"
                                 layout="fill"
                                 objectFit="cover"
-                                data-ai-hint="map city"
+                                data-ai-hint="satellite map"
                             />
                             {hotspots.map(spot => (
                                 <div
