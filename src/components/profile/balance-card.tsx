@@ -61,14 +61,28 @@ export function BalanceCard() {
             // Simulate API call and mobile money processing
             setTimeout(() => {
                 const amountInRwf = Number(purchaseAmount);
-                // Assume a simple conversion rate, e.g., 1 kWh = 200 RWF
-                const unitsBought = amountInRwf / 200; 
+                
+                const currentDate = new Date();
+                const dayOfMonth = currentDate.getDate();
+                
+                let unitsBought = 0;
+                let pricePerKwh = 0;
+
+                if (dayOfMonth >= 1 && dayOfMonth <= 14) {
+                    // 2 kWh = 204.0816326531 RWF => 1 kWh = 102.04081632655 RWF
+                    pricePerKwh = 204.0816326531 / 2;
+                    unitsBought = amountInRwf / pricePerKwh;
+                } else {
+                    // 1 kWh = 204.0816326531 RWF
+                    pricePerKwh = 204.0816326531;
+                    unitsBought = amountInRwf / pricePerKwh;
+                }
                 
                 setBalance(prev => (prev || 0) + unitsBought);
                 
                 toast({
                     title: "Purchase Successful & Meter Recharged",
-                    description: `Your payment of RWF ${amountInRwf.toLocaleString()} was confirmed. ${unitsBought.toFixed(2)} kWh has been automatically credited to your meter.`,
+                    description: `Your payment of RWF ${amountInRwf.toLocaleString()} was confirmed. ${unitsBought.toFixed(2)} kWh has been automatically credited to your meter. (Rate: ${pricePerKwh.toFixed(2)} RWF/kWh)`,
                 });
                 resetPurchaseFlow();
             }, 2000);
