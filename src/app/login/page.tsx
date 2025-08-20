@@ -26,13 +26,21 @@ export default function LoginPage() {
     // Simulate API call
     setTimeout(() => {
       if (username === 'dispatch@123' && password === '@Reg123') {
-        localStorage.setItem('user', JSON.stringify({ username: 'REG Dispatch' }));
+        localStorage.setItem('user', JSON.stringify({ username: 'REG Dispatch', role: 'dispatch' }));
         toast({
           title: "Login Successful",
-          description: "Welcome back!",
+          description: "Welcome back, REG Dispatch!",
         });
         router.push('/');
-      } else {
+      } else if (username === 'admin23' && password === '@admin123') {
+        localStorage.setItem('user', JSON.stringify({ username: 'Admin', role: 'admin' }));
+        toast({
+          title: "Login Successful",
+          description: "Welcome back, Admin!",
+        });
+        router.push('/admin');
+      }
+      else {
         toast({
           title: "Login Failed",
           description: "Invalid username or password.",
@@ -64,7 +72,7 @@ export default function LoginPage() {
                 <Input
                   id="username"
                   type="text"
-                  placeholder="dispatch@123"
+                  placeholder="Enter your username"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   required
