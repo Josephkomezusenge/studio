@@ -218,7 +218,7 @@ export async function getDashboardStats(): Promise<DashboardStats> {
     const theftAlerts = allIncidents.filter(i => i.status !== 'Resolved').length;
 
     const stats: DashboardStats = {
-        totalConsumers: { value: 12345, change: "+5.1% from last month" },
+        totalConsumers: { value: consumers.length, change: "+5.1% from last month" },
         theftAlerts: { value: theftAlerts, change: "2 urgent cases require attention" },
         energyDistributed: { value: "450.8 MWh", change: "+12.2% from last month" },
         potentialRevenueLoss: { value: 5231.89, change: "Based on active theft alerts" },
