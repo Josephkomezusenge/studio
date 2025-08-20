@@ -9,12 +9,22 @@ import { Skeleton } from "../ui/skeleton";
 import { getConsumerDashboardData } from "@/services/consumer-data";
 import { useToast } from "@/hooks/use-toast";
 import { Bolt, PlusCircle } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "../ui/dialog";
+import { Input } from "../ui/input";
+import { Label } from "../ui/label";
+
+type PurchaseStep = 'amount' | 'confirm' | 'password' | 'done';
 
 export function BalanceCard() {
     const [balance, setBalance] = useState<number | null>(null);
     const [loading, setLoading] = useState(true);
     const [isBuying, setIsBuying] = useState(false);
+    const [isDialogOpen, setIsDialogOpen] = useState(false);
+    const [purchaseStep, setPurchaseStep] = useState<PurchaseStep>('amount');
+    const [purchaseAmount, setPurchaseAmount] = useState<string>('');
     const { toast } = useToast();
+
+    const METER_NUMBER = "CON-001"; // Hardcoded for this example
 
     useEffect(() => {
         async function loadData() {
@@ -26,25 +36,110 @@ export function BalanceCard() {
         loadData();
     }, []);
 
-    const handleBuyToken = () => {
-        setIsBuying(true);
-        
-        toast({
-            title: "Processing Mobile Money Payment",
-            description: "A USSD prompt has been sent to your registered phone number. Please confirm the payment to complete your purchase.",
-        });
-
-        // Simulate mobile money confirmation delay
-        setTimeout(() => {
-            const boughtAmount = 20; // Simulate buying 20 kWh
-            setBalance(prev => (prev || 0) + boughtAmount);
-            toast({
-                title: "Purchase Successful & Meter Recharged",
-                description: `Your payment was confirmed. ${boughtAmount} kWh has been automatically credited to your meter. New balance: ${(balance || 0) + boughtAmount} kWh.`,
-            });
-            setIsBuying(false);
-        }, 3000); // 3-second delay for simulation
+    const resetPurchaseFlow = () => {
+        setIsDialogOpen(false);
+        setPurchaseStep('amount');
+        setPurchaseAmount('');
+        setIsBuying(false);
     }
+
+    const handleBuyToken = () => {
+        if (purchaseStep === 'amount') {
+            if (Number(purchaseAmount) > 0) {
+                setPurchaseStep('confirm');
+            } else {
+                toast({
+                    title: "Invalid Amount",
+                    description: "Please enter a valid amount to purchase.",
+                    variant: "destructive"
+                });
+            }
+        } else if (purchaseStep === 'confirm') {
+            setPurchaseStep('password');
+        } else if (purchaseStep === 'password') {
+            setIsBuying(true);
+            // Simulate API call and mobile money processing
+            setTimeout(() => {
+                const amountInRwf = Number(purchaseAmount);
+                // Assume a simple conversion rate, e.g., 1 kWh = 200 RWF
+                const unitsBought = amountInRwf / 200; 
+                
+                setBalance(prev => (prev || 0) + unitsBought);
+                
+                toast({
+                    title: "Purchase Successful & Meter Recharged",
+                    description: `Your payment of RWF ${amountInRwf.toLocaleString()} was confirmed. ${unitsBought.toFixed(2)} kWh has been automatically credited to your meter.`,
+                });
+                resetPurchaseFlow();
+            }, 2000);
+        }
+    }
+
+    const renderDialogContent = () => {
+        switch (purchaseStep) {
+            case 'amount':
+                return (
+                    <>
+                        <DialogHeader>
+                            <DialogTitle>Buy Electricity Token</DialogTitle>
+                            <DialogDescription>Enter the amount you want to spend. Your meter will be recharged automatically.</DialogDescription>
+                        </DialogHeader>
+                        <div className="space-y-2">
+                            <Label htmlFor="amount">Amount (RWF)</Label>
+                            <Input 
+                                id="amount"
+                                type="number"
+                                value={purchaseAmount}
+                                onChange={(e) => setPurchaseAmount(e.target.value)}
+                                placeholder="e.g., 5000" 
+                            />
+                        </div>
+                        <DialogFooter>
+                            <Button variant="outline" onClick={resetPurchaseFlow}>Cancel</Button>
+                            <Button onClick={handleBuyToken}>Next</Button>
+                        </DialogFooter>
+                    </>
+                );
+            case 'confirm':
+                 return (
+                    <>
+                        <DialogHeader>
+                            <DialogTitle>Confirm Purchase</DialogTitle>
+                            <DialogDescription>Confirm the USSD code to proceed with the payment on your mobile phone.</DialogDescription>
+                        </DialogHeader>
+                        <div className="p-4 my-4 bg-muted rounded-md font-mono text-center">
+                            *182*2*1*{METER_NUMBER}*{purchaseAmount}#
+                        </div>
+                        <DialogFooter>
+                            <Button variant="outline" onClick={() => setPurchaseStep('amount')}>Back</Button>
+                            <Button onClick={handleBuyToken}>Send</Button>
+                        </DialogFooter>
+                    </>
+                );
+             case 'password':
+                 return (
+                    <>
+                        <DialogHeader>
+                            <DialogTitle>Enter MoMo PIN</DialogTitle>
+                            <DialogDescription>Enter your Mobile Money PIN to authorize the payment of RWF {Number(purchaseAmount).toLocaleString()}.</DialogDescription>
+                        </DialogHeader>
+                        <div className="space-y-2">
+                            <Label htmlFor="pin">MoMo PIN</Label>
+                            <Input id="pin" type="password" placeholder="••••" />
+                        </div>
+                        <DialogFooter>
+                             <Button variant="outline" onClick={() => setPurchaseStep('confirm')}>Back</Button>
+                             <Button onClick={handleBuyToken} disabled={isBuying}>
+                                {isBuying ? 'Processing...' : 'Confirm Payment'}
+                             </Button>
+                        </DialogFooter>
+                    </>
+                );
+            default:
+                return null;
+        }
+    }
+
 
     return (
         <Card>
@@ -68,10 +163,17 @@ export function BalanceCard() {
                 )}
             </CardContent>
             <CardFooter>
-                 <Button onClick={handleBuyToken} disabled={isBuying}>
-                    <PlusCircle className="mr-2"/>
-                    {isBuying ? 'Processing Payment...' : 'Buy Token'}
-                </Button>
+                 <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+                    <DialogTrigger asChild>
+                         <Button>
+                            <PlusCircle className="mr-2"/>
+                            Buy Token
+                        </Button>
+                    </DialogTrigger>
+                    <DialogContent onInteractOutside={(e) => e.preventDefault()}>
+                        {renderDialogContent()}
+                    </DialogContent>
+                </Dialog>
             </CardFooter>
         </Card>
     )
