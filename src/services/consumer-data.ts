@@ -51,7 +51,7 @@ export interface MonthlyConsumptionData {
 
 export interface TheftHotspot {
     id: number;
-    name: string;
+    name:string;
     top: string;
     left: string;
 }
@@ -63,6 +63,14 @@ export interface TechnicianPerformanceData {
   avgTime: string;
   overdue: number;
   kpi: number;
+}
+
+export interface ConsumerDashboardData {
+    balance: number;
+    avgDailyUsage: number;
+    estimatedDaysRemaining: number;
+    dailyConsumption: { day: string; usage: number }[];
+    notifications: { id: string; type: 'Low Balance' | 'Theft Alert' | 'Outage'; message: string; date: string; }[];
 }
 
 const consumers: Consumer[] = [
@@ -375,4 +383,36 @@ export async function getTechnicianPerformance(): Promise<TechnicianPerformanceD
     });
 
     return Promise.resolve(performanceData.sort((a,b) => b.kpi - a.kpi));
+}
+
+
+export async function getConsumerDashboardData(): Promise<ConsumerDashboardData> {
+    await mockDelay(1000);
+
+    const dailyConsumption = [
+        { day: 'Mon', usage: 5.2 },
+        { day: 'Tue', usage: 4.8 },
+        { day: 'Wed', usage: 6.1 },
+        { day: 'Thu', usage: 5.5 },
+        { day: 'Fri', usage: 7.3 },
+        { day: 'Sat', usage: 8.9 },
+        { day: 'Sun', usage: 8.1 },
+    ];
+    
+    const avgDailyUsage = dailyConsumption.reduce((acc, day) => acc + day.usage, 0) / dailyConsumption.length;
+    const balance = 12.5; // kWh
+    const estimatedDaysRemaining = balance / avgDailyUsage;
+
+    const data: ConsumerDashboardData = {
+        balance,
+        avgDailyUsage,
+        estimatedDaysRemaining,
+        dailyConsumption,
+        notifications: [
+            { id: 'notif-1', type: 'Low Balance', message: 'Your electricity balance is low. Please top up soon.', date: '2024-07-25' },
+            { id: 'notif-2', type: 'Theft Alert', message: 'Unusual activity detected on your meter. An investigation is underway.', date: '2024-07-20' },
+            { id: 'notif-3', type: 'Outage', message: 'A planned outage is scheduled for your area tomorrow from 9 AM to 1 PM.', date: '2024-07-18' },
+        ],
+    };
+    return Promise.resolve(data);
 }

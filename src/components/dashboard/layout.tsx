@@ -67,6 +67,15 @@ export function KwezaPowerDashboard({ children }: { children: React.ReactNode })
     all: 0,
   });
   const [notifications, setNotifications] = useState<Incident[]>([]);
+  const [userRole, setUserRole] = useState('');
+
+   useEffect(() => {
+    const userString = localStorage.getItem('user');
+    if (userString) {
+        const user = JSON.parse(userString);
+        setUserRole(user.role);
+    }
+  }, []);
 
   useEffect(() => {
     async function fetchAndSetCounts() {
@@ -99,19 +108,21 @@ export function KwezaPowerDashboard({ children }: { children: React.ReactNode })
         setNotifications(allIncidents.filter(i => i.status !== 'Resolved').slice(0, 5));
     }
 
-    fetchAndSetCounts();
-    // Re-fetch counts periodically or based on a trigger if needed
-    const interval = setInterval(fetchAndSetCounts, 30000); // e.g., every 30 seconds
-    return () => clearInterval(interval);
-  }, []);
+    if (userRole === 'dispatch' || userRole === 'admin') {
+        fetchAndSetCounts();
+        const interval = setInterval(fetchAndSetCounts, 30000);
+        return () => clearInterval(interval);
+    }
+  }, [userRole]);
   
 
   const navLinks = [
-    { href: "/", icon: Home, label: "Dashboard" },
+    { href: "/", icon: Home, label: "Dashboard", roles: ['dispatch'] },
     { 
       label: "Theft Alerts",
       icon: ShieldAlert,
       href: "/alerts",
+      roles: ['dispatch'],
       subLinks: [
         { href: "/alerts/all", label: "All", badge: incidentCounts.all },
         { href: "/alerts/pending", label: "Pending", badge: incidentCounts.pending },
@@ -120,9 +131,10 @@ export function KwezaPowerDashboard({ children }: { children: React.ReactNode })
         { href: "/alerts/resolved", label: "Resolved", badge: incidentCounts.resolved },
       ] 
     },
-    { href: "/consumers", icon: Users, label: "Consumers" },
-    { href: "/analytics", icon: LineChart, label: "Analytics" },
-  ];
+    { href: "/consumers", icon: Users, label: "Consumers", roles: ['dispatch'] },
+    { href: "/analytics", icon: LineChart, label: "Analytics", roles: ['dispatch'] },
+    { href: "/admin", icon: Settings, label: "Admin", roles: ['admin'] },
+  ].filter(link => link.roles.includes(userRole));
   
   const isAlertsRouteActive = pathname.startsWith('/alerts');
 
@@ -344,7 +356,7 @@ export function KwezaPowerDashboard({ children }: { children: React.ReactNode })
             <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon" className="relative h-8 w-8 rounded-full">
                     <Bell className="h-5 w-5" />
-                    {notifications.length > 0 && (
+                    {notifications.length > 0 && userRole !== 'consumer' && (
                         <span className="absolute top-0 right-0 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-red-100 transform translate-x-1/2 -translate-y-1/2 bg-red-600 rounded-full">
                             {notifications.length}
                         </span>

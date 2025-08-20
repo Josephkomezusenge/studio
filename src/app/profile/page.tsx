@@ -1,9 +1,9 @@
 
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { KwezaPowerDashboard } from '@/components/dashboard/layout';
+import { ConsumerDashboardLayout } from '@/components/profile/consumer-layout';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ProfileContent } from '@/components/profile/profile-content';
 
@@ -38,8 +38,8 @@ export default function ProfilePage() {
 
 
   return (
-    <KwezaPowerDashboard>
+    <ConsumerDashboardLayout>
         <ProfileContent />
-    </KwezaPowerDashboard>
+    </ConsumerDashboardLayout>
   );
 }

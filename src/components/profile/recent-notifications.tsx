@@ -1,0 +1,93 @@
+
+"use client";
+
+import { useEffect, useState } from "react";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Bell, AlertTriangle, BatteryWarning, ZapOff } from "lucide-react";
+import { getConsumerDashboardData } from "@/services/consumer-data";
+import { Skeleton } from "../ui/skeleton";
+
+type Notification = {
+  id: string;
+  type: 'Low Balance' | 'Theft Alert' | 'Outage';
+  message: string;
+  date: string;
+};
+
+const getNotificationIcon = (type: Notification['type']) => {
+    switch (type) {
+        case 'Low Balance':
+            return <BatteryWarning className="h-5 w-5 text-yellow-500" />;
+        case 'Theft Alert':
+            return <AlertTriangle className="h-5 w-5 text-red-500" />;
+        case 'Outage':
+            return <ZapOff className="h-5 w-5 text-blue-500" />;
+        default:
+            return <Bell className="h-5 w-5 text-gray-500" />;
+    }
+}
+
+export function RecentNotifications() {
+    const [notifications, setNotifications] = useState<Notification[]>([]);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        async function loadData() {
+            setLoading(true);
+            const data = await getConsumerDashboardData();
+            setNotifications(data.notifications);
+            setLoading(false);
+        }
+        loadData();
+    }, []);
+
+    if (loading) {
+        return (
+            <Card>
+                <CardHeader>
+                    <CardTitle>Notifications</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    {[...Array(3)].map((_, i) => (
+                        <div key={i} className="flex items-start gap-4">
+                            <Skeleton className="h-6 w-6 rounded-full mt-1" />
+                            <div className="flex-grow space-y-2">
+                                <Skeleton className="h-4 w-3/4" />
+                                <Skeleton className="h-3 w-1/2" />
+                            </div>
+                        </div>
+                    ))}
+                </CardContent>
+            </Card>
+        );
+    }
+
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle>Notifications</CardTitle>
+                <CardDescription>Recent alerts and updates for your account.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                {notifications.length > 0 ? (
+                    <ul className="space-y-4">
+                        {notifications.map((notification) => (
+                            <li key={notification.id} className="flex items-start gap-4">
+                                <div className="flex-shrink-0 mt-1">
+                                    {getNotificationIcon(notification.type)}
+                                </div>
+                                <div className="flex-grow">
+                                    <p className="font-medium text-sm">{notification.type}</p>
+                                    <p className="text-sm text-muted-foreground">{notification.message}</p>
+                                    <p className="text-xs text-muted-foreground">{new Date(notification.date).toLocaleDateString()}</p>
+                                </div>
+                            </li>
+                        ))}
+                    </ul>
+                ) : (
+                    <p className="text-sm text-muted-foreground text-center">No recent notifications.</p>
+                )}
+            </CardContent>
+        </Card>
+    );
+}
