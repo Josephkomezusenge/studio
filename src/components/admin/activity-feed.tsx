@@ -2,31 +2,20 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
 import { getRecentActivities, Activity } from "@/services/user-data";
-import { Skeleton } from "../ui/skeleton";
-import { ScrollArea } from "../ui/scroll-area";
-import { Activity as ActivityIcon, User, Edit, Trash, LogIn, FileText, CheckCircle } from 'lucide-react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
+import { Bell, UserCheck, Trash2, LogIn, FileText, CheckCircle } from "lucide-react";
+import { Avatar, AvatarFallback } from "../ui/avatar";
 import { Badge } from "../ui/badge";
 
-const actionIcons: { [key: string]: React.ReactNode } = {
-    "User Login": <LogIn className="h-4 w-4" />,
-    "Assigned Technician": <User className="h-4 w-4" />,
-    "Updated Status": <Edit className="h-4 w-4" />,
-    "Viewed Report": <FileText className="h-4 w-4" />,
-    "Deleted Dispatch User": <Trash className="h-4 w-4" />,
-    "Resolved Incident": <CheckCircle className="h-4 w-4" />,
+function getActivityIcon(action: string) {
+    if (action.includes('Assigned')) return <UserCheck className="h-4 w-4 text-blue-500" />;
+    if (action.includes('Deleted')) return <Trash2 className="h-4 w-4 text-red-500" />;
+    if (action.includes('Login')) return <LogIn className="h-4 w-4 text-green-500" />;
+    if (action.includes('Resolved')) return <CheckCircle className="h-4 w-4 text-green-500" />;
+    if (action.includes('Viewed')) return <FileText className="h-4 w-4 text-gray-500" />;
+    return <Bell className="h-4 w-4 text-gray-500" />;
 }
-
-const actionColors: { [key: string]: string } = {
-    "User Login": "bg-blue-500/20 text-blue-700 dark:text-blue-300",
-    "Assigned Technician": "bg-purple-500/20 text-purple-700 dark:text-purple-300",
-    "Updated Status": "bg-yellow-500/20 text-yellow-700 dark:text-yellow-300",
-    "Viewed Report": "bg-gray-500/20 text-gray-700 dark:text-gray-300",
-    "Deleted Dispatch User": "bg-red-500/20 text-red-700 dark:text-red-300",
-    "Resolved Incident": "bg-green-500/20 text-green-700 dark:text-green-300",
-}
-
 
 export function ActivityFeed() {
     const [activities, setActivities] = useState<Activity[]>([]);
@@ -45,48 +34,33 @@ export function ActivityFeed() {
     return (
         <Card>
             <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                    <ActivityIcon />
-                    Activity Feed
+                <CardTitle className="text-primary flex items-center gap-2">
+                    <Bell /> Activity Feed
                 </CardTitle>
-                <CardDescription>A live feed of actions taken by REG Dispatch.</CardDescription>
+                <CardDescription>A real-time log of all system activities.</CardDescription>
             </CardHeader>
             <CardContent>
-                <ScrollArea className="h-[450px] pr-4">
-                    {loading ? (
-                        <div className="space-y-4">
-                            {[...Array(5)].map((_, i) => (
-                                <div key={i} className="flex items-center space-x-4">
-                                    <Skeleton className="h-10 w-10 rounded-full" />
-                                    <div className="space-y-2">
-                                        <Skeleton className="h-4 w-[200px]" />
-                                        <Skeleton className="h-3 w-[150px]" />
-                                    </div>
+                {loading ? (
+                    <p>Loading activities...</p>
+                ) : (
+                    <ul className="space-y-4">
+                        {activities.map(activity => (
+                            <li key={activity.id} className="flex items-start gap-4">
+                                <div className="flex-shrink-0 mt-1">
+                                    {getActivityIcon(activity.action)}
                                 </div>
-                            ))}
-                        </div>
-                    ) : (
-                        <div className="space-y-6">
-                           {activities.map(activity => (
-                               <div key={activity.id} className="flex gap-4">
-                                 <div className={`mt-1 flex h-8 w-8 items-center justify-center rounded-full ${actionColors[activity.action] || 'bg-gray-500/20'}`}>
-                                    {actionIcons[activity.action] || <ActivityIcon />}
-                                 </div>
-                                 <div className="flex-grow">
-                                    <p className="text-sm font-medium">
-                                        <span className="font-bold">{activity.user}</span> {activity.action.toLowerCase()}
+                                <div className="flex-grow">
+                                    <p className="font-medium text-sm">{activity.user}
+                                     <Badge variant="secondary" className="ml-2">{activity.action}</Badge>
                                     </p>
-                                    {activity.details && <p className="text-sm text-muted-foreground">{activity.details}</p>}
-                                    <p className="text-xs text-muted-foreground pt-1">{activity.timestamp}</p>
-                                 </div>
-                               </div>
-                           ))}
-                        </div>
-                    )}
-                </ScrollArea>
+                                    {activity.details && <p className="text-xs text-muted-foreground">{activity.details}</p>}
+                                    <p className="text-xs text-muted-foreground">{activity.timestamp}</p>
+                                </div>
+                            </li>
+                        ))}
+                    </ul>
+                )}
             </CardContent>
         </Card>
     );
 }
-
-    

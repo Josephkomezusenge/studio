@@ -91,5 +91,3 @@ export async function deleteUser(userId: string): Promise<{ success: boolean }> 
     }
     throw new Error("User not found or could not be deleted.");
 }
-
-    
