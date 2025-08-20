@@ -275,10 +275,6 @@ export function ConsumerDashboardLayout({ children }: { children: React.ReactNod
                 <User className="mr-2 h-4 w-4" />
                 <span>Profile Settings</span>
               </DropdownMenuItem>
-               <DropdownMenuItem onSelect={() => router.push('/profile')}>
-                <Wallet className="mr-2 h-4 w-4" />
-                <span>Buy Token / History</span>
-              </DropdownMenuItem>
                <DropdownMenuItem onSelect={() => router.push('/usage')}>
                 <BarChart className="mr-2 h-4 w-4" />
                 <span>Usage Reports</span>
