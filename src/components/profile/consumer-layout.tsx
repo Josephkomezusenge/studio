@@ -347,15 +347,6 @@ export function ConsumerDashboardLayout({ children }: { children: React.ReactNod
                  </div>
               </div>
               <DropdownMenuSeparator />
-               <DropdownMenuItem onSelect={() => router.push('/settings')}>
-                <Settings className="mr-2 h-4 w-4" />
-                <span>Account Settings</span>
-              </DropdownMenuItem>
-               <DropdownMenuItem onSelect={() => router.push('/usage')}>
-                <BarChart className="mr-2 h-4 w-4" />
-                <span>Usage Reports</span>
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
               <DropdownMenuItem onSelect={handleLogout}>
                 <LogOut className="mr-2 h-4 w-4" />
                 <span>Logout</span>
