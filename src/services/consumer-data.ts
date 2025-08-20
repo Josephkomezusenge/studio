@@ -16,6 +16,7 @@ export interface Incident {
   assignedTechnician?: string;
   assignmentDate?: string;
   resolutionDate?: string;
+  resolutionDeadline?: string;
   progressNotes?: string;
   resolution?: IncidentResolution;
 }
@@ -90,6 +91,7 @@ const consumers: Consumer[] = [
         status: 'In Progress',
         assignedTechnician: 'Mary N.',
         assignmentDate: '2024-07-20T10:00:00Z',
+        resolutionDeadline: '2024-07-22T10:00:00Z',
         report:
           'Slight but persistent energy consumption reported during a known grid outage. This could indicate an illegal bypass or a secondary power source connected improperly. Dispatch team investigating.',
         progressNotes: "Technician Mary N. is on site. Initial inspection reveals a possible weather-damaged meter seal. Further investigation of wiring integrity is underway.",
@@ -161,6 +163,7 @@ const consumers: Consumer[] = [
         status: 'In Progress',
         assignedTechnician: 'John K.',
         assignmentDate: '2024-07-16T09:00:00Z',
+        resolutionDeadline: '2024-07-18T09:00:00Z',
         report:
           'Irregular consumption patterns detected at night. While not drastically outside norms, the timing is suspicious and aligns with known local patterns of illegal connections. A field agent is scheduled to visit.',
         progressNotes: "Technician John K. has been assigned. Scheduled to visit the site tomorrow morning to perform a physical inspection and interview the consumer."

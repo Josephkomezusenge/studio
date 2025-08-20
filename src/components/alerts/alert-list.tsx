@@ -67,6 +67,10 @@ export function AlertList() {
     return filteredIncidents(status).length;
   }
 
+  const isOverdue = (incident: Incident) => {
+      return incident.resolutionDeadline && new Date() > new Date(incident.resolutionDeadline) && incident.status !== 'Resolved';
+  }
+
   const renderIncidentCards = (data: Incident[]) => (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
       {data.map((incident) => (
@@ -95,10 +99,11 @@ export function AlertList() {
              <p><strong>Meter ID:</strong> {incident.meterId}</p>
              <p><strong>Date:</strong> {incident.date}</p>
           </CardContent>
-          <CardFooter>
+          <CardFooter className="flex gap-2 items-center">
             <Badge variant={incident.status === 'Resolved' ? 'default' : (incident.status === 'Pending' ? 'destructive' : 'secondary')}>
                 {incident.status}
             </Badge>
+            {isOverdue(incident) && <Badge variant="destructive">Overdue</Badge>}
           </CardFooter>
         </Card>
       ))}

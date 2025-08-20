@@ -21,11 +21,14 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { Incident } from '@/services/consumer-data';
-import { CheckCircle, Lightbulb, UserCheck, Wrench, FileText, UserPlus, CalendarDays, Pencil, BrainCircuit, RefreshCw, BadgeCheck } from 'lucide-react';
-import { format } from 'date-fns';
+import { CheckCircle, Lightbulb, UserCheck, Wrench, FileText, UserPlus, CalendarDays, Pencil, BrainCircuit, RefreshCw, BadgeCheck, CalendarIcon } from 'lucide-react';
+import { format, addDays } from 'date-fns';
 import { RadioGroup, RadioGroupItem } from '../ui/radio-group';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 import { useToast } from '@/hooks/use-toast';
+import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
+import { Calendar } from '../ui/calendar';
+import { cn } from '@/lib/utils';
 
 interface AlertDetailsDialogProps {
   incident: Incident | null;
@@ -39,12 +42,14 @@ export function AlertDetailsDialog({ incident, isOpen, onClose, onUpdateIncident
   const [isAssigning, setIsAssigning] = useState(false);
   const [activeView, setActiveView] = useState<'details' | 'assign' | 'status'>('details');
   const [newStatus, setNewStatus] = useState<Incident['status'] | ''>('');
+  const [resolutionDeadline, setResolutionDeadline] = useState<Date | undefined>();
   const { toast } = useToast();
 
   useEffect(() => {
     if (incident && isOpen) {
       setTechnician(incident.assignedTechnician || '');
       setNewStatus(incident.status);
+      setResolutionDeadline(incident.resolutionDeadline ? new Date(incident.resolutionDeadline) : undefined);
       setActiveView('details');
     }
   }, [incident, isOpen]);
@@ -59,6 +64,7 @@ export function AlertDetailsDialog({ incident, isOpen, onClose, onUpdateIncident
         status: `Technician Assigned (${technician})`,
         assignedTechnician: technician,
         assignmentDate: new Date().toISOString(),
+        resolutionDeadline: resolutionDeadline?.toISOString(),
     };
     onUpdateIncident(updatedIncident);
     
@@ -152,6 +158,7 @@ export function AlertDetailsDialog({ incident, isOpen, onClose, onUpdateIncident
                     <p><strong>Status:</strong> {incident.status}</p>
                     {isTechnicianAssigned && <p><strong>Assigned To:</strong> {incident.assignedTechnician}</p>}
                     {incident.assignmentDate && <p><strong>Assignment Date:</strong> {format(new Date(incident.assignmentDate), 'PPpp')}</p>}
+                    {incident.resolutionDeadline && <p><strong>Resolution Deadline:</strong> {format(new Date(incident.resolutionDeadline), 'PPpp')}</p>}
                   </div>
                   <div className="mt-4">
                       <Label htmlFor="report">Full Report</Label>
@@ -215,6 +222,35 @@ export function AlertDetailsDialog({ incident, isOpen, onClose, onUpdateIncident
                                     </SelectContent>
                                 </Select>
                               </div>
+                              <div className="space-y-2">
+                                <Label htmlFor="resolution-deadline">Resolution Deadline</Label>
+                                <Popover>
+                                    <PopoverTrigger asChild>
+                                        <Button
+                                            id="resolution-deadline"
+                                            variant={"outline"}
+                                            className={cn(
+                                                "w-full justify-start text-left font-normal",
+                                                !resolutionDeadline && "text-muted-foreground"
+                                            )}
+                                            disabled={isResolved}
+                                        >
+                                            <CalendarIcon className="mr-2 h-4 w-4" />
+                                            {resolutionDeadline ? format(resolutionDeadline, "PPP") : <span>Set a deadline</span>}
+                                        </Button>
+                                    </PopoverTrigger>
+                                    <PopoverContent className="w-auto p-0">
+                                        <Calendar
+                                            mode="single"
+                                            selected={resolutionDeadline}
+                                            onSelect={setResolutionDeadline}
+                                            initialFocus
+                                            disabled={(date) => date < new Date() || date < new Date("1900-01-01")}
+                                        />
+                                    </PopoverContent>
+                                </Popover>
+                              </div>
+
                               <Button onClick={handleAssignTechnician} disabled={!technician || isAssigning || isResolved} className="w-full">
                                   {isAssigning ? 'Assigning...' : (isTechnicianAssigned ? 'Re-assign Technician' : 'Confirm Assignment')}
                               </Button>
