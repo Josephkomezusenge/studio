@@ -13,6 +13,7 @@ export interface Incident {
   report: string;
   meterId: string;
   location: string;
+  consumerName?: string;
   assignedTechnician?: string;
   assignmentDate?: string;
   resolutionDate?: string;
@@ -187,7 +188,12 @@ export async function getConsumerById(id: string): Promise<Consumer | undefined>
 
 export async function getRecentIncidents(limit = 20): Promise<Incident[]> {
   await mockDelay(800);
-  const allIncidents = consumers.flatMap(c => c.incidents);
+  const allIncidents = consumers.flatMap(c => 
+    c.incidents.map(incident => ({
+        ...incident,
+        consumerName: c.name,
+    }))
+  );
   allIncidents.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
   return Promise.resolve(allIncidents.slice(0, limit));
 }

@@ -120,6 +120,7 @@ export function AlertList({ defaultTab = 'all' }: AlertListProps) {
             <CardDescription>{incident.location}</CardDescription>
           </CardHeader>
           <CardContent className="flex-grow space-y-2 text-sm">
+             <p><strong>Consumer:</strong> {incident.consumerName}</p>
              <p><strong>Meter ID:</strong> {incident.meterId}</p>
              <p><strong>Date:</strong> {incident.date}</p>
           </CardContent>
