@@ -157,30 +157,23 @@ export function SettingsContent() {
         {/* Account Info Display */}
         <div className="space-y-4">
             <h3 className="font-semibold text-lg">Account Information</h3>
-            <div className="space-y-3 rounded-lg border p-4">
-                <div className="flex items-center gap-3">
-                    <Zap className="h-5 w-5 text-muted-foreground" />
-                    <div>
-                        <p className="text-sm text-muted-foreground">Meter ID</p>
-                        <p className="font-medium">{consumer?.id}</p>
-                    </div>
+            <div className="rounded-lg border p-6 space-y-4">
+              <div className="grid grid-cols-2 items-center">
+                <div className="flex items-center gap-3 font-medium text-muted-foreground"><Zap className="h-5 w-5" /> Meter ID</div>
+                <div className="text-right font-mono">{consumer?.id}</div>
+              </div>
+              <Separator />
+              <div className="grid grid-cols-2 items-center">
+                <div className="flex items-center gap-3 font-medium text-muted-foreground"><MapPin className="h-5 w-5" /> Location</div>
+                <div className="text-right">{consumer?.location}</div>
+              </div>
+              <Separator />
+              <div className="grid grid-cols-2 items-center">
+                <div className="flex items-center gap-3 font-medium text-muted-foreground"><ShieldCheck className="h-5 w-5" /> Account Status</div>
+                <div className="text-right">
+                  <Badge variant={getStatusBadgeVariant(consumer?.status)}>{consumer?.status}</Badge>
                 </div>
-                <Separator />
-                 <div className="flex items-center gap-3">
-                    <MapPin className="h-5 w-5 text-muted-foreground" />
-                    <div>
-                        <p className="text-sm text-muted-foreground">Location</p>
-                        <p className="font-medium">{consumer?.location}</p>
-                    </div>
-                </div>
-                 <Separator />
-                 <div className="flex items-center gap-3">
-                    <ShieldCheck className="h-5 w-5 text-muted-foreground" />
-                    <div>
-                        <p className="text-sm text-muted-foreground">Account Status</p>
-                        <Badge variant={getStatusBadgeVariant(consumer?.status)}>{consumer?.status}</Badge>
-                    </div>
-                </div>
+              </div>
             </div>
         </div>
         
