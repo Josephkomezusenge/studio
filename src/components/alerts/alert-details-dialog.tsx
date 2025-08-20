@@ -25,6 +25,7 @@ import { CheckCircle, Lightbulb, UserCheck, Wrench, FileText, UserPlus, Calendar
 import { format } from 'date-fns';
 import { RadioGroup, RadioGroupItem } from '../ui/radio-group';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
+import { useToast } from '@/hooks/use-toast';
 
 interface AlertDetailsDialogProps {
   incident: Incident | null;
@@ -38,6 +39,7 @@ export function AlertDetailsDialog({ incident, isOpen, onClose, onUpdateIncident
   const [isAssigning, setIsAssigning] = useState(false);
   const [activeView, setActiveView] = useState<'details' | 'assign' | 'status'>('details');
   const [newStatus, setNewStatus] = useState<Incident['status'] | ''>('');
+  const { toast } = useToast();
 
   useEffect(() => {
     if (incident && isOpen) {
@@ -59,9 +61,14 @@ export function AlertDetailsDialog({ incident, isOpen, onClose, onUpdateIncident
         assignmentDate: new Date().toISOString(),
     };
     onUpdateIncident(updatedIncident);
-    setNewStatus(updatedIncident.status);
+    
+    toast({
+        title: "Success",
+        description: "Technician assigned successfully.",
+    });
 
     setIsAssigning(false);
+    onClose();
   };
   
   const handleUpdateStatus = () => {
@@ -117,8 +124,8 @@ export function AlertDetailsDialog({ incident, isOpen, onClose, onUpdateIncident
                     className="justify-start gap-2"
                     onClick={() => setActiveView('assign')}
                 >
-                    <BrainCircuit className="h-4 w-4" />
-                    Analyze Report
+                    <UserPlus className="h-4 w-4" />
+                    Assign Technician
                 </Button>
                 <Button
                     variant={activeView === 'status' ? 'secondary' : 'ghost'}
