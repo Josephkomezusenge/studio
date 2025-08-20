@@ -3,10 +3,10 @@
 
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogFooter,
@@ -22,11 +22,7 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { Incident } from '@/services/consumer-data';
-import { analyzeTheftReport, AnalyzeTheftReportOutput } from '@/ai/flows/analyze-theft-report';
-import { Skeleton } from '../ui/skeleton';
-import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
-import { Terminal, CheckCircle, Lightbulb, UserCheck, Wrench } from 'lucide-react';
-import { Separator } from '../ui/separator';
+import { CheckCircle, Lightbulb, UserCheck, Wrench, FileText, UserPlus } from 'lucide-react';
 
 interface AlertDetailsDialogProps {
   incident: Incident | null;
@@ -36,31 +32,17 @@ interface AlertDetailsDialogProps {
 }
 
 export function AlertDetailsDialog({ incident, isOpen, onClose, onUpdateIncident }: AlertDetailsDialogProps) {
-  const [analysis, setAnalysis] = useState<AnalyzeTheftReportOutput | null>(null);
-  const [loadingAnalysis, setLoadingAnalysis] = useState(false);
   const [technician, setTechnician] = useState('');
   const [isAssigning, setIsAssigning] = useState(false);
   const [assignmentComplete, setAssignmentComplete] = useState(false);
+  const [activeView, setActiveView] = useState<'details' | 'assign'>('details');
 
   useEffect(() => {
     if (incident && isOpen) {
-      setAssignmentComplete(incident.status.startsWith('Technician Assigned') || incident.status === 'Resolved');
+      const isAssigned = incident.status.startsWith('Technician Assigned') || incident.status === 'Resolved';
+      setAssignmentComplete(isAssigned);
       setTechnician(incident.assignedTechnician || '');
-
-      async function getAnalysis() {
-        if (!incident?.report) return;
-        setLoadingAnalysis(true);
-        setAnalysis(null);
-        try {
-          const result = await analyzeTheftReport({ report: incident.report });
-          setAnalysis(result);
-        } catch (error) {
-          console.error('Failed to analyze report:', error);
-        } finally {
-          setLoadingAnalysis(false);
-        }
-      }
-      getAnalysis();
+      setActiveView('details'); // Reset to details view when dialog opens
     }
   }, [incident, isOpen]);
 
@@ -80,138 +62,144 @@ export function AlertDetailsDialog({ incident, isOpen, onClose, onUpdateIncident
     setIsAssigning(false);
     setAssignmentComplete(true);
   };
+  
+  const handleClose = () => {
+    onClose();
+  };
 
   if (!incident) return null;
 
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-4xl">
-        <DialogHeader>
+    <Dialog open={isOpen} onOpenChange={handleClose}>
+      <DialogContent className="max-w-6xl h-[90vh] flex flex-col p-0">
+        <DialogHeader className="p-6 pb-0">
           <DialogTitle>Incident Details: {incident.id}</DialogTitle>
-          <DialogDescription>
-            Review report, AI analysis, assign technicians, and view resolution details.
-          </DialogDescription>
         </DialogHeader>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 py-4">
-          {/* Left Column - Report */}
-          <div className="md:col-span-1 space-y-4">
-            <h3 className="font-semibold text-lg flex items-center gap-2"><Lightbulb className="text-primary"/> Incident Report</h3>
-            <div className="space-y-2 text-sm p-4 bg-muted rounded-lg">
-              <p><strong>Meter ID:</strong> {incident.meterId}</p>
-              <p><strong>Location:</strong> {incident.location}</p>
-              <p><strong>Date:</strong> {incident.date}</p>
-              <p><strong>Status:</strong> {incident.status}</p>
-            </div>
-            <div className="space-y-2">
-                <Label htmlFor="report">Full Report</Label>
-                 <Textarea id="report" readOnly value={incident.report} rows={12} className="bg-muted" />
-            </div>
-          </div>
+        <div className="flex-grow grid grid-cols-1 md:grid-cols-[240px_1fr] overflow-hidden">
+          {/* Sidebar */}
+          <aside className="border-r bg-muted/40 p-4">
+              <nav className="flex flex-col gap-2 text-sm font-medium">
+                <Button
+                    variant={activeView === 'details' ? 'secondary' : 'ghost'}
+                    className="justify-start gap-2"
+                    onClick={() => setActiveView('details')}
+                >
+                    <FileText className="h-4 w-4" />
+                    View Report
+                </Button>
+                <Button
+                    variant={activeView === 'assign' ? 'secondary' : 'ghost'}
+                    className="justify-start gap-2"
+                    onClick={() => setActiveView('assign')}
+                >
+                    <UserPlus className="h-4 w-4" />
+                    Assign Technician
+                </Button>
+              </nav>
+          </aside>
 
-          {/* Middle Column - Dispatch & Analysis */}
-          <div className="md:col-span-1 space-y-4">
-             <h3 className="font-semibold text-lg flex items-center gap-2"><UserCheck className="text-primary"/> Dispatch Center</h3>
-             <div className="p-4 border rounded-lg">
-                 {assignmentComplete || incident.status === 'Resolved' ? (
-                    <div className="p-4 bg-green-100 dark:bg-green-900/50 border border-green-200 dark:border-green-800 rounded-md text-center">
-                        <p className="text-green-800 dark:text-green-200 font-medium">Technician Assigned</p>
-                        <p className="text-xl font-bold text-green-900 dark:text-green-100 mt-1">{incident.assignedTechnician || technician}</p>
-                        <p className="text-green-700 dark:text-green-300 text-xs mt-2">Current Status: {incident.status}</p>
-                    </div>
-                 ) : (
-                    <div className="space-y-3">
-                      <Label htmlFor="technician">Assign Technician</Label>
-                      <Select onValueChange={setTechnician} value={technician}>
-                          <SelectTrigger id="technician">
-                              <SelectValue placeholder="Select a technician" />
-                          </SelectTrigger>
-                          <SelectContent>
-                              <SelectItem value="John K.">John K.</SelectItem>
-                              <SelectItem value="Mary N.">Mary N.</SelectItem>
-                              <SelectItem value="Peter M.">Peter M.</SelectItem>
-                          </SelectContent>
-                      </Select>
-                      <Button onClick={handleAssignTechnician} disabled={!technician || isAssigning} className="w-full">
-                          {isAssigning ? 'Assigning...' : 'Confirm Assignment'}
-                      </Button>
-                    </div>
-                 )}
-            </div>
-
-            <h3 className="font-semibold text-lg flex items-center gap-2"><Terminal className="text-primary"/> AI Analysis</h3>
-             <div className="p-4 border rounded-lg min-h-[200px]">
-              {loadingAnalysis ? (
-                <div className="space-y-2 mt-2">
-                  <Skeleton className="h-4 w-1/4 mb-2" />
-                  <Skeleton className="h-8 w-full" />
-                  <Skeleton className="h-4 w-1/4 my-2" />
-                  <Skeleton className="h-8 w-full" />
+          {/* Main Content */}
+          <div className="overflow-y-auto p-6">
+            {activeView === 'details' && (
+              <div className="space-y-6">
+                {/* Incident Report Section */}
+                <div>
+                  <h3 className="font-semibold text-lg flex items-center gap-2 mb-2"><Lightbulb className="text-primary"/> Incident Report</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm p-4 bg-muted rounded-lg">
+                    <p><strong>Meter ID:</strong> {incident.meterId}</p>
+                    <p><strong>Location:</strong> {incident.location}</p>
+                    <p><strong>Date:</strong> {incident.date}</p>
+                    <p><strong>Status:</strong> {incident.status}</p>
+                  </div>
+                  <div className="mt-4">
+                      <Label htmlFor="report">Full Report</Label>
+                       <Textarea id="report" readOnly value={incident.report} rows={8} className="bg-muted" />
+                  </div>
                 </div>
-              ) : analysis ? (
-                  <Alert className="mt-2 bg-transparent border-0">
-                    <AlertDescription className="space-y-4">
-                      <div>
-                          <h4 className="font-semibold mb-1">Summary</h4>
-                          <p className="text-sm text-muted-foreground">{analysis.summary}</p>
-                      </div>
-                        <div>
-                          <h4 className="font-semibold mb-1">Recommended Actions</h4>
-                          <p className="text-sm text-muted-foreground">{analysis.recommendedActions}</p>
-                        </div>
-                    </AlertDescription>
-                  </Alert>
-              ) : (
-                  <p className="text-sm text-muted-foreground mt-2">Could not load AI analysis.</p>
-              )}
-            </div>
-          </div>
 
-          {/* Right Column - Resolution */}
-          <div className="md:col-span-1 space-y-4">
-            <h3 className="font-semibold text-lg flex items-center gap-2">
-                {incident.status === 'Resolved' ? <CheckCircle className="text-green-500"/> : <Wrench className="text-primary"/>}
-                {incident.status === 'Resolved' ? 'Issue Resolved' : 'Resolution Status'}
-            </h3>
+                {/* Resolution Section */}
+                <div>
+                   <h3 className="font-semibold text-lg flex items-center gap-2 mb-2">
+                        {incident.status === 'Resolved' ? <CheckCircle className="text-green-500"/> : <Wrench className="text-primary"/>}
+                        {incident.status === 'Resolved' ? 'Issue Resolved' : 'Resolution Status'}
+                    </h3>
+                    <div className="p-4 border rounded-lg space-y-4">
+                        {incident.status !== 'Resolved' && (
+                            <div className="space-y-2">
+                                <Label>Technician Progress Notes</Label>
+                                <Textarea readOnly value={incident.progressNotes || "Technician has been dispatched and is en route to the location. Initial assessment will be provided upon arrival."} rows={4} className="bg-muted" />
+                            </div>
+                        )}
+                        
+                        {incident.status === 'Resolved' && incident.resolution ? (
+                            <>
+                               <div className="space-y-2">
+                                 <Label>Final Technician Report</Label>
+                                 <Textarea readOnly value={incident.resolution.details} rows={4} className="bg-muted" />
+                               </div>
+                               <div className="grid grid-cols-2 gap-4">
+                                    <div className="space-y-2">
+                                        <Label>Before Photo</Label>
+                                        <div className="relative w-full h-40 rounded-md overflow-hidden bg-muted">
+                                        <Image src={incident.resolution.beforePhotoUrl} alt="Before resolution" layout="fill" objectFit="cover" data-ai-hint="damaged meter" />
+                                        </div>
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label>After Photo</Label>
+                                        <div className="relative w-full h-40 rounded-md overflow-hidden bg-muted">
+                                        <Image src={incident.resolution.afterPhotoUrl} alt="After resolution" layout="fill" objectFit="cover" data-ai-hint="repaired meter" />
+                                        </div>
+                                    </div>
+                               </div>
+                            </>
+                        ) : (
+                            <div className="text-center text-sm text-muted-foreground py-8">
+                               <p>Awaiting technician report and resolution details.</p>
+                            </div>
+                        )}
+                    </div>
+                </div>
+              </div>
+            )}
             
-            <div className="p-4 border rounded-lg space-y-4">
-                {incident.status !== 'Resolved' && (
-                    <div className="space-y-2">
-                        <Label>Technician Progress Notes</Label>
-                        <Textarea readOnly value={incident.progressNotes || "Technician has been dispatched and is en route to the location. Initial assessment will be provided upon arrival."} rows={4} className="bg-muted" />
-                    </div>
-                )}
-                
-                {incident.status === 'Resolved' && incident.resolution ? (
-                    <>
-                       <div className="space-y-2">
-                         <Label>Final Technician Report</Label>
-                         <Textarea readOnly value={incident.resolution.details} rows={4} className="bg-muted" />
-                       </div>
-                       <div className="grid grid-cols-2 gap-4">
-                            <div className="space-y-2">
-                                <Label>Before Photo</Label>
-                                <div className="relative w-full h-32 rounded-md overflow-hidden bg-muted">
-                                <Image src={incident.resolution.beforePhotoUrl} alt="Before resolution" layout="fill" objectFit="cover" data-ai-hint="damaged meter" />
-                                </div>
+            {activeView === 'assign' && (
+                <div>
+                    <h3 className="font-semibold text-lg flex items-center gap-2 mb-2"><UserCheck className="text-primary"/> Dispatch Center</h3>
+                     <div className="p-4 border rounded-lg">
+                         {assignmentComplete ? (
+                            <div className="p-4 bg-green-100 dark:bg-green-900/50 border border-green-200 dark:border-green-800 rounded-md text-center">
+                                <p className="text-green-800 dark:text-green-200 font-medium">Technician Assigned</p>
+                                <p className="text-2xl font-bold text-green-900 dark:text-green-100 mt-1">{incident.assignedTechnician || technician}</p>
+                                <p className="text-green-700 dark:text-green-300 text-sm mt-2">Current Status: {incident.status}</p>
                             </div>
-                            <div className="space-y-2">
-                                <Label>After Photo</Label>
-                                <div className="relative w-full h-32 rounded-md overflow-hidden bg-muted">
-                                <Image src={incident.resolution.afterPhotoUrl} alt="After resolution" layout="fill" objectFit="cover" data-ai-hint="repaired meter" />
-                                </div>
+                         ) : (
+                            <div className="space-y-4">
+                              <p className="text-sm text-muted-foreground">Select a technician to dispatch to investigate this incident.</p>
+                              <div className="space-y-2">
+                                <Label htmlFor="technician">Assign Technician</Label>
+                                <Select onValueChange={setTechnician} value={technician}>
+                                    <SelectTrigger id="technician">
+                                        <SelectValue placeholder="Select a technician" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="John K.">John K.</SelectItem>
+                                        <SelectItem value="Mary N.">Mary N.</SelectItem>
+                                        <SelectItem value="Peter M.">Peter M.</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                              </div>
+                              <Button onClick={handleAssignTechnician} disabled={!technician || isAssigning} className="w-full">
+                                  {isAssigning ? 'Assigning...' : 'Confirm Assignment'}
+                              </Button>
                             </div>
-                       </div>
-                    </>
-                ) : (
-                    <div className="text-center text-sm text-muted-foreground py-8">
-                       <p>Awaiting technician report and resolution details.</p>
+                         )}
                     </div>
-                )}
-            </div>
+                </div>
+            )}
           </div>
         </div>
-        <DialogFooter>
-          <Button variant="outline" onClick={onClose}>
+        <DialogFooter className="p-6 pt-0 border-t mt-auto">
+          <Button variant="outline" onClick={handleClose}>
             Close
           </Button>
         </DialogFooter>
