@@ -132,7 +132,7 @@ export function KwezaPowerDashboard({ children }: { children: React.ReactNode })
               <span>Kweza Power</span>
             </Link>
           </div>
-          <div className="flex-1">
+          <div className="flex-1 overflow-y-auto">
              <Accordion type="single" collapsible defaultValue={isAlertsRouteActive ? "item-1" : ""} className="w-full">
               <nav className="grid items-start px-2 text-sm font-medium lg:px-4">
                 {navLinks.map((link, index) => 
@@ -182,6 +182,21 @@ export function KwezaPowerDashboard({ children }: { children: React.ReactNode })
                 )}
               </nav>
             </Accordion>
+          </div>
+           <div className="mt-auto p-4">
+            <Card>
+              <CardHeader className="p-4">
+                <CardTitle>Need Help?</CardTitle>
+                <CardDescription>
+                  Contact support for any issues with the dispatch system.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="p-4 pt-0">
+                <Button size="sm" className="w-full">
+                  Contact Support
+                </Button>
+              </CardContent>
+            </Card>
           </div>
         </div>
       </div>
@@ -318,3 +333,6 @@ export function KwezaPowerDashboard({ children }: { children: React.ReactNode })
 
     
 
+
+
+    
