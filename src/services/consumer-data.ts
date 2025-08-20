@@ -1,7 +1,7 @@
 
 'use server';
 
-import { differenceInHours } from 'date-fns';
+import { differenceInHours, format } from 'date-fns';
 
 export interface IncidentResolution {
   details: string;
@@ -253,7 +253,7 @@ const consumers: Consumer[] = [
   },
 ];
 
-const mockBillingHistory: Omit<BillingHistoryItem, 'units'>[] = [
+let mockBillingHistory: Omit<BillingHistoryItem, 'units'>[] = [
     { id: 'TXN-001', date: '2024-07-15', amount: 10000, status: 'Completed' },
     { id: 'TXN-002', date: '2024-06-20', amount: 15000, status: 'Completed' },
     { id: 'TXN-003', date: '2024-05-18', amount: 5000, status: 'Completed' },
@@ -435,6 +435,32 @@ export async function getConsumerDashboardData(): Promise<ConsumerDashboardData>
     return Promise.resolve(data);
 }
 
+export async function addBillingHistoryItem(item: { amount: number; status: 'Completed' | 'Failed' }): Promise<BillingHistoryItem> {
+    await mockDelay(100);
+    const newItem = {
+        ...item,
+        id: `TXN-${Math.random().toString(36).substring(2, 9).toUpperCase()}`,
+        date: new Date().toISOString().split('T')[0],
+        units: 0 // Will be calculated below
+    };
+
+    const transactionDate = new Date(newItem.date);
+    const dayOfMonth = transactionDate.getDate();
+
+    let pricePerKwh = 0;
+    if (dayOfMonth >= 1 && dayOfMonth <= 14) {
+        pricePerKwh = 204.0816326531 / 2;
+    } else {
+        pricePerKwh = 204.0816326531;
+    }
+
+    newItem.units = newItem.amount / pricePerKwh;
+    
+    mockBillingHistory.unshift(newItem);
+
+    return Promise.resolve(newItem);
+}
+
 export async function getBillingHistory(): Promise<BillingHistoryItem[]> {
     await mockDelay(600);
     const historyWithUnits = mockBillingHistory.map(item => {
@@ -456,5 +482,5 @@ export async function getBillingHistory(): Promise<BillingHistoryItem[]> {
         return { ...item, units };
     });
 
-    return Promise.resolve(historyWithUnits);
+    return Promise.resolve(historyWithUnits.sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime()));
 }
