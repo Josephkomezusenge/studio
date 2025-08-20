@@ -10,17 +10,18 @@ import { UsageHistory } from "./usage-history";
 
 
 interface ProfileContentProps {
+    username: string;
     initialBalance: number | null;
     billingHistory: BillingHistoryItem[];
     onRefreshData: () => void;
     loading: boolean;
 }
 
-export function ProfileContent({ initialBalance, billingHistory, onRefreshData, loading }: ProfileContentProps) {
+export function ProfileContent({ username, initialBalance, billingHistory, onRefreshData, loading }: ProfileContentProps) {
     return (
         <div className="space-y-6">
              <h1 className="text-2xl font-bold tracking-tight md:text-3xl text-primary">
-                Welcome, Kweza Consumer!
+                Welcome, {username}!
             </h1>
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <div className="lg:col-span-2 space-y-6">

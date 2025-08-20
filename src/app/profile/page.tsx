@@ -14,6 +14,7 @@ export default function ProfilePage() {
   const [loading, setLoading] = useState(true);
   const [history, setHistory] = useState<BillingHistoryItem[]>([]);
   const [balance, setBalance] = useState<number | null>(null);
+  const [username, setUsername] = useState('Consumer');
 
   const fetchData = async () => {
     setLoading(true);
@@ -35,6 +36,7 @@ export default function ProfilePage() {
       router.replace('/login');
     } else {
       setIsAuthorized(true);
+      setUsername(user.username || 'Consumer');
       fetchData();
     }
   }, [router]);
@@ -56,6 +58,7 @@ export default function ProfilePage() {
   return (
     <ConsumerDashboardLayout>
       <ProfileContent
+        username={username}
         initialBalance={balance}
         billingHistory={history}
         onRefreshData={fetchData}
