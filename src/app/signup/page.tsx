@@ -56,8 +56,6 @@ export default function SignupPage() {
                 <Zap className="h-8 w-8 text-primary" />
                 <h1 className="text-2xl font-bold">Kweza Power</h1>
             </div>
-          <CardTitle>Create an Account</CardTitle>
-          <CardDescription>Join the Kweza Power dispatch team.</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSignup} className="space-y-4">
