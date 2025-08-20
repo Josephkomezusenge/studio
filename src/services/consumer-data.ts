@@ -62,6 +62,7 @@ export interface TechnicianPerformanceData {
   resolved: number;
   avgTime: string;
   overdue: number;
+  kpi: number;
 }
 
 const consumers: Consumer[] = [
@@ -360,14 +361,18 @@ export async function getTechnicianPerformance(): Promise<TechnicianPerformanceD
     const performanceData: TechnicianPerformanceData[] = Object.entries(technicianMap).map(([name, data]) => {
         const avgHours = data.resolvedCount > 0 ? (data.totalResolutionHours / data.resolvedCount) : 0;
         const avgDays = (avgHours / 24).toFixed(1);
+        const effectiveResolved = data.resolved - data.overdue;
+        const kpi = data.assigned > 0 ? (Math.max(0, effectiveResolved) / data.assigned) * 100 : 0;
+
         return {
             name,
             assigned: data.assigned,
             resolved: data.resolved,
             avgTime: `${avgDays} days`,
             overdue: data.overdue,
+            kpi,
         };
     });
 
-    return Promise.resolve(performanceData.sort((a,b) => b.resolved - a.resolved));
+    return Promise.resolve(performanceData.sort((a,b) => b.kpi - a.kpi));
 }

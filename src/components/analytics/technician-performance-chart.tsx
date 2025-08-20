@@ -9,8 +9,8 @@ import { getTechnicianPerformance, TechnicianPerformanceData } from "@/services/
 import { Skeleton } from "../ui/skeleton";
 
 const chartConfig = {
-  resolved: {
-    label: "Resolved Cases",
+  kpi: {
+    label: "KPI (%)",
     color: "hsl(var(--primary))",
   },
 }
@@ -34,7 +34,7 @@ export function TechnicianPerformanceChart() {
              <Card>
                 <CardHeader>
                     <CardTitle>Technician Leaderboard</CardTitle>
-                    <CardDescription>Number of cases resolved by each technician.</CardDescription>
+                    <CardDescription>KPI based on resolved and overdue cases.</CardDescription>
                 </CardHeader>
                 <CardContent>
                    <div className="flex flex-col space-y-4">
@@ -49,7 +49,7 @@ export function TechnicianPerformanceChart() {
     <Card>
       <CardHeader>
         <CardTitle>Technician Leaderboard</CardTitle>
-        <CardDescription>Number of cases resolved by each technician.</CardDescription>
+        <CardDescription>KPI based on resolved and overdue cases.</CardDescription>
       </CardHeader>
       <CardContent>
         <ChartContainer config={chartConfig} className="min-h-[250px] w-full">
@@ -69,7 +69,7 @@ export function TechnicianPerformanceChart() {
               className="w-2"
             />
             <XAxis 
-                dataKey="resolved"
+                dataKey="kpi"
                 type="number"
                 hide
             />
@@ -77,7 +77,7 @@ export function TechnicianPerformanceChart() {
               cursor={false}
               content={<ChartTooltipContent indicator="line" />}
             />
-            <Bar dataKey="resolved" fill="var(--color-resolved)" radius={4} />
+            <Bar dataKey="kpi" fill="var(--color-kpi)" radius={4} />
           </BarChart>
         </ChartContainer>
       </CardContent>
