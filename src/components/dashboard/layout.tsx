@@ -48,6 +48,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion"
+import { getRecentIncidents, Incident } from '@/services/consumer-data';
 
 
 export function KwezaPowerDashboard({ children }: { children: React.ReactNode }) {
@@ -60,16 +61,40 @@ export function KwezaPowerDashboard({ children }: { children: React.ReactNode })
     all: 0,
   });
 
-  // Mock fetching counts
   useEffect(() => {
-    setIncidentCounts({
-      pending: 1,
-      inProgress: 2,
-      rechecked: 1,
-      resolved: 1,
-      all: 5
-    })
-  }, [])
+    async function fetchAndSetCounts() {
+        let allIncidents = await getRecentIncidents(100); // Fetch a larger number for accurate counts
+        const now = new Date();
+
+        allIncidents = allIncidents.map(incident => {
+            if (incident.resolutionDeadline && now > new Date(incident.resolutionDeadline) && incident.status !== 'Resolved') {
+                return { ...incident, status: 'To be rechecked' };
+            }
+            if (incident.status === 'In Progress' && !incident.assignedTechnician) {
+                return { ...incident, status: 'Pending' };
+            }
+            return incident;
+        });
+
+        const pending = allIncidents.filter(i => i.status === 'Pending').length;
+        const inProgress = allIncidents.filter(i => (i.status === 'In Progress' || i.status.startsWith('Technician Assigned')) && i.status !== 'Resolved').length;
+        const rechecked = allIncidents.filter(i => i.status === 'To be rechecked').length;
+        const resolved = allIncidents.filter(i => i.status === 'Resolved').length;
+        
+        setIncidentCounts({
+            pending,
+            inProgress,
+            rechecked,
+            resolved,
+            all: allIncidents.length,
+        });
+    }
+
+    fetchAndSetCounts();
+    // Re-fetch counts periodically or based on a trigger if needed
+    const interval = setInterval(fetchAndSetCounts, 30000); // e.g., every 30 seconds
+    return () => clearInterval(interval);
+  }, []);
   
 
   const navLinks = [
