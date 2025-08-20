@@ -218,10 +218,16 @@ export async function getDashboardStats(): Promise<DashboardStats> {
     const theftAlerts = allIncidents.filter(i => i.status !== 'Resolved').length;
     const recheckedCount = allIncidents.filter(i => i.status === 'To be rechecked').length;
     
+    const totalKwh = consumers.reduce((acc, consumer) => {
+        const lastReading = consumer.meterReadings[consumer.meterReadings.length - 1] || 0;
+        return acc + lastReading;
+    }, 0)
+    const totalMwh = (totalKwh / 1000).toFixed(1);
+
     const stats: DashboardStats = {
         totalConsumers: { value: consumers.length, change: "+5.1% from last month" },
         theftAlerts: { value: theftAlerts, change: `${recheckedCount} cases require re-checking` },
-        energyDistributed: { value: "450.8 MWh", change: "+12.2% from last month" },
+        energyDistributed: { value: `${totalMwh} MWh`, change: "+12.2% from last month" },
         potentialRevenueLoss: { value: 5231.89, change: "Based on active theft alerts" },
     };
     return Promise.resolve(stats);
