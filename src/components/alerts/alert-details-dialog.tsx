@@ -21,8 +21,10 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { Incident } from '@/services/consumer-data';
-import { CheckCircle, Lightbulb, UserCheck, Wrench, FileText, UserPlus, CalendarDays, Pencil, BrainCircuit } from 'lucide-react';
+import { CheckCircle, Lightbulb, UserCheck, Wrench, FileText, UserPlus, CalendarDays, Pencil, BrainCircuit, RefreshCw, BadgeCheck } from 'lucide-react';
 import { format } from 'date-fns';
+import { RadioGroup, RadioGroupItem } from '../ui/radio-group';
+import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 
 interface AlertDetailsDialogProps {
   incident: Incident | null;
@@ -34,50 +36,54 @@ interface AlertDetailsDialogProps {
 export function AlertDetailsDialog({ incident, isOpen, onClose, onUpdateIncident }: AlertDetailsDialogProps) {
   const [technician, setTechnician] = useState('');
   const [isAssigning, setIsAssigning] = useState(false);
-  const [activeView, setActiveView] = useState<'details' | 'assign'>('details');
+  const [activeView, setActiveView] = useState<'details' | 'assign' | 'status'>('details');
+  const [newStatus, setNewStatus] = useState<Incident['status'] | ''>('');
 
   useEffect(() => {
     if (incident && isOpen) {
       setTechnician(incident.assignedTechnician || '');
-      setActiveView('details'); // Reset to details view when dialog opens
+      setNewStatus(incident.status);
+      setActiveView('details');
     }
   }, [incident, isOpen]);
 
   const handleAssignTechnician = async () => {
     if (!technician || !incident) return;
     setIsAssigning(true);
-    // Simulate API call to assign technician and update status
     await new Promise(resolve => setTimeout(resolve, 1000));
     
-    const updatedIncident = { 
+    const updatedIncident: Incident = { 
         ...incident, 
-        status: `Technician Assigned (${technician})` as Incident['status'],
+        status: `Technician Assigned (${technician})`,
         assignedTechnician: technician,
         assignmentDate: new Date().toISOString(),
     };
     onUpdateIncident(updatedIncident);
+    setNewStatus(updatedIncident.status);
 
     setIsAssigning(false);
   };
   
-  const handleMarkAsResolved = async () => {
-    if (!incident) return;
+  const handleUpdateStatus = () => {
+    if (!incident || !newStatus) return;
+
+    let updatedIncident: Incident = { ...incident, status: newStatus };
+
+    if (newStatus === 'Resolved') {
+        updatedIncident = {
+            ...updatedIncident,
+            resolutionDate: new Date().toISOString(),
+            resolution: {
+                details: incident.resolution?.details || "Technician identified and repaired a faulty connection at the meter base. The meter was recalibrated and is now functioning correctly. The area has been secured.",
+                beforePhotoUrl: incident.resolution?.beforePhotoUrl || "https://placehold.co/600x400.png",
+                afterPhotoUrl: incident.resolution?.afterPhotoUrl || "https://placehold.co/600x400.png"
+            }
+        };
+    }
     
-    // Simulate API call to update status
-    await new Promise(resolve => setTimeout(resolve, 500));
-    
-    const updatedIncident: Incident = {
-        ...incident, 
-        status: 'Resolved',
-        resolutionDate: new Date().toISOString(),
-        resolution: {
-            details: "Technician identified and repaired a faulty connection at the meter base. The meter was recalibrated and is now functioning correctly. The area has been secured.",
-            beforePhotoUrl: "https://placehold.co/600x400.png",
-            afterPhotoUrl: "https://placehold.co/600x400.png"
-        }
-    };
     onUpdateIncident(updatedIncident);
-  }
+    onClose();
+  };
 
   const handleClose = () => {
     onClose();
@@ -113,6 +119,14 @@ export function AlertDetailsDialog({ incident, isOpen, onClose, onUpdateIncident
                 >
                     <BrainCircuit className="h-4 w-4" />
                     Analyze Report
+                </Button>
+                <Button
+                    variant={activeView === 'status' ? 'secondary' : 'ghost'}
+                    className="justify-start gap-2"
+                    onClick={() => setActiveView('status')}
+                >
+                    <BadgeCheck className="h-4 w-4" />
+                    Update Status
                 </Button>
               </nav>
           </aside>
@@ -177,7 +191,7 @@ export function AlertDetailsDialog({ incident, isOpen, onClose, onUpdateIncident
                      <div className="p-4 border rounded-lg space-y-4">
                          <div className="space-y-4">
                             <p className="text-sm text-muted-foreground">
-                                {isTechnicianAssigned && !isResolved ? 'Re-assign a technician or mark the incident as resolved.' : 'Select a technician to dispatch to investigate this incident.'}
+                                {isTechnicianAssigned && !isResolved ? 'Re-assign a technician or update the incident status.' : 'Select a technician to dispatch to investigate this incident.'}
                             </p>
                               <div className="space-y-2">
                                 <Label htmlFor="technician">
@@ -213,13 +227,63 @@ export function AlertDetailsDialog({ incident, isOpen, onClose, onUpdateIncident
                                 <Label>Progress Notes</Label>
                                 <Textarea readOnly value={incident.progressNotes || (isTechnicianAssigned ? "Technician has been dispatched and is en route to the location. Initial assessment will be provided upon arrival." : "Awaiting technician assignment.")} rows={4} className="bg-muted" />
                             </div>
-                             <div className="flex justify-end mt-4">
-                                <Button onClick={handleMarkAsResolved} disabled={isResolved || !isTechnicianAssigned}>Mark as Resolved</Button>
-                            </div>
                         </div>
 
                     </div>
                 </div>
+            )}
+
+            {activeView === 'status' && (
+              <div>
+                <h3 className="font-semibold text-lg flex items-center gap-2 mb-4">
+                  <BadgeCheck className="text-primary"/> Update Incident Status
+                </h3>
+                <div className="p-4 border rounded-lg space-y-6">
+                  <div>
+                    <Label className="font-semibold">Current Status: {incident.status}</Label>
+                    <p className="text-sm text-muted-foreground mt-1">Select a new status for this incident. This action will be logged.</p>
+                  </div>
+                  
+                  <RadioGroup defaultValue={newStatus || incident.status} onValueChange={(value: Incident['status']) => setNewStatus(value)}>
+                      <div className="flex items-center space-x-2">
+                          <RadioGroupItem value="Resolved" id="r-resolved" />
+                          <Label htmlFor="r-resolved" className="flex items-center gap-2 font-normal">
+                            <CheckCircle className="text-green-500" /> Mark as Resolved
+                          </Label>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                          <RadioGroupItem value="To be rechecked" id="r-rechecked" />
+                          <Label htmlFor="r-rechecked" className="flex items-center gap-2 font-normal">
+                            <RefreshCw className="text-amber-500" /> Flag for Re-check
+                          </Label>
+                      </div>
+                  </RadioGroup>
+                  
+                  {newStatus === 'To be rechecked' && (
+                    <Alert>
+                      <RefreshCw className="h-4 w-4" />
+                      <AlertTitle>Flag for Re-check</AlertTitle>
+                      <AlertDescription>
+                        This status indicates the incident requires further investigation or follow-up. It will be highlighted for administrative review.
+                      </AlertDescription>
+                    </Alert>
+                  )}
+
+                   {newStatus === 'Resolved' && (
+                    <Alert variant="default" className="border-green-500/50 text-green-700 dark:text-green-300">
+                      <CheckCircle className="h-4 w-4" />
+                      <AlertTitle>Mark as Resolved</AlertTitle>
+                      <AlertDescription>
+                        This will close the incident. Ensure all technician reports and photos are finalized before proceeding.
+                      </AlertDescription>
+                    </Alert>
+                  )}
+
+                  <Button onClick={handleUpdateStatus} disabled={newStatus === incident.status} className="w-full">
+                    Confirm Status Change
+                  </Button>
+                </div>
+              </div>
             )}
           </div>
         </div>

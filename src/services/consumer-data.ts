@@ -9,7 +9,7 @@ export interface IncidentResolution {
 export interface Incident {
   id: string;
   date: string;
-  status: 'Pending' | 'In Progress' | 'Resolved' | `Technician Assigned (${string})` | 'Action Required';
+  status: 'Pending' | 'In Progress' | 'Resolved' | `Technician Assigned (${string})` | 'Action Required' | 'To be rechecked';
   report: string;
   meterId: string;
   location: string;
@@ -110,7 +110,7 @@ const consumers: Consumer[] = [
         meterId: '3456789012',
         location: 'Gikondo Sector',
         date: '2024-07-18',
-        status: 'Pending',
+        status: 'To be rechecked',
         report:
           'Meter readings dropped to near-zero for two consecutive days before returning to normal. This pattern is a strong indicator of meter tampering or a temporary bypass. Immediate follow-up required.',
       },
