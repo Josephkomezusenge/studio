@@ -5,13 +5,14 @@ import { getRecentIncidents, Incident } from '@/services/consumer-data';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { MoreHorizontal } from 'lucide-react';
+import { MoreHorizontal, User } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from '../ui/skeleton';
 import { AlertDetailsDialog } from './alert-details-dialog';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
+import { Avatar, AvatarFallback } from '../ui/avatar';
 
 type AlertListProps = {
   defaultTab?: 'all' | 'pending' | 'in-progress' | 'rechecked' | 'resolved';
@@ -96,35 +97,40 @@ export function AlertList({ defaultTab = 'all' }: AlertListProps) {
   }
 
   const renderIncidentCards = (data: Incident[]) => (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       {data.map((incident) => (
         <Card key={incident.id} className="flex flex-col">
-          <CardHeader>
-            <CardTitle className="text-lg flex justify-between items-center">
-              <span>{incident.id}</span>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button aria-haspopup="true" size="icon" variant="ghost">
-                    <MoreHorizontal className="h-4 w-4" />
-                    <span className="sr-only">Toggle menu</span>
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                  <DropdownMenuItem onSelect={() => handleViewDetails(incident)}>
-                    View Details
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </CardTitle>
-            <CardDescription>{incident.location}</CardDescription>
-          </CardHeader>
+           <CardHeader className="flex-row gap-4 items-center">
+               <Avatar className="w-12 h-12 border">
+                 <AvatarFallback><User /></AvatarFallback>
+               </Avatar>
+               <div className="flex-grow">
+                 <CardTitle className="text-xl">
+                    {incident.consumerName}
+                </CardTitle>
+                <CardDescription>{incident.location}</CardDescription>
+               </div>
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                    <Button aria-haspopup="true" size="icon" variant="ghost">
+                        <MoreHorizontal className="h-4 w-4" />
+                        <span className="sr-only">Toggle menu</span>
+                    </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                      <DropdownMenuItem onSelect={() => handleViewDetails(incident)}>
+                        View Details
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            </CardHeader>
           <CardContent className="flex-grow space-y-2 text-sm">
-             <p><strong>Consumer:</strong> {incident.consumerName}</p>
+             <p><strong>Case ID:</strong> {incident.id}</p>
              <p><strong>Meter ID:</strong> {incident.meterId}</p>
-             <p><strong>Date:</strong> {incident.date}</p>
+             <p><strong>Reported On:</strong> {incident.date}</p>
           </CardContent>
-          <CardFooter className="flex gap-2 items-center">
+          <CardFooter className="flex gap-2 items-center flex-wrap">
             <Badge variant={incident.status === 'Resolved' ? 'default' : (incident.status === 'Pending' || incident.status === 'To be rechecked' ? 'destructive' : 'secondary')}>
                 {incident.status}
             </Badge>
