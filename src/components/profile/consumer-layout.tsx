@@ -97,7 +97,7 @@ export function ConsumerDashboardLayout({ children }: { children: React.ReactNod
 
   const navLinks = [
     { href: "/profile", icon: Home, label: "Dashboard" },
-    { href: "/billing", icon: Wallet, label: "Billing History" },
+    { href: "/billing", icon: Wallet, label: "Buy Token" },
     { href: "/usage", icon: BarChart, label: "Usage History" },
     { href: "#", icon: Settings, label: "Settings" },
   ];
@@ -247,7 +247,7 @@ export function ConsumerDashboardLayout({ children }: { children: React.ReactNod
               </DropdownMenuItem>
                <DropdownMenuItem onSelect={() => router.push('/billing')}>
                 <Wallet className="mr-2 h-4 w-4" />
-                <span>Billing History</span>
+                <span>Buy Token</span>
               </DropdownMenuItem>
                <DropdownMenuItem onSelect={() => router.push('/usage')}>
                 <BarChart className="mr-2 h-4 w-4" />

@@ -14,7 +14,7 @@ export function BillingContent({ history, loading, onBillAction }: BillingConten
     return (
         <div className="space-y-6">
              <h1 className="text-2xl font-bold tracking-tight md:text-3xl text-primary">
-                Billing History
+                Buy Token & View History
             </h1>
             <BillingHistory 
                 history={history} 
