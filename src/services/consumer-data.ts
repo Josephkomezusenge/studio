@@ -178,12 +178,26 @@ const mockDelay = (ms: number) => new Promise(res => setTimeout(res, ms));
 
 export async function getConsumers(): Promise<Consumer[]> {
   await mockDelay(500);
-  return Promise.resolve(consumers);
+  const updatedConsumers = consumers.map(consumer => {
+    const hasUnresolvedIncident = consumer.incidents.some(incident => incident.status !== 'Resolved');
+    return {
+      ...consumer,
+      status: hasUnresolvedIncident ? 'Alert' : 'Active',
+    };
+  });
+  return Promise.resolve(updatedConsumers);
 }
 
 export async function getConsumerById(id: string): Promise<Consumer | undefined> {
   await mockDelay(500);
-  return Promise.resolve(consumers.find(c => c.id === id));
+  const consumer = consumers.find(c => c.id === id);
+  if (!consumer) return undefined;
+
+  const hasUnresolvedIncident = consumer.incidents.some(incident => incident.status !== 'Resolved');
+  return Promise.resolve({
+    ...consumer,
+    status: hasUnresolvedIncident ? 'Alert' : 'Active',
+  });
 }
 
 export async function getRecentIncidents(limit = 20): Promise<Incident[]> {
