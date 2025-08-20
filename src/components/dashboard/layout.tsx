@@ -125,14 +125,14 @@ export function KwezaPowerDashboard({ children }: { children: React.ReactNode })
   return (
     <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
       <div className="hidden border-r bg-card md:block">
-        <div className="flex h-full max-h-screen flex-col">
+        <div className="flex h-full max-h-screen flex-col gap-2">
           <div className="flex h-14 items-center border-b px-4 lg:h-[60px] lg:px-6">
             <Link href="/" className="flex items-center gap-2 font-semibold text-foreground">
               <Zap className="h-6 w-6 text-primary" />
               <span>Kweza Power</span>
             </Link>
           </div>
-          <div className="flex-1 overflow-y-auto py-2">
+          <div className="flex-1">
              <Accordion type="single" collapsible defaultValue={isAlertsRouteActive ? "item-1" : ""} className="w-full">
               <nav className="grid items-start px-2 text-sm font-medium lg:px-4">
                 {navLinks.map((link, index) => 
@@ -182,63 +182,6 @@ export function KwezaPowerDashboard({ children }: { children: React.ReactNode })
                 )}
               </nav>
             </Accordion>
-          </div>
-          <div className="mt-auto p-4">
-            <Card>
-              <CardHeader className="p-4">
-                <CardTitle>Need Help?</CardTitle>
-                <CardDescription>
-                  Contact support for any issues with the dispatch system.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="p-4 pt-0">
-                <Button size="sm" className="w-full mb-4">
-                  Contact Support
-                </Button>
-                <Accordion type="single" collapsible className="w-full">
-                  <AccordionItem value="about">
-                    <AccordionTrigger className="text-xs">
-                        <div className="flex items-center gap-2">
-                            <Info className="h-4 w-4" /> About this App
-                        </div>
-                    </AccordionTrigger>
-                    <AccordionContent className="text-xs text-muted-foreground">
-                      The Kweza Power platform is an advanced system for monitoring electricity consumption, detecting theft, and managing incident response efficiently.
-                    </AccordionContent>
-                  </AccordionItem>
-                   <AccordionItem value="location">
-                    <AccordionTrigger className="text-xs">
-                        <div className="flex items-center gap-2">
-                            <MapPin className="h-4 w-4" /> REG Head Office
-                        </div>
-                    </AccordionTrigger>
-                    <AccordionContent className="text-xs text-muted-foreground">
-                      KN82 ST, Kigali, Rwanda. Open Mon-Fri, 8 AM - 5 PM.
-                    </AccordionContent>
-                  </AccordionItem>
-                   <AccordionItem value="usage">
-                    <AccordionTrigger className="text-xs">
-                        <div className="flex items-center gap-2">
-                            <BookOpen className="h-4 w-4" /> How to Use
-                        </div>
-                    </AccordionTrigger>
-                    <AccordionContent className="text-xs text-muted-foreground">
-                      Use the dashboard to monitor alerts. Assign technicians via the 'Theft Alerts' section and track case progress. Use 'Analytics' to review performance.
-                    </AccordionContent>
-                  </AccordionItem>
-                   <AccordionItem value="report" className="border-b-0">
-                    <AccordionTrigger className="text-xs">
-                        <div className="flex items-center gap-2">
-                            <FileText className="h-4 w-4" /> Dispatch Report
-                        </div>
-                    </AccordionTrigger>
-                    <AccordionContent className="text-xs text-muted-foreground">
-                      As of today, there are {incidentCounts.pending} pending alerts, {incidentCounts.inProgress} in progress, and {incidentCounts.rechecked} requiring a re-check.
-                    </AccordionContent>
-                  </AccordionItem>
-                </Accordion>
-              </CardContent>
-            </Card>
           </div>
         </div>
       </div>
@@ -374,3 +317,4 @@ export function KwezaPowerDashboard({ children }: { children: React.ReactNode })
     
 
     
+
