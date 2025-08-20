@@ -23,8 +23,14 @@ export function AlertList() {
     async function fetchIncidents() {
       setLoading(true);
       let allIncidents = await getRecentIncidents(20); 
+      const now = new Date();
       
       allIncidents = allIncidents.map(incident => {
+        // Automatically move overdue incidents to "To be rechecked"
+        if (incident.resolutionDeadline && now > new Date(incident.resolutionDeadline) && incident.status !== 'Resolved') {
+          return { ...incident, status: 'To be rechecked' };
+        }
+
         if (incident.status === 'In Progress' && !incident.assignedTechnician) {
           return { ...incident, status: 'Pending' };
         }
@@ -100,7 +106,7 @@ export function AlertList() {
              <p><strong>Date:</strong> {incident.date}</p>
           </CardContent>
           <CardFooter className="flex gap-2 items-center">
-            <Badge variant={incident.status === 'Resolved' ? 'default' : (incident.status === 'Pending' ? 'destructive' : 'secondary')}>
+            <Badge variant={incident.status === 'Resolved' ? 'default' : (incident.status === 'Pending' || incident.status === 'To be rechecked' ? 'destructive' : 'secondary')}>
                 {incident.status}
             </Badge>
             {isOverdue(incident) && <Badge variant="destructive">Overdue</Badge>}
