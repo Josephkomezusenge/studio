@@ -11,9 +11,15 @@ import { Skeleton } from "../ui/skeleton";
 import { Badge } from "../ui/badge";
 import jsPDF from "jspdf";
 import "jspdf-autotable";
+import { DateRange } from "react-day-picker";
 
-export function BillingHistory() {
+interface BillingHistoryProps {
+    dateRange?: DateRange;
+}
+
+export function BillingHistory({ dateRange }: BillingHistoryProps) {
     const [history, setHistory] = useState<BillingHistoryItem[]>([]);
+    const [filteredHistory, setFilteredHistory] = useState<BillingHistoryItem[]>([]);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
@@ -25,6 +31,18 @@ export function BillingHistory() {
         }
         loadData();
     }, []);
+    
+    useEffect(() => {
+        if (dateRange?.from && dateRange?.to) {
+            const filtered = history.filter(item => {
+                const itemDate = new Date(item.date);
+                return itemDate >= dateRange.from! && itemDate <= dateRange.to!;
+            });
+            setFilteredHistory(filtered);
+        } else {
+            setFilteredHistory(history);
+        }
+    }, [dateRange, history]);
 
     const handleDownloadInvoice = (item: BillingHistoryItem) => {
         const doc = new jsPDF();
@@ -122,7 +140,7 @@ export function BillingHistory() {
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                        {history.map((item) => (
+                        {filteredHistory.map((item) => (
                             <TableRow key={item.id}>
                                 <TableCell className="font-mono">{item.id}</TableCell>
                                 <TableCell>{item.date}</TableCell>
@@ -142,6 +160,11 @@ export function BillingHistory() {
                         ))}
                     </TableBody>
                 </Table>
+                 {filteredHistory.length === 0 && (
+                    <div className="text-center p-8 text-muted-foreground">
+                        No transactions found for the selected date range.
+                    </div>
+                )}
             </CardContent>
         </Card>
     );

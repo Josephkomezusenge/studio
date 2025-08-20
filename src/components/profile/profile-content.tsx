@@ -4,9 +4,9 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { BalanceCard } from "./balance-card";
-import { DailyConsumptionChart } from "./daily-consumption-chart";
 import { UsageStatistics } from "./usage-statistics";
 import { RecentNotifications } from "./recent-notifications";
+import { DailyConsumptionChart } from "./daily-consumption-chart";
 
 export function ProfileContent() {
     return (
@@ -17,7 +17,6 @@ export function ProfileContent() {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <div className="lg:col-span-2 space-y-6">
                     <BalanceCard />
-                    <DailyConsumptionChart />
                 </div>
                 <div className="space-y-6">
                     <UsageStatistics />

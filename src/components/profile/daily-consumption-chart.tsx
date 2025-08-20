@@ -7,6 +7,7 @@ import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/
 import { getConsumerDashboardData } from "@/services/consumer-data"
 import { useEffect, useState } from "react"
 import { Skeleton } from "../ui/skeleton";
+import { DateRange } from "react-day-picker"
 
 const chartConfig = {
   usage: {
@@ -15,7 +16,11 @@ const chartConfig = {
   },
 }
 
-export function DailyConsumptionChart() {
+interface DailyConsumptionChartProps {
+    dateRange?: DateRange;
+}
+
+export function DailyConsumptionChart({ dateRange }: DailyConsumptionChartProps) {
     const [chartData, setChartData] = useState([]);
     const [loading, setLoading] = useState(true);
 
@@ -23,35 +28,20 @@ export function DailyConsumptionChart() {
         async function loadData() {
             setLoading(true);
             const data = await getConsumerDashboardData();
+            // In a real app, you would filter data based on the dateRange
             setChartData(data.dailyConsumption);
             setLoading(false);
         }
         loadData();
-    }, []);
+    }, [dateRange]);
 
     if (loading) {
-        return (
-            <Card>
-                <CardHeader>
-                    <CardTitle>Daily Consumption</CardTitle>
-                    <CardDescription>Your electricity usage for the last 7 days.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <Skeleton className="h-[250px] w-full" />
-                </CardContent>
-            </Card>
-        )
+        return <Skeleton className="h-[350px] w-full" />
     }
 
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Daily Consumption</CardTitle>
-        <CardDescription>Your electricity usage for the last 7 days.</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <ChartContainer config={chartConfig} className="min-h-[250px] w-full">
+        <ChartContainer config={chartConfig} className="min-h-[350px] w-full">
           <BarChart accessibilityLayer data={chartData}>
             <XAxis
               dataKey="day"
@@ -71,7 +61,5 @@ export function DailyConsumptionChart() {
             <Bar dataKey="usage" fill="var(--color-usage)" radius={4} />
           </BarChart>
         </ChartContainer>
-      </CardContent>
-    </Card>
   )
 }

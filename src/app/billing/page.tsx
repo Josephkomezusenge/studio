@@ -1,30 +1,27 @@
 
 'use client';
 
-import { useEffect } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ConsumerDashboardLayout } from '@/components/profile/consumer-layout';
 import { Skeleton } from '@/components/ui/skeleton';
 import { BillingHistory } from '@/components/profile/billing-history';
+import { CalendarDateRangePicker } from '@/components/dashboard/date-range-picker';
+import { DateRange } from 'react-day-picker';
+import { addDays } from 'date-fns';
+
 
 export default function BillingPage() {
   const router = useRouter();
+  const [dateRange, setDateRange] = useState<DateRange | undefined>({
+    from: addDays(new Date(), -30),
+    to: new Date(),
+  });
   
-  useEffect(() => {
-    const userString = localStorage.getItem('user');
-    if (!userString) {
-      router.replace('/login');
-      return;
-    }
-    const user = JSON.parse(userString);
-    if(user.role !== 'consumer'){
-        router.replace('/login');
-    }
-  }, [router]);
-
   if (typeof window !== 'undefined') {
       const userString = localStorage.getItem('user');
-      if (!userString || JSON.parse(userString).role !== 'consumer') {
+      if (!userString) {
+        router.replace('/login');
         return (
             <div className="flex h-screen w-screen items-center justify-center">
               <div className="flex flex-col items-center space-y-4">
@@ -37,11 +34,21 @@ export default function BillingPage() {
             </div>
         );
       }
+      const user = JSON.parse(userString);
+      if(user.role !== 'consumer'){
+          router.replace('/login');
+      }
   }
+
 
   return (
     <ConsumerDashboardLayout>
-        <BillingHistory />
+        <div className="space-y-4">
+            <div className="flex justify-end">
+                <CalendarDateRangePicker date={dateRange} onDateChange={setDateRange} />
+            </div>
+            <BillingHistory dateRange={dateRange} />
+        </div>
     </ConsumerDashboardLayout>
   );
 }
