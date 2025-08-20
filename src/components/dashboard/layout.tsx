@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import {
   Bell,
   Home,
@@ -39,13 +40,17 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ThemeToggle } from '../theme-toggle';
+import { cn } from '@/lib/utils';
+
 
 export function KwezaPowerDashboard({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+
   const navLinks = [
-    { href: "#", icon: Home, label: "Dashboard", active: true },
-    { href: "#", icon: ShieldAlert, label: "Theft Alerts", badge: "6" },
-    { href: "#", icon: Users, label: "Consumers" },
-    { href: "#", icon: LineChart, label: "Analytics" },
+    { href: "/", icon: Home, label: "Dashboard" },
+    { href: "/alerts", icon: ShieldAlert, label: "Theft Alerts", badge: "6" },
+    { href: "/consumers", icon: Users, label: "Consumers" },
+    { href: "/analytics", icon: LineChart, label: "Analytics" },
   ];
 
   return (
@@ -64,9 +69,9 @@ export function KwezaPowerDashboard({ children }: { children: React.ReactNode })
                 <Link
                   key={link.label}
                   href={link.href}
-                  className={`flex items-center gap-3 rounded-lg px-3 py-2 transition-all hover:text-primary ${
-                    link.active ? "bg-muted text-primary" : "text-muted-foreground"
-                  }`}
+                  className={cn("flex items-center gap-3 rounded-lg px-3 py-2 transition-all hover:text-primary",
+                    pathname === link.href ? "bg-muted text-primary" : "text-muted-foreground"
+                  )}
                 >
                   <link.icon className="h-4 w-4" />
                   {link.label}
@@ -122,9 +127,9 @@ export function KwezaPowerDashboard({ children }: { children: React.ReactNode })
                    <Link
                     key={link.label}
                     href={link.href}
-                    className={`mx-[-0.65rem] flex items-center gap-4 rounded-xl px-3 py-2 ${
-                      link.active ? "bg-muted text-foreground" : "text-muted-foreground hover:text-foreground"
-                    }`}
+                    className={cn("mx-[-0.65rem] flex items-center gap-4 rounded-xl px-3 py-2",
+                      pathname === link.href ? "bg-muted text-foreground" : "text-muted-foreground hover:text-foreground"
+                    )}
                   >
                     <link.icon className="h-5 w-5" />
                     {link.label}
