@@ -23,6 +23,7 @@ export function ProfileContent({ history, loading, onBillAction }: ProfileConten
             </h1>
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <div className="lg:col-span-2 space-y-6">
+                    <BalanceCard onPurchaseSuccess={onBillAction} />
                    <Card>
                         <CardHeader>
                             <CardTitle>Daily Consumption</CardTitle>
@@ -39,7 +40,6 @@ export function ProfileContent({ history, loading, onBillAction }: ProfileConten
                     />
                 </div>
                 <div className="space-y-6">
-                    <BalanceCard onPurchaseSuccess={onBillAction} />
                     <UsageStatistics />
                     <RecentNotifications />
                 </div>
