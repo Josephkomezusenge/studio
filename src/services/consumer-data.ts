@@ -253,14 +253,15 @@ const consumers: Consumer[] = [
   },
 ];
 
-const billingHistory: BillingHistoryItem[] = [
-    { id: 'TXN-001', date: '2024-07-15', amount: 10000, units: 50.5, status: 'Completed' },
-    { id: 'TXN-002', date: '2024-06-20', amount: 15000, units: 75.8, status: 'Completed' },
-    { id: 'TXN-003', date: '2024-05-18', amount: 5000, units: 25.2, status: 'Completed' },
-    { id: 'TXN-004', date: '2024-04-22', amount: 20000, units: 101.0, status: 'Completed' },
-    { id: 'TXN-005', date: '2024-03-15', amount: 10000, units: 50.5, status: 'Completed' },
-    { id: 'TXN-006', date: '2024-02-19', amount: 5000, units: 25.2, status: 'Failed' },
+const mockBillingHistory: Omit<BillingHistoryItem, 'units'>[] = [
+    { id: 'TXN-001', date: '2024-07-15', amount: 10000, status: 'Completed' },
+    { id: 'TXN-002', date: '2024-06-20', amount: 15000, status: 'Completed' },
+    { id: 'TXN-003', date: '2024-05-18', amount: 5000, status: 'Completed' },
+    { id: 'TXN-004', date: '2024-04-10', amount: 20000, status: 'Completed' },
+    { id: 'TXN-005', date: '2024-03-05', amount: 10000, status: 'Completed' },
+    { id: 'TXN-006', date: '2024-02-19', amount: 5000, status: 'Failed' },
 ];
+
 
 const mockDelay = (ms: number) => new Promise(res => setTimeout(res, ms));
 
@@ -436,5 +437,24 @@ export async function getConsumerDashboardData(): Promise<ConsumerDashboardData>
 
 export async function getBillingHistory(): Promise<BillingHistoryItem[]> {
     await mockDelay(600);
-    return Promise.resolve(billingHistory);
+    const historyWithUnits = mockBillingHistory.map(item => {
+        if (item.status === 'Failed') {
+            return { ...item, units: 0 };
+        }
+
+        const transactionDate = new Date(item.date);
+        const dayOfMonth = transactionDate.getDate();
+
+        let pricePerKwh = 0;
+        if (dayOfMonth >= 1 && dayOfMonth <= 14) {
+            pricePerKwh = 204.0816326531 / 2; // ~102.04 RWF/kWh
+        } else {
+            pricePerKwh = 204.0816326531; // ~204.08 RWF/kWh
+        }
+
+        const units = item.amount / pricePerKwh;
+        return { ...item, units };
+    });
+
+    return Promise.resolve(historyWithUnits);
 }
