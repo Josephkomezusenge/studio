@@ -14,7 +14,7 @@ const actionIcons: { [key: string]: React.ReactNode } = {
     "Assigned Technician": <User className="h-4 w-4" />,
     "Updated Status": <Edit className="h-4 w-4" />,
     "Viewed Report": <FileText className="h-4 w-4" />,
-    "Deleted User": <Trash className="h-4 w-4" />,
+    "Deleted Dispatch User": <Trash className="h-4 w-4" />,
     "Resolved Incident": <CheckCircle className="h-4 w-4" />,
 }
 
@@ -23,7 +23,7 @@ const actionColors: { [key: string]: string } = {
     "Assigned Technician": "bg-purple-500/20 text-purple-700 dark:text-purple-300",
     "Updated Status": "bg-yellow-500/20 text-yellow-700 dark:text-yellow-300",
     "Viewed Report": "bg-gray-500/20 text-gray-700 dark:text-gray-300",
-    "Deleted User": "bg-red-500/20 text-red-700 dark:text-red-300",
+    "Deleted Dispatch User": "bg-red-500/20 text-red-700 dark:text-red-300",
     "Resolved Incident": "bg-green-500/20 text-green-700 dark:text-green-300",
 }
 
@@ -49,7 +49,7 @@ export function ActivityFeed() {
                     <ActivityIcon />
                     Activity Feed
                 </CardTitle>
-                <CardDescription>A live feed of actions taken by users.</CardDescription>
+                <CardDescription>A live feed of actions taken by REG Dispatch.</CardDescription>
             </CardHeader>
             <CardContent>
                 <ScrollArea className="h-[450px] pr-4">
@@ -88,3 +88,5 @@ export function ActivityFeed() {
         </Card>
     );
 }
+
+    

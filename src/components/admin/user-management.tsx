@@ -75,11 +75,11 @@ export function UserManagement() {
         if (editingUser) {
             const updatedUser = await updateUser(editingUser.id, { username: formData.username, role: formData.role, status: formData.status, password: formData.password });
             setUsers(users.map(u => (u.id === editingUser.id ? updatedUser : u)));
-            toast({ title: "User Updated", description: "The user details have been updated successfully." });
+            toast({ title: "Dispatch User Updated", description: "The REG Dispatch user details have been updated successfully." });
         } else {
             const newUser = await addUser({ username: formData.username, password: formData.password, role: formData.role, status: formData.status });
             setUsers([...users, newUser]);
-            toast({ title: "User Added", description: "The new user has been created." });
+            toast({ title: "Dispatch User Added", description: "The new REG Dispatch user has been created." });
         }
         handleFormClose();
     };
@@ -87,7 +87,7 @@ export function UserManagement() {
     const handleDeleteUser = async (userId: string) => {
         await deleteUser(userId);
         setUsers(users.filter(u => u.id !== userId));
-        toast({ title: "User Deleted", description: "The user has been removed from the system.", variant: "destructive" });
+        toast({ title: "Dispatch User Deleted", description: "The REG Dispatch user has been removed from the system.", variant: "destructive" });
     };
 
     return (
@@ -95,13 +95,13 @@ export function UserManagement() {
             <CardHeader className="flex flex-row items-center justify-between">
                 <div>
                     <CardTitle className="text-primary flex items-center gap-2">
-                        <UserCog /> User Management
+                        <UserCog /> REG Dispatch Management
                     </CardTitle>
-                    <CardDescription>Manage all user accounts in the system.</CardDescription>
+                    <CardDescription>Manage all REG dispatch accounts in the system.</CardDescription>
                 </div>
                 <Button onClick={() => handleFormOpen(null)} className="flex items-center gap-2">
                     <UserPlus />
-                    Add User
+                    Add Dispatch User
                 </Button>
             </CardHeader>
             <CardContent>
@@ -160,7 +160,7 @@ export function UserManagement() {
                                                         <AlertDialogHeader>
                                                             <AlertDialogTitle>Are you sure?</AlertDialogTitle>
                                                             <AlertDialogDescription>
-                                                                This action cannot be undone. This will permanently delete the user account.
+                                                                This action cannot be undone. This will permanently delete the REG Dispatch account.
                                                             </AlertDialogDescription>
                                                         </AlertDialogHeader>
                                                         <AlertDialogFooter>
@@ -183,9 +183,9 @@ export function UserManagement() {
                 <Dialog open={isFormOpen} onOpenChange={handleFormClose}>
                     <DialogContent>
                         <DialogHeader>
-                            <DialogTitle>{editingUser ? 'Edit User' : 'Add New User'}</DialogTitle>
+                            <DialogTitle>{editingUser ? 'Edit REG Dispatch User' : 'Add New REG Dispatch User'}</DialogTitle>
                             <DialogDescription>
-                                {editingUser ? 'Update the details for this user.' : 'Fill in the form to create a new user account.'}
+                                {editingUser ? 'Update the details for this dispatch user.' : 'Fill in the form to create a new REG dispatch account.'}
                             </DialogDescription>
                         </DialogHeader>
                         <form onSubmit={handleFormSubmit} className="space-y-4">
@@ -235,3 +235,5 @@ export function UserManagement() {
     );
 }
 
+
+    
