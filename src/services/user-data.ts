@@ -43,12 +43,12 @@ export async function getRecentActivities(): Promise<Activity[]> {
     return Promise.resolve(activities.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()));
 }
 
-export async function getUsers(): Promise<User[]> {
+export async function getUsers(): Promise<Omit<User, 'password'>[]> {
     await mockDelay(500);
     return Promise.resolve(users.map(({ password, ...user }) => user)); // Don't send password to client
 }
 
-export async function addUser(userData: Omit<User, 'id' | 'lastLogin'>): Promise<User> {
+export async function addUser(userData: Omit<User, 'id' | 'lastLogin'>): Promise<Omit<User, 'password'>> {
     await mockDelay(300);
     const newUser: User = {
         ...userData,
@@ -60,7 +60,7 @@ export async function addUser(userData: Omit<User, 'id' | 'lastLogin'>): Promise
     return Promise.resolve(userToReturn);
 }
 
-export async function updateUser(userId: string, updates: Partial<Omit<User, 'id' | 'lastLogin'>>): Promise<User> {
+export async function updateUser(userId: string, updates: Partial<Omit<User, 'id' | 'lastLogin'>>): Promise<Omit<User, 'password'>> {
     await mockDelay(300);
     let userToUpdate = users.find(u => u.id === userId);
     if (userToUpdate) {
