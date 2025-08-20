@@ -11,13 +11,19 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from '../ui/skeleton';
 import { AlertDetailsDialog } from './alert-details-dialog';
 import { useToast } from '@/hooks/use-toast';
+import { useRouter } from 'next/navigation';
 
-export function AlertList() {
+type AlertListProps = {
+  defaultTab?: 'all' | 'pending' | 'in-progress' | 'rechecked' | 'resolved';
+}
+
+export function AlertList({ defaultTab = 'all' }: AlertListProps) {
   const [incidents, setIncidents] = useState<Incident[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedIncident, setSelectedIncident] = useState<Incident | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const { toast } = useToast();
+  const router = useRouter();
 
   useEffect(() => {
     async function fetchIncidents() {
@@ -42,6 +48,10 @@ export function AlertList() {
     }
     fetchIncidents();
   }, []);
+  
+  const handleTabChange = (value: string) => {
+    router.push(value === 'all' ? '/alerts' : `/alerts/${value}`);
+  }
 
   const handleViewDetails = (incident: Incident) => {
     setSelectedIncident(incident);
@@ -61,15 +71,23 @@ export function AlertList() {
     );
   };
 
-  const filteredIncidents = (status: 'All' | 'Pending' | 'In Progress' | 'Resolved' | 'To be rechecked') => {
-    if (status === 'All') return incidents;
-    if (status === 'Resolved') return incidents.filter(incident => incident.status === 'Resolved');
-    if (status === 'In Progress') return incidents.filter(incident => (incident.status === 'In Progress' || incident.status.startsWith('Technician Assigned')) && incident.status !== 'Resolved');
-    if (status === 'To be rechecked') return incidents.filter(incident => incident.status === 'To be rechecked');
-    return incidents.filter(incident => incident.status === status);
+  const filteredIncidents = (status: 'all' | 'pending' | 'in-progress' | 'resolved' | 'rechecked') => {
+    const statusMap = {
+      'all': 'All',
+      'pending': 'Pending',
+      'in-progress': 'In Progress',
+      'resolved': 'Resolved',
+      'rechecked': 'To be rechecked'
+    }
+    const mappedStatus = statusMap[status]
+    if (mappedStatus === 'All') return incidents;
+    if (mappedStatus === 'Resolved') return incidents.filter(incident => incident.status === 'Resolved');
+    if (mappedStatus === 'In Progress') return incidents.filter(incident => (incident.status === 'In Progress' || incident.status.startsWith('Technician Assigned')) && incident.status !== 'Resolved');
+    if (mappedStatus === 'To be rechecked') return incidents.filter(incident => incident.status === 'To be rechecked');
+    return incidents.filter(incident => incident.status === mappedStatus);
   }
   
-  const getCount = (status: 'All' | 'Pending' | 'In Progress' | 'Resolved' | 'To be rechecked') => {
+  const getCount = (status: 'all' | 'pending' | 'in-progress' | 'resolved' | 'rechecked') => {
     return filteredIncidents(status).length;
   }
 
@@ -161,28 +179,28 @@ export function AlertList() {
         </CardDescription>
       </CardHeader>
       <CardContent>
-         <Tabs defaultValue="all">
+         <Tabs defaultValue={defaultTab} onValueChange={handleTabChange}>
             <TabsList className="grid w-full grid-cols-5 mb-4">
-              <TabsTrigger value="all">All <Badge variant="secondary" className="ml-2">{getCount('All')}</Badge></TabsTrigger>
-              <TabsTrigger value="pending">Pending <Badge variant="secondary" className="ml-2">{getCount('Pending')}</Badge></TabsTrigger>
-              <TabsTrigger value="in-progress">In Progress <Badge variant="secondary" className="ml-2">{getCount('In Progress')}</Badge></TabsTrigger>
-              <TabsTrigger value="rechecked">Rechecked <Badge variant="secondary" className="ml-2">{getCount('To be rechecked')}</Badge></TabsTrigger>
-              <TabsTrigger value="resolved">Resolved <Badge variant="secondary" className="ml-2">{getCount('Resolved')}</Badge></TabsTrigger>
+              <TabsTrigger value="all">All <Badge variant="secondary" className="ml-2">{getCount('all')}</Badge></TabsTrigger>
+              <TabsTrigger value="pending">Pending <Badge variant="secondary" className="ml-2">{getCount('pending')}</Badge></TabsTrigger>
+              <TabsTrigger value="in-progress">In Progress <Badge variant="secondary" className="ml-2">{getCount('in-progress')}</Badge></TabsTrigger>
+              <TabsTrigger value="rechecked">Rechecked <Badge variant="secondary" className="ml-2">{getCount('rechecked')}</Badge></TabsTrigger>
+              <TabsTrigger value="resolved">Resolved <Badge variant="secondary" className="ml-2">{getCount('resolved')}</Badge></TabsTrigger>
             </TabsList>
           <TabsContent value="all">
-            {renderIncidentCards(filteredIncidents('All'))}
+            {renderIncidentCards(filteredIncidents('all'))}
           </TabsContent>
           <TabsContent value="pending">
-             {renderIncidentCards(filteredIncidents('Pending'))}
+             {renderIncidentCards(filteredIncidents('pending'))}
           </TabsContent>
           <TabsContent value="in-progress">
-             {renderIncidentCards(filteredIncidents('In Progress'))}
+             {renderIncidentCards(filteredIncidents('in-progress'))}
           </TabsContent>
           <TabsContent value="rechecked">
-            {renderIncidentCards(filteredIncidents('To be rechecked'))}
+            {renderIncidentCards(filteredIncidents('rechecked'))}
           </TabsContent>
           <TabsContent value="resolved">
-            {renderIncidentCards(filteredIncidents('Resolved'))}
+            {renderIncidentCards(filteredIncidents('resolved'))}
           </TabsContent>
         </Tabs>
       </CardContent>

@@ -1,6 +1,6 @@
 "use client"
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -14,6 +14,7 @@ import {
   Users,
   Zap,
   Menu,
+  ChevronDown,
 } from 'lucide-react';
 import {
   Card,
@@ -41,17 +42,55 @@ import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ThemeToggle } from '../theme-toggle';
 import { cn } from '@/lib/utils';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion"
 
 
 export function KwezaPowerDashboard({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const [incidentCounts, setIncidentCounts] = useState({
+    pending: 0,
+    inProgress: 0,
+    rechecked: 0,
+    resolved: 0,
+    all: 0,
+  });
+
+  // Mock fetching counts
+  useEffect(() => {
+    setIncidentCounts({
+      pending: 1,
+      inProgress: 2,
+      rechecked: 1,
+      resolved: 1,
+      all: 5
+    })
+  }, [])
+  
 
   const navLinks = [
     { href: "/", icon: Home, label: "Dashboard" },
-    { href: "/alerts", icon: ShieldAlert, label: "Theft Alerts", badge: "6" },
+    { 
+      label: "Theft Alerts",
+      icon: ShieldAlert,
+      href: "/alerts",
+      subLinks: [
+        { href: "/alerts/all", label: "All", badge: incidentCounts.all },
+        { href: "/alerts/pending", label: "Pending", badge: incidentCounts.pending },
+        { href: "/alerts/in-progress", label: "In Progress", badge: incidentCounts.inProgress },
+        { href: "/alerts/rechecked", label: "Rechecked", badge: incidentCounts.rechecked },
+        { href: "/alerts/resolved", label: "Resolved", badge: incidentCounts.resolved },
+      ] 
+    },
     { href: "/consumers", icon: Users, label: "Consumers" },
     { href: "/analytics", icon: LineChart, label: "Analytics" },
   ];
+  
+  const isAlertsRouteActive = pathname.startsWith('/alerts');
 
   return (
     <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
@@ -64,25 +103,55 @@ export function KwezaPowerDashboard({ children }: { children: React.ReactNode })
             </Link>
           </div>
           <div className="flex-1">
-            <nav className="grid items-start px-2 text-sm font-medium lg:px-4">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.label}
-                  href={link.href}
-                  className={cn("flex items-center gap-3 rounded-lg px-3 py-2 transition-all hover:text-primary",
-                    pathname === link.href ? "bg-muted text-primary" : "text-muted-foreground"
-                  )}
-                >
-                  <link.icon className="h-4 w-4" />
-                  {link.label}
-                  {link.badge && (
-                    <Badge className="ml-auto flex h-6 w-6 shrink-0 items-center justify-center rounded-full">
-                      {link.badge}
-                    </Badge>
-                  )}
-                </Link>
-              ))}
-            </nav>
+             <Accordion type="single" collapsible defaultValue={isAlertsRouteActive ? "item-1" : ""} className="w-full">
+              <nav className="grid items-start px-2 text-sm font-medium lg:px-4">
+                {navLinks.map((link, index) => 
+                  link.subLinks ? (
+                     <AccordionItem value={`item-${index}`} key={link.label} className="border-b-0">
+                        <AccordionTrigger className={cn("flex items-center gap-3 rounded-lg px-3 py-2 transition-all hover:text-primary hover:no-underline",
+                           isAlertsRouteActive ? "text-primary" : "text-muted-foreground"
+                        )}>
+                          <div className="flex items-center gap-3">
+                            <link.icon className="h-4 w-4" />
+                            {link.label}
+                          </div>
+                        </AccordionTrigger>
+                        <AccordionContent className="pl-8">
+                          <nav className="grid gap-y-2">
+                            {link.subLinks.map(subLink => (
+                              <Link
+                                key={subLink.label}
+                                href={subLink.href}
+                                className={cn("flex items-center gap-3 rounded-lg px-3 py-2 transition-all hover:text-primary",
+                                  pathname === subLink.href ? "bg-muted text-primary" : "text-muted-foreground"
+                                )}
+                              >
+                                {subLink.label}
+                                {subLink.badge !== undefined && (
+                                  <Badge className="ml-auto flex h-6 w-6 shrink-0 items-center justify-center rounded-full">
+                                    {subLink.badge}
+                                  </Badge>
+                                )}
+                              </Link>
+                            ))}
+                          </nav>
+                        </AccordionContent>
+                      </AccordionItem>
+                  ) : (
+                    <Link
+                      key={link.label}
+                      href={link.href}
+                      className={cn("flex items-center gap-3 rounded-lg px-3 py-2 transition-all hover:text-primary",
+                        pathname === link.href ? "bg-muted text-primary" : "text-muted-foreground"
+                      )}
+                    >
+                      <link.icon className="h-4 w-4" />
+                      {link.label}
+                    </Link>
+                  )
+                )}
+              </nav>
+            </Accordion>
           </div>
           <div className="mt-auto p-4">
             <Card>
@@ -123,23 +192,53 @@ export function KwezaPowerDashboard({ children }: { children: React.ReactNode })
                   <Zap className="h-6 w-6 text-primary" />
                   <span>Kweza Power</span>
                 </Link>
-                {navLinks.map((link) => (
-                   <Link
-                    key={link.label}
-                    href={link.href}
-                    className={cn("mx-[-0.65rem] flex items-center gap-4 rounded-xl px-3 py-2",
-                      pathname === link.href ? "bg-muted text-foreground" : "text-muted-foreground hover:text-foreground"
-                    )}
-                  >
-                    <link.icon className="h-5 w-5" />
-                    {link.label}
-                    {link.badge && (
-                      <Badge className="ml-auto flex h-6 w-6 shrink-0 items-center justify-center rounded-full">
-                        {link.badge}
-                      </Badge>
-                    )}
-                  </Link>
-                ))}
+                {navLinks.map((link) => 
+                  link.subLinks ? (
+                    <Accordion type="single" collapsible key={link.label} className="w-full" defaultValue={isAlertsRouteActive ? "item-1" : ""}>
+                      <AccordionItem value="item-1" className="border-b-0">
+                        <AccordionTrigger className="hover:no-underline">
+                           <span className={cn("mx-[-0.65rem] flex items-center gap-4 rounded-xl py-2",
+                              isAlertsRouteActive ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+                            )}>
+                              <link.icon className="h-5 w-5" />
+                              {link.label}
+                           </span>
+                        </AccordionTrigger>
+                         <AccordionContent className="pl-8">
+                          <nav className="grid gap-y-2">
+                            {link.subLinks.map(subLink => (
+                              <Link
+                                key={subLink.label}
+                                href={subLink.href}
+                                className={cn("flex items-center gap-3 rounded-lg px-3 py-2 transition-all hover:text-primary text-base",
+                                  pathname === subLink.href ? "text-primary" : "text-muted-foreground"
+                                )}
+                              >
+                                {subLink.label}
+                                {subLink.badge !== undefined && (
+                                  <Badge className="ml-auto flex h-6 w-6 shrink-0 items-center justify-center rounded-full">
+                                    {subLink.badge}
+                                  </Badge>
+                                )}
+                              </Link>
+                            ))}
+                          </nav>
+                        </AccordionContent>
+                      </AccordionItem>
+                    </Accordion>
+                  ) : (
+                     <Link
+                      key={link.label}
+                      href={link.href}
+                      className={cn("mx-[-0.65rem] flex items-center gap-4 rounded-xl px-3 py-2",
+                        pathname === link.href ? "bg-muted text-foreground" : "text-muted-foreground hover:text-foreground"
+                      )}
+                    >
+                      <link.icon className="h-5 w-5" />
+                      {link.label}
+                    </Link>
+                  )
+                )}
               </nav>
               <div className="mt-auto">
                 <Card>
