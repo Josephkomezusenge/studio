@@ -5,7 +5,7 @@ import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { KwezaPowerDashboard } from '@/components/dashboard/layout';
 import { Skeleton } from '@/components/ui/skeleton';
-import { UserManagement } from '@/components/admin/user-management';
+import { DispatchManagement } from '@/components/admin/dispatch';
 import { ActivityFeed } from '@/components/admin/activity-feed';
 
 
@@ -46,7 +46,7 @@ export default function AdminPage() {
     <KwezaPowerDashboard>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div className="lg:col-span-2">
-                <UserManagement />
+                <DispatchManagement />
             </div>
             <div>
                 <ActivityFeed />

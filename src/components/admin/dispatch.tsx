@@ -6,7 +6,7 @@ import { User, getUsers, addUser, updateUser, deleteUser } from "@/services/user
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
 import { Button } from "../ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../ui/table";
-import { MoreHorizontal, PlusCircle, Trash, Edit, UserPlus, Shield, UserCog } from "lucide-react";
+import { MoreHorizontal, PlusCircle, Trash, Edit, UserPlus, Shield, UserCog, User as UserIcon } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "../ui/dropdown-menu";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "../ui/dialog";
 import { Input } from "../ui/input";
@@ -26,7 +26,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 
-export function UserManagement() {
+export function DispatchManagement() {
     const [users, setUsers] = useState<User[]>([]);
     const [loading, setLoading] = useState(true);
     const [isFormOpen, setIsFormOpen] = useState(false);
@@ -126,7 +126,7 @@ export function UserManagement() {
                                     <TableCell className="font-medium">{user.username}</TableCell>
                                     <TableCell>
                                         <Badge variant={user.role === 'admin' ? 'destructive' : 'secondary'} className="flex items-center gap-1 w-fit">
-                                            {user.role === 'admin' ? <Shield size={14} /> : <User size={14} />}
+                                            {user.role === 'admin' ? <Shield size={14} /> : <UserIcon size={14} />}
                                             {user.role.charAt(0).toUpperCase() + user.role.slice(1)}
                                         </Badge>
                                     </TableCell>
@@ -234,6 +234,3 @@ export function UserManagement() {
         </Card>
     );
 }
-
-
-    
