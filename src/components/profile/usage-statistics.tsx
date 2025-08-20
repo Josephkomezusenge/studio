@@ -18,13 +18,18 @@ export function UsageStatistics() {
     });
     const [loading, setLoading] = useState(true);
     const [consumer, setConsumer] = useState<Consumer | null>(null);
+    const [userSession, setUserSession] = useState({ name: '', meterId: '', location: ''});
 
     useEffect(() => {
         async function loadData() {
             setLoading(true);
             const userString = localStorage.getItem('user');
+            let sessionData = { name: '', meterId: '', location: ''};
             if(userString) {
                 const user = JSON.parse(userString);
+                sessionData = { name: user.username, meterId: user.meterId, location: user.location };
+                setUserSession(sessionData);
+
                 const consumerData = await getConsumerByName(user.username);
                 setConsumer(consumerData || null);
             }
@@ -87,22 +92,22 @@ export function UsageStatistics() {
          {
             icon: <User className="h-6 w-6 text-primary" />,
             label: "Full Name",
-            value: consumer?.name || 'N/A',
+            value: consumer?.name || userSession.name,
         },
          {
             icon: <Zap className="h-6 w-6 text-primary" />,
             label: "Meter ID",
-            value: consumer?.id || 'N/A',
+            value: consumer?.id || userSession.meterId,
         },
          {
             icon: <MapPin className="h-6 w-6 text-primary" />,
             label: "Location",
-            value: consumer?.location || 'N/A',
+            value: consumer?.location || userSession.location,
         },
         {
             icon: <ShieldCheck className="h-6 w-6 text-primary" />,
             label: "Account Status",
-            value: consumer?.status ? <Badge variant={getStatusBadgeVariant(consumer.status)}>{consumer.status}</Badge> : 'N/A'
+            value: consumer?.status ? <Badge variant={getStatusBadgeVariant(consumer.status)}>{consumer.status}</Badge> : <Badge variant="default">Active</Badge>
         }
     ]
 

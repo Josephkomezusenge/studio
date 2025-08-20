@@ -46,14 +46,14 @@ export default function LoginPage() {
         });
         router.push('/admin');
       } else if (signedUpUser) {
-         localStorage.setItem('user', JSON.stringify({ username: signedUpUser.username, role: 'consumer', meterId: signedUpUser.meterId }));
+         localStorage.setItem('user', JSON.stringify({ username: signedUpUser.username, role: 'consumer', meterId: signedUpUser.meterId, location: signedUpUser.location }));
         toast({
           title: "Login Successful",
           description: `Welcome back, ${signedUpUser.username}!`,
         });
         router.push('/profile');
       } else if (consumer && password === 'password') { // Generic password for seeded data
-         localStorage.setItem('user', JSON.stringify({ username: consumer.name, role: 'consumer', meterId: consumer.id }));
+         localStorage.setItem('user', JSON.stringify({ username: consumer.name, role: 'consumer', meterId: consumer.id, location: consumer.location }));
         toast({
           title: "Login Successful",
           description: `Welcome back, ${consumer.name}!`,
