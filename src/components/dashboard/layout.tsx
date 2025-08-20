@@ -65,6 +65,7 @@ export function KwezaPowerDashboard({ children }: { children: React.ReactNode })
     resolved: 0,
     all: 0,
   });
+  const [notifications, setNotifications] = useState<Incident[]>([]);
 
   useEffect(() => {
     async function fetchAndSetCounts() {
@@ -93,6 +94,8 @@ export function KwezaPowerDashboard({ children }: { children: React.ReactNode })
             resolved,
             all: allIncidents.length,
         });
+
+        setNotifications(allIncidents.filter(i => i.status !== 'Resolved').slice(0, 5));
     }
 
     fetchAndSetCounts();
@@ -331,6 +334,37 @@ export function KwezaPowerDashboard({ children }: { children: React.ReactNode })
             </form>
           </div>
           <ThemeToggle />
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" className="relative h-8 w-8 rounded-full">
+                    <Bell className="h-5 w-5" />
+                    {notifications.length > 0 && (
+                        <span className="absolute top-0 right-0 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-red-100 transform translate-x-1/2 -translate-y-1/2 bg-red-600 rounded-full">
+                            {notifications.length}
+                        </span>
+                    )}
+                </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-80">
+                <DropdownMenuLabel>Notifications</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                {notifications.length > 0 ? (
+                    notifications.map(n => (
+                        <DropdownMenuItem key={n.id} className="flex flex-col items-start gap-1">
+                            <p className="font-semibold">{n.consumerName}</p>
+                            <p className="text-xs text-muted-foreground">{n.location}</p>
+                            <p className="text-sm">{n.report.substring(0, 50)}...</p>
+                        </DropdownMenuItem>
+                    ))
+                ) : (
+                     <DropdownMenuItem>No new notifications</DropdownMenuItem>
+                )}
+                 <DropdownMenuSeparator />
+                 <DropdownMenuItem className="justify-center">
+                    <Link href="/alerts" className="text-sm font-medium text-primary">View all alerts</Link>
+                 </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="secondary" size="icon" className="rounded-full">
