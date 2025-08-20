@@ -28,16 +28,22 @@ export function BalanceCard() {
 
     const handleBuyToken = () => {
         setIsBuying(true);
-        // Simulate API call
+        
+        toast({
+            title: "Processing Mobile Money Payment",
+            description: "A USSD prompt has been sent to your registered phone number. Please confirm the payment to complete your purchase.",
+        });
+
+        // Simulate mobile money confirmation delay
         setTimeout(() => {
-            const boughtAmount = 20;
+            const boughtAmount = 20; // Simulate buying 20 kWh
             setBalance(prev => (prev || 0) + boughtAmount);
             toast({
-                title: "Purchase Successful",
-                description: `You have purchased ${boughtAmount} kWh. Your new balance is ${(balance || 0) + boughtAmount} kWh.`,
+                title: "Purchase Successful & Meter Recharged",
+                description: `Your payment was confirmed. ${boughtAmount} kWh has been automatically credited to your meter. New balance: ${(balance || 0) + boughtAmount} kWh.`,
             });
             setIsBuying(false);
-        }, 1500);
+        }, 3000); // 3-second delay for simulation
     }
 
     return (
@@ -64,7 +70,7 @@ export function BalanceCard() {
             <CardFooter>
                  <Button onClick={handleBuyToken} disabled={isBuying}>
                     <PlusCircle className="mr-2"/>
-                    {isBuying ? 'Processing...' : 'Buy Token'}
+                    {isBuying ? 'Processing Payment...' : 'Buy Token'}
                 </Button>
             </CardFooter>
         </Card>
