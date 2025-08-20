@@ -125,14 +125,14 @@ export function KwezaPowerDashboard({ children }: { children: React.ReactNode })
   return (
     <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
       <div className="hidden border-r bg-card md:block">
-        <div className="flex h-full max-h-screen flex-col gap-2">
+        <div className="flex h-full max-h-screen flex-col">
           <div className="flex h-14 items-center border-b px-4 lg:h-[60px] lg:px-6">
             <Link href="/" className="flex items-center gap-2 font-semibold text-foreground">
               <Zap className="h-6 w-6 text-primary" />
               <span>Kweza Power</span>
             </Link>
           </div>
-          <div className="flex-1 overflow-y-auto">
+          <div className="flex-1 overflow-y-auto py-2">
              <Accordion type="single" collapsible defaultValue={isAlertsRouteActive ? "item-1" : ""} className="w-full">
               <nav className="grid items-start px-2 text-sm font-medium lg:px-4">
                 {navLinks.map((link, index) => 
