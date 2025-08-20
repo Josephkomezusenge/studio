@@ -262,6 +262,8 @@ let mockBillingHistory: Omit<BillingHistoryItem, 'units'>[] = [
     { id: 'TXN-006', date: '2024-02-19', amount: 5000, status: 'Failed' },
 ];
 
+let currentBalance = 12.5;
+
 
 const mockDelay = (ms: number) => new Promise(res => setTimeout(res, ms));
 
@@ -418,11 +420,10 @@ export async function getConsumerDashboardData(): Promise<ConsumerDashboardData>
     ];
     
     const avgDailyUsage = dailyConsumption.reduce((acc, day) => acc + day.usage, 0) / dailyConsumption.length;
-    const balance = 12.5; // kWh
-    const estimatedDaysRemaining = balance / avgDailyUsage;
+    const estimatedDaysRemaining = currentBalance / avgDailyUsage;
 
     const data: ConsumerDashboardData = {
-        balance,
+        balance: currentBalance,
         avgDailyUsage,
         estimatedDaysRemaining,
         dailyConsumption,
@@ -455,6 +456,7 @@ export async function addBillingHistoryItem(item: { amount: number; status: 'Com
     }
 
     newItem.units = newItem.amount / pricePerKwh;
+    currentBalance += newItem.units;
     
     mockBillingHistory.unshift(newItem);
 

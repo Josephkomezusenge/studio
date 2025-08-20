@@ -35,6 +35,13 @@ export function BalanceCard() {
         }
         loadData();
     }, []);
+    
+    const reloadBalance = async () => {
+        setLoading(true);
+        const data = await getConsumerDashboardData();
+        setBalance(data.balance);
+        setLoading(false);
+    }
 
     const resetPurchaseFlow = () => {
         setIsDialogOpen(false);
@@ -59,34 +66,21 @@ export function BalanceCard() {
         } else if (purchaseStep === 'password') {
             setIsBuying(true);
             // Simulate API call and mobile money processing
-            setTimeout(() => {
+            setTimeout(async () => {
                 const amountInRwf = Number(purchaseAmount);
                 
-                const currentDate = new Date();
-                const dayOfMonth = currentDate.getDate();
+                const newBill = await addBillingHistoryItem({ amount: amountInRwf, status: 'Completed' });
                 
-                let unitsBought = 0;
-                let pricePerKwh = 0;
-
-                if (dayOfMonth >= 1 && dayOfMonth <= 14) {
-                    // 2 kWh = 204.0816326531 RWF => 1 kWh = 102.04081632655 RWF
-                    pricePerKwh = 204.0816326531 / 2;
-                    unitsBought = amountInRwf / pricePerKwh;
-                } else {
-                    // 1 kWh = 204.0816326531 RWF
-                    pricePerKwh = 204.0816326531;
-                    unitsBought = amountInRwf / pricePerKwh;
+                if (balance !== null) {
+                    setBalance(balance + newBill.units);
                 }
-                
-                setBalance(prev => (prev || 0) + unitsBought);
 
-                // Add to billing history
-                addBillingHistoryItem({ amount: amountInRwf, status: 'Completed' });
-                
                 toast({
-                    title: "Purchase Successful & Meter Recharged",
-                    description: `Your payment of RWF ${amountInRwf.toLocaleString()} was confirmed. ${unitsBought.toFixed(2)} kWh has been automatically credited to your meter. (Rate: ${pricePerKwh.toFixed(2)} RWF/kWh)`,
+                    title: "Purchase Successful! Token Added.",
+                    description: `Token: ${newBill.id}. ${newBill.units.toFixed(2)} kWh credited to your balance.`,
+                    duration: 9000,
                 });
+
                 resetPurchaseFlow();
             }, 2000);
         }
@@ -187,7 +181,7 @@ export function BalanceCard() {
                             Buy Token
                         </Button>
                     </DialogTrigger>
-                    <DialogContent onInteractOutside={(e) => e.preventDefault()}>
+                    <DialogContent onInteractOutside={(e) => { e.preventDefault(); if(!isBuying) {resetPurchaseFlow()}}}>
                         {renderDialogContent()}
                     </DialogContent>
                 </Dialog>
