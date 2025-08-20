@@ -57,9 +57,10 @@ export function AlertList() {
     }
   };
 
-  const filteredIncidents = (status: Incident['status'] | 'All' | 'Technician Assigned') => {
+  const filteredIncidents = (status: Incident['status'] | 'All' | 'Technician Assigned' | 'In Progress') => {
     if (status === 'All') return incidents;
     if (status === 'Technician Assigned') return incidents.filter(incident => incident.status.startsWith('Technician Assigned'));
+    if (status === 'In Progress') return incidents.filter(incident => incident.status === 'In Progress' || incident.status.startsWith('Technician Assigned'));
     return incidents.filter(incident => incident.status === status);
   }
 
