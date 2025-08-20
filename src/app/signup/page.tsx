@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Zap, User, Gauge, Phone, Lock } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
+import { ThemeToggle } from '@/components/theme-toggle';
 
 export default function SignupPage() {
   const [username, setUsername] = useState('');
@@ -45,9 +46,12 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-background">
-      <Card className="w-full max-w-md">
-        <CardHeader className="text-center">
+    <div className="flex items-center justify-center min-h-screen bg-background p-4">
+      <Card className="w-full max-w-md relative">
+        <div className="absolute top-4 right-4">
+            <ThemeToggle />
+        </div>
+        <CardHeader className="text-center pt-12">
            <div className="flex justify-center items-center gap-2 mb-2">
                 <Zap className="h-8 w-8 text-primary" />
                 <h1 className="text-2xl font-bold">Kweza Power</h1>
