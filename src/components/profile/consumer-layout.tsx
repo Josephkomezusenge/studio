@@ -17,6 +17,7 @@ import {
   Wallet,
   BarChart,
   DollarSign,
+  TrendingUp,
 } from 'lucide-react';
 import {
   Card,
@@ -99,6 +100,7 @@ export function ConsumerDashboardLayout({ children }: { children: React.ReactNod
   const navLinks = [
     { href: "/profile", icon: Home, label: "Dashboard" },
     { href: "/usage", icon: BarChart, label: "Usage History" },
+    { href: "/statistics", icon: TrendingUp, label: "Usage Statistics" },
     { href: "#", icon: Settings, label: "Settings" },
   ];
 

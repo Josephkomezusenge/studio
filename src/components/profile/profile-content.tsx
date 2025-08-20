@@ -2,7 +2,6 @@
 
 "use client";
 
-import { UsageStatistics } from "./usage-statistics";
 import { RecentNotifications } from "./recent-notifications";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
 import { DailyConsumptionChart } from "./daily-consumption-chart";
@@ -46,7 +45,6 @@ export function ProfileContent({ initialBalance, billingHistory, onRefreshData, 
                     </Card>
                 </div>
                 <div className="space-y-6">
-                    <UsageStatistics />
                     <RecentNotifications />
                 </div>
             </div>
