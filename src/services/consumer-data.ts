@@ -35,7 +35,7 @@ export interface Consumer {
 
 export interface DashboardStats {
   totalConsumers: { value: number; change: string };
-  pendingAlerts: { value: number; change: string };
+  theftAlerts: { value: number; change: string };
   energyDistributed: { value: string; change: string };
   potentialRevenueLoss: { value: number; change: string };
 }
@@ -215,11 +215,11 @@ export async function getRecentIncidents(limit = 20): Promise<Incident[]> {
 export async function getDashboardStats(): Promise<DashboardStats> {
     await mockDelay(700);
     const allIncidents = consumers.flatMap(c => c.incidents);
-    const pendingAlerts = allIncidents.filter(i => i.status === 'Pending' || i.status === 'In Progress').length;
+    const theftAlerts = allIncidents.filter(i => i.status !== 'Resolved').length;
 
     const stats: DashboardStats = {
         totalConsumers: { value: 12345, change: "+5.1% from last month" },
-        pendingAlerts: { value: pendingAlerts, change: "2 urgent cases require attention" },
+        theftAlerts: { value: theftAlerts, change: "2 urgent cases require attention" },
         energyDistributed: { value: "450.8 MWh", change: "+12.2% from last month" },
         potentialRevenueLoss: { value: 5231.89, change: "Based on active theft alerts" },
     };

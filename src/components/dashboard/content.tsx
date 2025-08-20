@@ -69,9 +69,9 @@ export function DashboardContent() {
                     loading={loading}
                 />
                 <StatCard 
-                    title="Pending Alerts"
-                    value={stats?.pendingAlerts.value.toString() ?? ''}
-                    change={stats?.pendingAlerts.change ?? ''}
+                    title="Theft Alerts"
+                    value={stats?.theftAlerts.value.toString() ?? ''}
+                    change={stats?.theftAlerts.change ?? ''}
                     icon={<ShieldAlert className="h-4 w-4 text-muted-foreground" />}
                     loading={loading}
                 />
