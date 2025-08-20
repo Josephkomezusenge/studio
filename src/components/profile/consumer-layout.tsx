@@ -105,7 +105,7 @@ export function ConsumerDashboardLayout({ children }: { children: React.ReactNod
     { href: "/profile", icon: Home, label: "Dashboard" },
     { href: "/usage", icon: BarChart, label: "Usage History" },
     { href: "/statistics", icon: TrendingUp, label: "Usage Statistics" },
-    { href: "/settings", icon: Settings, label: "Settings" },
+    { href: "/settings", icon: Settings, label: "Profile Settings" },
   ];
 
   return (
@@ -271,6 +271,10 @@ export function ConsumerDashboardLayout({ children }: { children: React.ReactNod
             <DropdownMenuContent align="end">
               <DropdownMenuLabel>My Account</DropdownMenuLabel>
               <DropdownMenuSeparator />
+               <DropdownMenuItem onSelect={() => router.push('/settings')}>
+                <User className="mr-2 h-4 w-4" />
+                <span>Profile</span>
+              </DropdownMenuItem>
                <DropdownMenuItem onSelect={() => router.push('/usage')}>
                 <BarChart className="mr-2 h-4 w-4" />
                 <span>Usage Reports</span>
