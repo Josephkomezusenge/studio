@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "../ui/skeleton";
-import { getConsumerDashboardData, addBillingHistoryItem } from "@/services/consumer-data";
+import { getConsumerDashboardData, addBillingHistoryItem, BillingHistoryItem } from "@/services/consumer-data";
 import { useToast } from "@/hooks/use-toast";
 import { Bolt, PlusCircle } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "../ui/dialog";
