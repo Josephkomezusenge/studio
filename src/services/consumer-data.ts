@@ -216,10 +216,11 @@ export async function getDashboardStats(): Promise<DashboardStats> {
     await mockDelay(700);
     const allIncidents = consumers.flatMap(c => c.incidents);
     const theftAlerts = allIncidents.filter(i => i.status !== 'Resolved').length;
-
+    const recheckedCount = allIncidents.filter(i => i.status === 'To be rechecked').length;
+    
     const stats: DashboardStats = {
         totalConsumers: { value: consumers.length, change: "+5.1% from last month" },
-        theftAlerts: { value: theftAlerts, change: "2 urgent cases require attention" },
+        theftAlerts: { value: theftAlerts, change: `${recheckedCount} cases require re-checking` },
         energyDistributed: { value: "450.8 MWh", change: "+12.2% from last month" },
         potentialRevenueLoss: { value: 5231.89, change: "Based on active theft alerts" },
     };
