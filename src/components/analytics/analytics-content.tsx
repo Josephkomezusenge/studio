@@ -10,7 +10,7 @@ import { TechnicianPerformanceChart } from "./technician-performance-chart";
 export function AnalyticsContent() {
     return (
         <div className="space-y-6">
-            <h1 className="text-2xl font-bold tracking-tight md:text-3xl">
+            <h1 className="text-2xl font-bold tracking-tight md:text-3xl text-primary">
                 Analytics Overview
             </h1>
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
