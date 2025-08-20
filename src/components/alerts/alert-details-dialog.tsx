@@ -63,6 +63,24 @@ export function AlertDetailsDialog({ incident, isOpen, onClose, onUpdateIncident
     setAssignmentComplete(true);
   };
   
+  const handleMarkAsResolved = async () => {
+    if (!incident) return;
+    
+    // Simulate API call to update status
+    await new Promise(resolve => setTimeout(resolve, 500));
+    
+    const updatedIncident: Incident = {
+        ...incident, 
+        status: 'Resolved',
+        resolution: {
+            details: "Technician identified and repaired a faulty connection at the meter base. The meter was recalibrated and is now functioning correctly. The area has been secured.",
+            beforePhotoUrl: "https://placehold.co/600x400.png",
+            afterPhotoUrl: "https://placehold.co/600x400.png"
+        }
+    };
+    onUpdateIncident(updatedIncident);
+  }
+
   const handleClose = () => {
     onClose();
   };
@@ -128,6 +146,9 @@ export function AlertDetailsDialog({ incident, isOpen, onClose, onUpdateIncident
                             <div className="space-y-2">
                                 <Label>Technician Progress Notes</Label>
                                 <Textarea readOnly value={incident.progressNotes || "Technician has been dispatched and is en route to the location. Initial assessment will be provided upon arrival."} rows={4} className="bg-muted" />
+                                <div className="flex justify-end">
+                                    <Button onClick={handleMarkAsResolved}>Mark as Resolved</Button>
+                                </div>
                             </div>
                         )}
                         
@@ -153,9 +174,11 @@ export function AlertDetailsDialog({ incident, isOpen, onClose, onUpdateIncident
                                </div>
                             </>
                         ) : (
-                            <div className="text-center text-sm text-muted-foreground py-8">
-                               <p>Awaiting technician report and resolution details.</p>
-                            </div>
+                             incident.status !== 'Resolved' && (
+                                <div className="text-center text-sm text-muted-foreground py-8">
+                                    <p>Awaiting technician report and resolution details.</p>
+                                </div>
+                             )
                         )}
                     </div>
                 </div>
