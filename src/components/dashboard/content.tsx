@@ -1,3 +1,4 @@
+
 "use client"
 
 import { Button } from "@/components/ui/button"
@@ -84,7 +85,7 @@ export function DashboardContent() {
                 />
                 <StatCard 
                     title="Potential Revenue Loss"
-                    value={`$${stats?.potentialRevenueLoss.value.toLocaleString() ?? ''}`}
+                    value={`RWF ${stats?.potentialRevenueLoss.value.toLocaleString() ?? ''}`}
                     change={stats?.potentialRevenueLoss.change ?? ''}
                     icon={<DollarSign className="h-4 w-4 text-muted-foreground" />}
                     loading={loading}

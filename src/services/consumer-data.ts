@@ -292,7 +292,7 @@ export async function getDashboardStats(): Promise<DashboardStats> {
         totalConsumers: { value: consumers.length, change: "+5.1% from last month" },
         theftAlerts: { value: theftAlerts, change: `${recheckedCount} cases require re-checking` },
         energyDistributed: { value: `${totalMwh} MWh`, change: "+12.2% from last month" },
-        potentialRevenueLoss: { value: 5231.89, change: "Based on active theft alerts" },
+        potentialRevenueLoss: { value: 6890450, change: "Based on active theft alerts" },
     };
     return Promise.resolve(stats);
 }
