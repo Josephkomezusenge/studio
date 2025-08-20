@@ -44,7 +44,7 @@
     --secondary-foreground: 210 20% 98%;
     --muted: 215 27.9% 16.9%;
     --muted-foreground: 217.9 10.6% 64.9%;
-    --accent: 182 100% 74%;
+    --accent: 182 100% 85%;
     --accent-foreground: 182 90% 20%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
@@ -53,6 +53,9 @@
     --ring: 147 48% 57%;
     --chart-1: 147 48% 57%;
     --chart-2: 182 100% 74%;
+    --chart-3: 197 47% 34%;
+    --chart-4: 43 84% 76%;
+    --chart-5: 27 97% 77%;
   }
 }
  
