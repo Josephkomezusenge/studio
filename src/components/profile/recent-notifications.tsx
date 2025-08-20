@@ -42,9 +42,6 @@ export function RecentNotifications() {
             setLoading(false);
         }
         loadData();
-
-        const interval = setInterval(loadData, 3000); // Refresh notifications every 3 seconds
-        return () => clearInterval(interval);
     }, []);
 
     if (loading) {
