@@ -21,6 +21,8 @@ import {
   Gauge,
   MapPin,
   BookOpen,
+  Phone,
+  ShieldCheck,
 } from 'lucide-react';
 import {
   Card,
@@ -45,11 +47,12 @@ import {
 } from '@/components/ui/sheet';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ThemeToggle } from '../theme-toggle';
-import { getConsumerDashboardData, markNotificationAsRead } from '@/services/consumer-data';
+import { getConsumerDashboardData, markNotificationAsRead, getConsumerByName, Consumer } from '@/services/consumer-data';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { Separator } from '../ui/separator';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../ui/accordion';
+import { Badge } from '../ui/badge';
 
 type Notification = {
   id: string;
@@ -64,20 +67,26 @@ export function ConsumerDashboardLayout({ children }: { children: React.ReactNod
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [username, setUsername] = useState('Consumer');
   const [meterId, setMeterId] = useState('');
+  const [consumer, setConsumer] = useState<Consumer | null>(null);
+  const [phoneNumber, setPhoneNumber] = useState('');
   const { toast } = useToast();
   
   useEffect(() => {
     async function loadData() {
         const data = await getConsumerDashboardData();
         setNotifications(data.notifications);
-    }
-    const userString = localStorage.getItem('user');
-    if (userString) {
-        const user = JSON.parse(userString);
-        setUsername(user.username);
-        setMeterId(user.meterId || 'N/A');
-    } else {
-        router.replace('/login');
+        
+        const userString = localStorage.getItem('user');
+        if (userString) {
+            const user = JSON.parse(userString);
+            setUsername(user.username);
+            setMeterId(user.meterId || 'N/A');
+            setPhoneNumber(user.phoneNumber || 'N/A')
+            const consumerData = await getConsumerByName(user.username);
+            setConsumer(consumerData || null);
+        } else {
+            router.replace('/login');
+        }
     }
     loadData();
   }, [router]);
@@ -97,7 +106,7 @@ export function ConsumerDashboardLayout({ children }: { children: React.ReactNod
   };
 
   const handleBuyTokenClick = () => {
-    router.push('/profile'); // Navigate to profile as billing is there now
+    router.push('/profile');
   }
 
   const handleDropdownSelect = (event: Event) => {
@@ -110,6 +119,20 @@ export function ConsumerDashboardLayout({ children }: { children: React.ReactNod
     { href: "/statistics", icon: TrendingUp, label: "Usage Statistics" },
     { href: "/settings", icon: Settings, label: "Profile Settings" },
   ];
+  
+  const getStatusBadgeVariant = (status: 'Active' | 'Inactive' | 'Alert' | undefined): 'default' | 'secondary' | 'destructive' => {
+        if (!status) return 'secondary';
+        switch (status) {
+        case 'Active':
+            return 'default';
+        case 'Inactive':
+            return 'secondary';
+        case 'Alert':
+            return 'destructive';
+        default:
+            return 'secondary';
+        }
+    }
 
   return (
     <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
@@ -302,12 +325,31 @@ export function ConsumerDashboardLayout({ children }: { children: React.ReactNod
                 <span className="sr-only">Toggle user menu</span>
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
+            <DropdownMenuContent align="end" className="w-64">
               <DropdownMenuLabel>My Account</DropdownMenuLabel>
               <DropdownMenuSeparator />
+              <div className="p-2 space-y-2">
+                 <div className="flex items-center gap-2 text-sm">
+                    <User className="h-4 w-4 text-muted-foreground" />
+                    <span className="font-semibold">{username}</span>
+                 </div>
+                 <div className="flex items-center gap-2 text-sm">
+                    <Phone className="h-4 w-4 text-muted-foreground" />
+                    <span>{phoneNumber}</span>
+                 </div>
+                 <div className="flex items-center gap-2 text-sm">
+                    <Gauge className="h-4 w-4 text-muted-foreground" />
+                    <span>{meterId}</span>
+                 </div>
+                 <div className="flex items-center gap-2 text-sm">
+                    <ShieldCheck className="h-4 w-4 text-muted-foreground" />
+                    <Badge variant={getStatusBadgeVariant(consumer?.status)}>{consumer?.status}</Badge>
+                 </div>
+              </div>
+              <DropdownMenuSeparator />
                <DropdownMenuItem onSelect={() => router.push('/settings')}>
-                <User className="mr-2 h-4 w-4" />
-                <span>Profile</span>
+                <Settings className="mr-2 h-4 w-4" />
+                <span>Account Settings</span>
               </DropdownMenuItem>
                <DropdownMenuItem onSelect={() => router.push('/usage')}>
                 <BarChart className="mr-2 h-4 w-4" />
