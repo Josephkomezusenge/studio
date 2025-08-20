@@ -4,19 +4,32 @@
 import { useEffect, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Download, Wallet, Calendar, Clock, Hash, Zap, CheckCircle, XCircle } from "lucide-react";
-import { getBillingHistory, BillingHistoryItem } from "@/services/consumer-data";
+import { Download, Wallet, Calendar, Clock, Hash, Zap, CheckCircle, XCircle, Trash2 } from "lucide-react";
+import { getBillingHistory, BillingHistoryItem, deleteBillingHistoryItem } from "@/services/consumer-data";
 import { Skeleton } from "../ui/skeleton";
 import { Badge } from "../ui/badge";
 import jsPDF from "jspdf";
 import "jspdf-autotable";
 import { format } from "date-fns";
 import { Separator } from "../ui/separator";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+import { useToast } from "@/hooks/use-toast";
 
 
 export function BillingHistory() {
     const [history, setHistory] = useState<BillingHistoryItem[]>([]);
     const [loading, setLoading] = useState(true);
+    const { toast } = useToast();
 
     useEffect(() => {
         async function loadData() {
@@ -61,6 +74,23 @@ export function BillingHistory() {
         doc.text("For support, contact +250 788 385 171.", 14, finalY + 20);
 
         doc.save(`Invoice-${item.id}.pdf`);
+    };
+
+    const handleDeleteBill = async (itemId: string) => {
+        try {
+            await deleteBillingHistoryItem(itemId);
+            setHistory(history.filter(item => item.id !== itemId));
+            toast({
+                title: "Bill Deleted",
+                description: "The transaction has been removed from your history.",
+            });
+        } catch (error) {
+             toast({
+                title: "Error",
+                description: "Could not delete the bill. Please try again.",
+                variant: "destructive",
+            });
+        }
     };
     
     const renderSkeleton = () => (
@@ -149,11 +179,34 @@ export function BillingHistory() {
                                     </div>
                                  </div>
                              </CardContent>
-                            <CardFooter className="p-4 bg-muted/50">
+                            <CardFooter className="flex justify-between p-4 bg-muted/50">
                                 <Button variant="outline" size="sm" onClick={() => handleDownloadInvoice(item)}>
                                     <Download className="mr-2"/>
                                     Download Invoice
                                 </Button>
+                                <AlertDialog>
+                                    <AlertDialogTrigger asChild>
+                                        <Button variant="destructive" size="sm">
+                                            <Trash2 className="mr-2 h-4 w-4" />
+                                            Delete Bill
+                                        </Button>
+                                    </AlertDialogTrigger>
+                                    <AlertDialogContent>
+                                        <AlertDialogHeader>
+                                        <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                                        <AlertDialogDescription>
+                                            This action cannot be undone. This will permanently delete this bill
+                                            from your history.
+                                        </AlertDialogDescription>
+                                        </AlertDialogHeader>
+                                        <AlertDialogFooter>
+                                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                        <AlertDialogAction onClick={() => handleDeleteBill(item.id)}>
+                                            Continue
+                                        </AlertDialogAction>
+                                        </AlertDialogFooter>
+                                    </AlertDialogContent>
+                                </AlertDialog>
                             </CardFooter>
                            </Card>
                         ))}

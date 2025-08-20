@@ -270,8 +270,8 @@ let mockBillingHistory: Omit<BillingHistoryItem, 'units'>[] = [
 ];
 
 let mockNotifications: Notification[] = [
-    { id: 'notif-2', type: 'Theft Alert', message: 'Unusual activity detected on your meter. An investigation is underway.', date: '2024-07-20' },
-    { id: 'notif-3', type: 'Outage', message: 'A planned outage is scheduled for your area tomorrow from 9 AM to 1 PM.', date: '2024-07-18' },
+    { id: 'notif-2', type: 'Theft Alert', message: 'Unusual activity detected on your meter. An investigation is underway.', date: '2024-07-20T00:00:00Z' },
+    { id: 'notif-3', type: 'Outage', message: 'A planned outage is scheduled for your area tomorrow from 9 AM to 1 PM.', date: '2024-07-18T00:00:00Z' },
 ];
 
 let currentBalance = 12.5;
@@ -527,6 +527,16 @@ export async function getBillingHistory(): Promise<BillingHistoryItem[]> {
     });
 
     return Promise.resolve(historyWithUnits.sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime()));
+}
+
+export async function deleteBillingHistoryItem(itemId: string): Promise<{ success: boolean }> {
+    await mockDelay(300);
+    const initialLength = mockBillingHistory.length;
+    mockBillingHistory = mockBillingHistory.filter(item => item.id !== itemId);
+    if (mockBillingHistory.length < initialLength) {
+        return Promise.resolve({ success: true });
+    }
+    return Promise.resolve({ success: false });
 }
 
 export async function markNotificationAsRead(notificationId: string): Promise<{ success: boolean }> {
