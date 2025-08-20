@@ -1,6 +1,7 @@
 
 "use client"
 
+import { useEffect, useState } from 'react';
 import {
   Card,
   CardContent,
@@ -16,25 +17,26 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { getTechnicianPerformance, TechnicianPerformanceData } from '@/services/consumer-data';
+import { Skeleton } from '../ui/skeleton';
 
-const performanceData = [
-  { name: "John K.", assigned: 25, resolved: 22, avgTime: "2.5 days", overdue: 1 },
-  { name: "Mary N.", assigned: 30, resolved: 28, avgTime: "1.8 days", overdue: 0 },
-  { name: "Peter M.", assigned: 22, resolved: 19, avgTime: "3.1 days", overdue: 3 },
-  { name: "Sarah W.", assigned: 15, resolved: 15, avgTime: "1.2 days", overdue: 0 },
-]
 
 export function TechnicianPerformance() {
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Technician Performance</CardTitle>
-        <CardDescription>
-          Overview of technician assignments and resolution metrics.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <Table>
+  const [performanceData, setPerformanceData] = useState<TechnicianPerformanceData[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchData() {
+        setLoading(true);
+        const data = await getTechnicianPerformance();
+        setPerformanceData(data);
+        setLoading(false);
+    }
+    fetchData();
+  }, []);
+  
+  const renderSkeleton = () => (
+      <Table>
           <TableHeader>
             <TableRow>
               <TableHead>Technician</TableHead>
@@ -45,17 +47,52 @@ export function TechnicianPerformance() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {performanceData.map((tech) => (
-              <TableRow key={tech.name}>
-                <TableCell className="font-medium">{tech.name}</TableCell>
-                <TableCell>{tech.assigned}</TableCell>
-                <TableCell>{tech.resolved}</TableCell>
-                <TableCell>{tech.avgTime}</TableCell>
-                <TableCell>{tech.overdue}</TableCell>
-              </TableRow>
+            {[...Array(3)].map((_, i) => (
+                <TableRow key={i}>
+                    <TableCell><Skeleton className="h-5 w-24" /></TableCell>
+                    <TableCell><Skeleton className="h-5 w-16" /></TableCell>
+                    <TableCell><Skeleton className="h-5 w-16" /></TableCell>
+                    <TableCell><Skeleton className="h-5 w-24" /></TableCell>
+                    <TableCell><Skeleton className="h-5 w-16" /></TableCell>
+                </TableRow>
             ))}
           </TableBody>
-        </Table>
+      </Table>
+  )
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Technician Performance</CardTitle>
+        <CardDescription>
+          Overview of technician assignments and resolution metrics.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        {loading ? renderSkeleton() : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Technician</TableHead>
+                  <TableHead>Assigned Cases</TableHead>
+                  <TableHead>Resolved Cases</TableHead>
+                  <TableHead>Avg. Resolution Time</TableHead>
+                  <TableHead>Overdue Cases</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {performanceData.map((tech) => (
+                  <TableRow key={tech.name}>
+                    <TableCell className="font-medium">{tech.name}</TableCell>
+                    <TableCell>{tech.assigned}</TableCell>
+                    <TableCell>{tech.resolved}</TableCell>
+                    <TableCell>{tech.avgTime}</TableCell>
+                    <TableCell>{tech.overdue}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+        )}
       </CardContent>
     </Card>
   )

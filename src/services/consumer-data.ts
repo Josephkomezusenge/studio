@@ -1,4 +1,7 @@
+
 'use server';
+
+import { differenceInHours } from 'date-fns';
 
 export interface IncidentResolution {
   details: string;
@@ -51,6 +54,14 @@ export interface TheftHotspot {
     name: string;
     top: string;
     left: string;
+}
+
+export interface TechnicianPerformanceData {
+  name: string;
+  assigned: number;
+  resolved: number;
+  avgTime: string;
+  overdue: number;
 }
 
 const consumers: Consumer[] = [
@@ -114,6 +125,9 @@ const consumers: Consumer[] = [
         location: 'Gikondo Sector',
         date: '2024-07-18',
         status: 'To be rechecked',
+        assignedTechnician: 'Peter M.',
+        assignmentDate: '2024-07-19T11:00:00Z',
+        resolutionDeadline: '2024-07-20T11:00:00Z',
         report:
           'Meter readings dropped to near-zero for two consecutive days before returning to normal. This pattern is a strong indicator of meter tampering or a temporary bypass. Immediate follow-up required.',
       },
@@ -171,6 +185,55 @@ const consumers: Consumer[] = [
       },
     ],
   },
+   {
+    id: 'CON-006',
+    name: 'Chris Green',
+    location: 'Kiyovu',
+    gpsData: '-1.9499, 30.0566',
+    meterReadings: [250, 255, 260, 265, 270],
+    normalConsumptionPattern: [250, 255, 260, 265, 270],
+    status: 'Active',
+    incidents: [
+      {
+        id: 'CASE-87648',
+        meterId: '6789012345',
+        location: 'Kiyovu',
+        date: '2024-07-21',
+        status: 'Resolved',
+        assignedTechnician: 'John K.',
+        assignmentDate: '2024-07-21T10:00:00Z',
+        resolutionDate: '2024-07-21T15:00:00Z',
+        report: 'Customer reported a flickering light issue. Technician found a loose neutral wire at the pole. No theft indicated.',
+        resolution: {
+            details: "Tightened the neutral connection at the nearest utility pole. Verified stable voltage at the meter. Issue resolved.",
+            beforePhotoUrl: "https://placehold.co/600x400.png",
+            afterPhotoUrl: "https://placehold.co/600x400.png"
+        }
+      },
+    ],
+  },
+  {
+    id: 'CON-007',
+    name: 'Patricia White',
+    location: 'Gaculiro',
+    gpsData: '-1.9366, 30.1012',
+    meterReadings: [150, 152, 5, 8, 155],
+    normalConsumptionPattern: [150, 152, 154, 156, 158],
+    status: 'Alert',
+    incidents: [
+      {
+        id: 'CASE-87647',
+        meterId: '7890123456',
+        location: 'Gaculiro',
+        date: '2024-07-22',
+        status: 'To be rechecked',
+        assignedTechnician: 'Peter M.',
+        assignmentDate: '2024-07-23T09:00:00Z',
+        resolutionDeadline: '2024-07-22T09:00:00Z', // Overdue
+        report: 'Significant drop in consumption for two days, similar to a previous incident. Suggests recurring meter tampering.',
+      },
+    ],
+  },
 ];
 
 const mockDelay = (ms: number) => new Promise(res => setTimeout(res, ms));
@@ -200,7 +263,7 @@ export async function getConsumerById(id: string): Promise<Consumer | undefined>
   });
 }
 
-export async function getRecentIncidents(limit = 20): Promise<Incident[]> {
+export async function getRecentIncidents(limit = 100): Promise<Incident[]> {
   await mockDelay(800);
   const allIncidents = consumers.flatMap(c => 
     c.incidents.map(incident => ({
@@ -262,4 +325,49 @@ export async function getTheftHotspots(): Promise<TheftHotspot[]> {
         { id: 5, name: 'Kimihurura Cluster', top: '42%', left: '58%' },
     ];
     return Promise.resolve(hotspots);
+}
+
+export async function getTechnicianPerformance(): Promise<TechnicianPerformanceData[]> {
+    await mockDelay(1000);
+    const allIncidents = await getRecentIncidents();
+    
+    const technicianMap: Record<string, { assigned: number; resolved: number; totalResolutionHours: number; overdue: number; resolvedCount: number; }> = {};
+
+    allIncidents.forEach(incident => {
+        if (incident.assignedTechnician) {
+            const techName = incident.assignedTechnician;
+            if (!technicianMap[techName]) {
+                technicianMap[techName] = { assigned: 0, resolved: 0, totalResolutionHours: 0, overdue: 0, resolvedCount: 0 };
+            }
+            
+            technicianMap[techName].assigned++;
+
+            if (incident.status === 'Resolved') {
+                technicianMap[techName].resolved++;
+                if (incident.assignmentDate && incident.resolutionDate) {
+                    const resolutionHours = differenceInHours(new Date(incident.resolutionDate), new Date(incident.assignmentDate));
+                    technicianMap[techName].totalResolutionHours += resolutionHours;
+                    technicianMap[techName].resolvedCount++;
+                }
+            }
+
+            if (incident.resolutionDeadline && new Date() > new Date(incident.resolutionDeadline) && incident.status !== 'Resolved') {
+                technicianMap[techName].overdue++;
+            }
+        }
+    });
+
+    const performanceData: TechnicianPerformanceData[] = Object.entries(technicianMap).map(([name, data]) => {
+        const avgHours = data.resolvedCount > 0 ? (data.totalResolutionHours / data.resolvedCount) : 0;
+        const avgDays = (avgHours / 24).toFixed(1);
+        return {
+            name,
+            assigned: data.assigned,
+            resolved: data.resolved,
+            avgTime: `${avgDays} days`,
+            overdue: data.overdue,
+        };
+    });
+
+    return Promise.resolve(performanceData.sort((a,b) => b.resolved - a.resolved));
 }
