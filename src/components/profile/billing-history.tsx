@@ -1,11 +1,11 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Download, Wallet, Calendar, Clock, Hash, Zap, CheckCircle, XCircle, Trash2 } from "lucide-react";
-import { getBillingHistory, BillingHistoryItem, deleteBillingHistoryItem } from "@/services/consumer-data";
+import { BillingHistoryItem, deleteBillingHistoryItem } from "@/services/consumer-data";
 import { Skeleton } from "../ui/skeleton";
 import { Badge } from "../ui/badge";
 import jsPDF from "jspdf";
@@ -25,22 +25,14 @@ import {
 } from "@/components/ui/alert-dialog"
 import { useToast } from "@/hooks/use-toast";
 
+interface BillingHistoryProps {
+    history: BillingHistoryItem[];
+    loading: boolean;
+    onBillDeleted: () => void;
+}
 
-export function BillingHistory() {
-    const [history, setHistory] = useState<BillingHistoryItem[]>([]);
-    const [loading, setLoading] = useState(true);
+export function BillingHistory({ history, loading, onBillDeleted }: BillingHistoryProps) {
     const { toast } = useToast();
-
-    useEffect(() => {
-        async function loadData() {
-            setLoading(true);
-            const data = await getBillingHistory();
-            setHistory(data);
-            setLoading(false);
-        }
-        loadData();
-    }, []);
-    
 
     const handleDownloadInvoice = (item: BillingHistoryItem) => {
         const doc = new jsPDF();
@@ -79,11 +71,11 @@ export function BillingHistory() {
     const handleDeleteBill = async (itemId: string) => {
         try {
             await deleteBillingHistoryItem(itemId);
-            setHistory(history.filter(item => item.id !== itemId));
             toast({
                 title: "Bill Deleted",
                 description: "The transaction has been removed from your history.",
             });
+            onBillDeleted(); // Notify parent to refetch
         } catch (error) {
              toast({
                 title: "Error",
@@ -199,7 +191,7 @@ export function BillingHistory() {
                                         <AlertDialogDescription>
                                             This action cannot be undone. This will permanently delete this bill
                                             from your history.
-                                        </AlertDialogDescription>
+                                        </Description>
                                         </AlertDialogHeader>
                                         <AlertDialogFooter>
                                         <AlertDialogCancel>Cancel</AlertDialogCancel>

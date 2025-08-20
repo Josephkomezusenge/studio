@@ -15,7 +15,11 @@ import { Label } from "../ui/label";
 
 type PurchaseStep = 'amount' | 'confirm' | 'password' | 'done';
 
-export function BalanceCard() {
+interface BalanceCardProps {
+    onPurchaseSuccess?: () => void;
+}
+
+export function BalanceCard({ onPurchaseSuccess }: BalanceCardProps) {
     const [balance, setBalance] = useState<number | null>(null);
     const [loading, setLoading] = useState(true);
     const [isBuying, setIsBuying] = useState(false);
@@ -26,22 +30,16 @@ export function BalanceCard() {
 
     const METER_NUMBER = "CON-001"; // Hardcoded for this example
 
-    useEffect(() => {
-        async function loadData() {
-            setLoading(true);
-            const data = await getConsumerDashboardData();
-            setBalance(data.balance);
-            setLoading(false);
-        }
-        loadData();
-    }, []);
-    
     const reloadBalance = async () => {
         setLoading(true);
         const data = await getConsumerDashboardData();
         setBalance(data.balance);
         setLoading(false);
     }
+
+    useEffect(() => {
+        reloadBalance();
+    }, []);
 
     const resetPurchaseFlow = () => {
         setIsDialogOpen(false);
@@ -78,6 +76,9 @@ export function BalanceCard() {
                 });
                 
                 await reloadBalance();
+                if (onPurchaseSuccess) {
+                    onPurchaseSuccess();
+                }
                 resetPurchaseFlow();
             }, 2000);
         }
@@ -178,7 +179,7 @@ export function BalanceCard() {
                             Buy Token
                         </Button>
                     </DialogTrigger>
-                    <DialogContent onInteractOutside={(e) => { if(!isBuying) { e.preventDefault(); resetPurchaseFlow();}}}>
+                    <DialogContent onInteractOutside={(e) => { if(isBuying) e.preventDefault();}}>
                         {renderDialogContent()}
                     </DialogContent>
                 </Dialog>

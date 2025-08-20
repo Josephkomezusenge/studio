@@ -6,11 +6,22 @@ import { useRouter } from 'next/navigation';
 import { ConsumerDashboardLayout } from '@/components/profile/consumer-layout';
 import { Skeleton } from '@/components/ui/skeleton';
 import { BillingHistory } from '@/components/profile/billing-history';
+import { BalanceCard } from '@/components/profile/balance-card';
+import { getBillingHistory, BillingHistoryItem } from '@/services/consumer-data';
 
 
 export default function BillingPage() {
   const router = useRouter();
   const [isAuthorized, setIsAuthorized] = useState(false);
+  const [history, setHistory] = useState<BillingHistoryItem[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const fetchHistory = async () => {
+    setLoading(true);
+    const data = await getBillingHistory();
+    setHistory(data);
+    setLoading(false);
+  };
   
   useEffect(() => {
     const userString = localStorage.getItem('user');
@@ -22,6 +33,7 @@ export default function BillingPage() {
           router.replace('/login');
         } else {
           setIsAuthorized(true);
+          fetchHistory();
         }
     }
   }, [router]);
@@ -43,8 +55,17 @@ export default function BillingPage() {
 
   return (
     <ConsumerDashboardLayout>
-        <div className="space-y-4">
-            <BillingHistory />
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="lg:col-span-1">
+                <BalanceCard onPurchaseSuccess={fetchHistory} />
+            </div>
+            <div className="lg:col-span-2">
+                <BillingHistory 
+                    history={history} 
+                    loading={loading}
+                    onBillDeleted={fetchHistory}
+                />
+            </div>
         </div>
     </ConsumerDashboardLayout>
   );
