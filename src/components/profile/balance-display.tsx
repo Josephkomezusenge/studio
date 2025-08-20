@@ -49,7 +49,7 @@ export function BalanceDisplay() {
             <CardFooter>
                  <Button onClick={() => router.push('/billing')}>
                     <PlusCircle className="mr-2"/>
-                    Manage Billing
+                    Buy Token
                 </Button>
             </CardFooter>
         </Card>
