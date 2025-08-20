@@ -528,3 +528,13 @@ export async function getBillingHistory(): Promise<BillingHistoryItem[]> {
 
     return Promise.resolve(historyWithUnits.sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime()));
 }
+
+export async function markNotificationAsRead(notificationId: string): Promise<{ success: boolean }> {
+    await mockDelay(100);
+    const initialLength = mockNotifications.length;
+    mockNotifications = mockNotifications.filter(n => n.id !== notificationId);
+    if (mockNotifications.length < initialLength) {
+        return Promise.resolve({ success: true });
+    }
+    return Promise.resolve({ success: false });
+}

@@ -40,12 +40,13 @@ import {
 } from '@/components/ui/sheet';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ThemeToggle } from '../theme-toggle';
-import { getConsumerDashboardData } from '@/services/consumer-data';
+import { getConsumerDashboardData, markNotificationAsRead } from '@/services/consumer-data';
 import { cn } from '@/lib/utils';
+import { useToast } from '@/hooks/use-toast';
 
 type Notification = {
   id: string;
-  type: 'Low Balance' | 'Theft Alert' | 'Outage';
+  type: 'Low Balance' | 'Theft Alert' | 'Outage' | 'Top-up';
   message: string;
   date: string;
 };
@@ -55,6 +56,7 @@ export function ConsumerDashboardLayout({ children }: { children: React.ReactNod
   const pathname = usePathname();
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [username, setUsername] = useState('Consumer');
+  const { toast } = useToast();
   
   useEffect(() => {
     async function loadData() {
@@ -75,6 +77,23 @@ export function ConsumerDashboardLayout({ children }: { children: React.ReactNod
     localStorage.removeItem('user');
     router.push('/login');
   };
+
+  const handleMarkAsRead = async (notificationId: string) => {
+    setNotifications(prev => prev.filter(n => n.id !== notificationId));
+    await markNotificationAsRead(notificationId);
+    toast({
+        title: "Notification Read",
+        description: "The notification has been removed from your list.",
+    })
+  };
+
+  const handleBuyTokenClick = () => {
+    router.push('/billing');
+  }
+
+  const handleDropdownSelect = (event: Event) => {
+    event.preventDefault();
+  }
 
   const navLinks = [
     { href: "/profile", icon: Home, label: "Dashboard" },
@@ -119,7 +138,7 @@ export function ConsumerDashboardLayout({ children }: { children: React.ReactNod
                 </CardDescription>
               </CardHeader>
               <CardContent className="p-2 pt-0 md:p-4 md:pt-0">
-                <Button size="sm" className="w-full">
+                <Button size="sm" className="w-full" onClick={handleBuyTokenClick}>
                   Buy Token
                 </Button>
               </CardContent>
@@ -172,7 +191,7 @@ export function ConsumerDashboardLayout({ children }: { children: React.ReactNod
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
-                    <Button size="sm" className="w-full">
+                    <Button size="sm" className="w-full" onClick={handleBuyTokenClick}>
                       Buy Token
                     </Button>
                   </CardContent>
@@ -198,14 +217,14 @@ export function ConsumerDashboardLayout({ children }: { children: React.ReactNod
                 <DropdownMenuSeparator />
                 {notifications.length > 0 ? (
                     notifications.map(n => (
-                        <DropdownMenuItem key={n.id} className="flex flex-col items-start gap-1">
+                        <DropdownMenuItem key={n.id} onSelect={() => handleMarkAsRead(n.id)} className="flex flex-col items-start gap-1">
                             <p className="font-semibold">{n.type}</p>
                             <p className="text-sm text-muted-foreground">{n.message}</p>
                             <p className="text-xs text-muted-foreground">{new Date(n.date).toLocaleDateString()}</p>
                         </DropdownMenuItem>
                     ))
                 ) : (
-                     <DropdownMenuItem>No new notifications</DropdownMenuItem>
+                     <DropdownMenuItem onSelect={handleDropdownSelect}>No new notifications</DropdownMenuItem>
                 )}
             </DropdownMenuContent>
           </DropdownMenu>
@@ -222,7 +241,7 @@ export function ConsumerDashboardLayout({ children }: { children: React.ReactNod
             <DropdownMenuContent align="end">
               <DropdownMenuLabel>My Account</DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => router.push('/profile')}>
                 <User className="mr-2 h-4 w-4" />
                 <span>Profile Settings</span>
               </DropdownMenuItem>
