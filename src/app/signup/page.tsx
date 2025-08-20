@@ -36,6 +36,11 @@ export default function SignupPage() {
 
     // Simulate API call for account creation
     setTimeout(() => {
+        const existingUsers = JSON.parse(localStorage.getItem('signed_up_users') || '[]');
+        const newUser = { username, password, meterId, phoneNumber, role: 'consumer' };
+        existingUsers.push(newUser);
+        localStorage.setItem('signed_up_users', JSON.stringify(existingUsers));
+
         toast({
             title: "Account Created",
             description: "You can now log in with your new credentials.",

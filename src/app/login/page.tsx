@@ -25,6 +25,9 @@ export default function LoginPage() {
 
     // Simulate API call
     setTimeout(() => {
+      const signedUpUsers = JSON.parse(localStorage.getItem('signed_up_users') || '[]');
+      const signedUpUser = signedUpUsers.find((u: any) => u.username === username && u.password === password);
+
       if (username === 'dispatch@123' && password === '@Reg123') {
         localStorage.setItem('user', JSON.stringify({ username: 'REG Dispatch', role: 'dispatch' }));
         toast({
@@ -39,11 +42,11 @@ export default function LoginPage() {
           description: "Welcome back, Admin!",
         });
         router.push('/admin');
-      } else if (username === 'consumer' && password === 'password') {
-        localStorage.setItem('user', JSON.stringify({ username: 'Kweza Consumer', role: 'consumer' }));
+      } else if (signedUpUser) {
+         localStorage.setItem('user', JSON.stringify({ username: signedUpUser.username, role: 'consumer' }));
         toast({
           title: "Login Successful",
-          description: "Welcome back, Consumer!",
+          description: `Welcome back, ${signedUpUser.username}!`,
         });
         router.push('/profile');
       }
