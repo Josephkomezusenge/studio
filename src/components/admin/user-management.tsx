@@ -1,0 +1,237 @@
+
+"use client";
+
+import { useEffect, useState } from "react";
+import { User, getUsers, addUser, updateUser, deleteUser } from "@/services/user-data";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
+import { Button } from "../ui/button";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../ui/table";
+import { MoreHorizontal, PlusCircle, Trash, Edit, UserPlus, Shield, UserCog } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "../ui/dropdown-menu";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "../ui/dialog";
+import { Input } from "../ui/input";
+import { Label } from "../ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
+import { useToast } from "@/hooks/use-toast";
+import { Badge } from "../ui/badge";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+
+export function UserManagement() {
+    const [users, setUsers] = useState<User[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [isFormOpen, setIsFormOpen] = useState(false);
+    const [editingUser, setEditingUser] = useState<User | null>(null);
+    const [formData, setFormData] = useState({ id: '', username: '', password: '', role: 'dispatch' as 'dispatch' | 'admin', status: 'active' as 'active' | 'inactive' });
+    const { toast } = useToast();
+    
+    useEffect(() => {
+        async function loadUsers() {
+            setLoading(true);
+            const userList = await getUsers();
+            setUsers(userList);
+            setLoading(false);
+        }
+        loadUsers();
+    }, []);
+
+    const handleFormOpen = (user: User | null) => {
+        setEditingUser(user);
+        if (user) {
+            setFormData({ id: user.id, username: user.username, password: '', role: user.role, status: user.status });
+        } else {
+            setFormData({ id: '', username: '', password: '', role: 'dispatch', status: 'active' });
+        }
+        setIsFormOpen(true);
+    };
+
+    const handleFormClose = () => {
+        setIsFormOpen(false);
+        setEditingUser(null);
+        setFormData({ id: '', username: '', password: '', role: 'dispatch', status: 'active' });
+    };
+
+    const handleFormChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+        const { name, value } = e.target;
+        setFormData(prev => ({ ...prev, [name]: value }));
+    };
+
+    const handleSelectChange = (name: 'role' | 'status', value: string) => {
+        setFormData(prev => ({ ...prev, [name]: value }));
+    };
+
+    const handleFormSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        
+        if (editingUser) {
+            const updatedUser = await updateUser(editingUser.id, { username: formData.username, role: formData.role, status: formData.status, password: formData.password });
+            setUsers(users.map(u => (u.id === editingUser.id ? updatedUser : u)));
+            toast({ title: "User Updated", description: "The user details have been updated successfully." });
+        } else {
+            const newUser = await addUser({ username: formData.username, password: formData.password, role: formData.role, status: formData.status });
+            setUsers([...users, newUser]);
+            toast({ title: "User Added", description: "The new user has been created." });
+        }
+        handleFormClose();
+    };
+
+    const handleDeleteUser = async (userId: string) => {
+        await deleteUser(userId);
+        setUsers(users.filter(u => u.id !== userId));
+        toast({ title: "User Deleted", description: "The user has been removed from the system.", variant: "destructive" });
+    };
+
+    return (
+        <Card>
+            <CardHeader className="flex flex-row items-center justify-between">
+                <div>
+                    <CardTitle className="text-primary flex items-center gap-2">
+                        <UserCog /> User Management
+                    </CardTitle>
+                    <CardDescription>Manage all user accounts in the system.</CardDescription>
+                </div>
+                <Button onClick={() => handleFormOpen(null)} className="flex items-center gap-2">
+                    <UserPlus />
+                    Add User
+                </Button>
+            </CardHeader>
+            <CardContent>
+                <Table>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead>Username</TableHead>
+                            <TableHead>Role</TableHead>
+                            <TableHead>Status</TableHead>
+                            <TableHead>Last Login</TableHead>
+                            <TableHead className="text-right">Actions</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {loading ? (
+                            <TableRow>
+                                <TableCell colSpan={5} className="text-center">Loading users...</TableCell>
+                            </TableRow>
+                        ) : (
+                            users.map(user => (
+                                <TableRow key={user.id}>
+                                    <TableCell className="font-medium">{user.username}</TableCell>
+                                    <TableCell>
+                                        <Badge variant={user.role === 'admin' ? 'destructive' : 'secondary'} className="flex items-center gap-1 w-fit">
+                                            {user.role === 'admin' ? <Shield size={14} /> : <User size={14} />}
+                                            {user.role.charAt(0).toUpperCase() + user.role.slice(1)}
+                                        </Badge>
+                                    </TableCell>
+                                    <TableCell>
+                                        <Badge variant={user.status === 'active' ? 'default' : 'outline'}>
+                                            {user.status.charAt(0).toUpperCase() + user.status.slice(1)}
+                                        </Badge>
+                                    </TableCell>
+                                    <TableCell>{user.lastLogin}</TableCell>
+                                    <TableCell className="text-right">
+                                        <DropdownMenu>
+                                            <DropdownMenuTrigger asChild>
+                                                <Button size="icon" variant="ghost">
+                                                    <MoreHorizontal />
+                                                </Button>
+                                            </DropdownMenuTrigger>
+                                            <DropdownMenuContent>
+                                                <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                                                <DropdownMenuItem onSelect={() => handleFormOpen(user)}>
+                                                    <Edit className="mr-2 h-4 w-4" />
+                                                    Edit User
+                                                </DropdownMenuItem>
+                                                <AlertDialog>
+                                                    <AlertDialogTrigger asChild>
+                                                        <Button variant="ghost" className="w-full justify-start text-red-500 hover:text-red-500 px-2 py-1.5 text-sm h-auto relative flex cursor-default select-none items-center rounded-sm outline-none transition-colors focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50">
+                                                            <Trash className="mr-2 h-4 w-4" />
+                                                            Delete User
+                                                        </Button>
+                                                    </AlertDialogTrigger>
+                                                    <AlertDialogContent>
+                                                        <AlertDialogHeader>
+                                                            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                                            <AlertDialogDescription>
+                                                                This action cannot be undone. This will permanently delete the user account.
+                                                            </AlertDialogDescription>
+                                                        </AlertDialogHeader>
+                                                        <AlertDialogFooter>
+                                                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                            <AlertDialogAction onClick={() => handleDeleteUser(user.id)} className="bg-destructive hover:bg-destructive/90">
+                                                                Delete
+                                                            </AlertDialogAction>
+                                                        </AlertDialogFooter>
+                                                    </AlertDialogContent>
+                                                </AlertDialog>
+                                            </DropdownMenuContent>
+                                        </DropdownMenu>
+                                    </TableCell>
+                                </TableRow>
+                            ))
+                        )}
+                    </TableBody>
+                </Table>
+
+                <Dialog open={isFormOpen} onOpenChange={handleFormClose}>
+                    <DialogContent>
+                        <DialogHeader>
+                            <DialogTitle>{editingUser ? 'Edit User' : 'Add New User'}</DialogTitle>
+                            <DialogDescription>
+                                {editingUser ? 'Update the details for this user.' : 'Fill in the form to create a new user account.'}
+                            </DialogDescription>
+                        </DialogHeader>
+                        <form onSubmit={handleFormSubmit} className="space-y-4">
+                            <div className="space-y-2">
+                                <Label htmlFor="username">Username</Label>
+                                <Input id="username" name="username" value={formData.username} onChange={handleFormChange} required />
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="password">Password</Label>
+                                <Input id="password" name="password" type="password" placeholder={editingUser ? "Leave blank to keep current password" : "Enter a secure password"} onChange={handleFormChange} required={!editingUser} />
+                            </div>
+                             <div className="grid grid-cols-2 gap-4">
+                                <div className="space-y-2">
+                                    <Label htmlFor="role">Role</Label>
+                                    <Select name="role" value={formData.role} onValueChange={(value) => handleSelectChange('role', value)}>
+                                        <SelectTrigger>
+                                            <SelectValue placeholder="Select a role" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="dispatch">Dispatch</SelectItem>
+                                            <SelectItem value="admin">Admin</SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="status">Status</Label>
+                                    <Select name="status" value={formData.status} onValueChange={(value) => handleSelectChange('status', value)}>
+                                        <SelectTrigger>
+                                            <SelectValue placeholder="Select a status" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="active">Active</SelectItem>
+                                            <SelectItem value="inactive">Inactive</SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+                            </div>
+                            <DialogFooter>
+                                <Button type="button" variant="outline" onClick={handleFormClose}>Cancel</Button>
+                                <Button type="submit">{editingUser ? 'Save Changes' : 'Create User'}</Button>
+                            </DialogFooter>
+                        </form>
+                    </DialogContent>
+                </Dialog>
+            </CardContent>
+        </Card>
+    );
+}
+

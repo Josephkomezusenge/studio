@@ -5,7 +5,8 @@ import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { KwezaPowerDashboard } from '@/components/dashboard/layout';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
+import { UserManagement } from '@/components/admin/user-management';
+
 
 export default function AdminPage() {
   const router = useRouter();
@@ -42,15 +43,7 @@ export default function AdminPage() {
 
   return (
     <KwezaPowerDashboard>
-      <Card>
-        <CardHeader>
-            <CardTitle className="text-primary">Admin Dashboard</CardTitle>
-            <CardDescription>Welcome to the admin control panel.</CardDescription>
-        </CardHeader>
-        <CardContent>
-            <p>This is the admin page. You can add admin-specific components and functionality here.</p>
-        </CardContent>
-      </Card>
+      <UserManagement />
     </KwezaPowerDashboard>
   );
 }
