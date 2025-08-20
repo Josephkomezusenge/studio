@@ -12,6 +12,7 @@ import { Badge } from "../ui/badge";
 import jsPDF from "jspdf";
 import "jspdf-autotable";
 import { DateRange } from "react-day-picker";
+import { format } from "date-fns";
 
 interface BillingHistoryProps {
     dateRange?: DateRange;
@@ -52,7 +53,7 @@ export function BillingHistory({ dateRange }: BillingHistoryProps) {
         doc.text("Kweza Power Invoice", 14, 22);
         doc.setFontSize(12);
         doc.text(`Transaction ID: ${item.id}`, 14, 32);
-        doc.text(`Date: ${item.date}`, 14, 38);
+        doc.text(`Date: ${format(new Date(item.date), 'PPpp')}`, 14, 38);
 
         // Add Billing Details
         (doc as any).autoTable({
@@ -93,7 +94,7 @@ export function BillingHistory({ dateRange }: BillingHistoryProps) {
                         <TableHeader>
                             <TableRow>
                                 <TableHead>Transaction ID</TableHead>
-                                <TableHead>Date</TableHead>
+                                <TableHead>Date & Time</TableHead>
                                 <TableHead>Amount (RWF)</TableHead>
                                 <TableHead>Units (kWh)</TableHead>
                                 <TableHead>Status</TableHead>
@@ -132,7 +133,7 @@ export function BillingHistory({ dateRange }: BillingHistoryProps) {
                     <TableHeader>
                         <TableRow>
                             <TableHead>Transaction ID</TableHead>
-                            <TableHead>Date</TableHead>
+                            <TableHead>Date & Time</TableHead>
                             <TableHead>Amount (RWF)</TableHead>
                             <TableHead>Units (kWh)</TableHead>
                             <TableHead>Status</TableHead>
@@ -143,7 +144,7 @@ export function BillingHistory({ dateRange }: BillingHistoryProps) {
                         {filteredHistory.map((item) => (
                             <TableRow key={item.id}>
                                 <TableCell className="font-mono">{item.id}</TableCell>
-                                <TableCell>{item.date}</TableCell>
+                                <TableCell>{format(new Date(item.date), 'PPpp')}</TableCell>
                                 <TableCell>{item.amount.toLocaleString()}</TableCell>
                                 <TableCell>{item.units.toFixed(2)}</TableCell>
                                 <TableCell>

@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Bell, AlertTriangle, BatteryWarning, ZapOff, CheckCircle } from "lucide-react";
 import { getConsumerDashboardData } from "@/services/consumer-data";
 import { Skeleton } from "../ui/skeleton";
+import { format } from "date-fns";
 
 type Notification = {
   id: string;
@@ -84,7 +85,7 @@ export function RecentNotifications() {
                                 <div className="flex-grow">
                                     <p className="font-medium text-sm">{notification.type}</p>
                                     <p className="text-sm text-muted-foreground">{notification.message}</p>
-                                    <p className="text-xs text-muted-foreground">{new Date(notification.date).toLocaleDateString()}</p>
+                                    <p className="text-xs text-muted-foreground">{format(new Date(notification.date), 'PPp')}</p>
                                 </div>
                             </li>
                         ))}
