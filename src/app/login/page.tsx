@@ -11,6 +11,7 @@ import { Zap, User, Lock } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
 import { ThemeToggle } from '@/components/theme-toggle';
+import { getConsumerByName } from '@/services/consumer-data';
 
 export default function LoginPage() {
   const [username, setUsername] = useState('');
@@ -19,14 +20,16 @@ export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
 
     // Simulate API call
-    setTimeout(() => {
+    setTimeout(async () => {
       const signedUpUsers = JSON.parse(localStorage.getItem('signed_up_users') || '[]');
       const signedUpUser = signedUpUsers.find((u: any) => u.username === username && u.password === password);
+      
+      const consumer = await getConsumerByName(username);
 
       if (username === 'dispatch@123' && password === '@Reg123') {
         localStorage.setItem('user', JSON.stringify({ username: 'REG Dispatch', role: 'dispatch' }));
@@ -47,6 +50,13 @@ export default function LoginPage() {
         toast({
           title: "Login Successful",
           description: `Welcome back, ${signedUpUser.username}!`,
+        });
+        router.push('/profile');
+      } else if (consumer && password === 'password') { // Generic password for seeded data
+         localStorage.setItem('user', JSON.stringify({ username: consumer.name, role: 'consumer', meterId: consumer.id }));
+        toast({
+          title: "Login Successful",
+          description: `Welcome back, ${consumer.name}!`,
         });
         router.push('/profile');
       }

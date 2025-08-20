@@ -3,9 +3,10 @@
 
 import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { TrendingUp, Clock, Zap, Sigma, ArrowDown, ArrowUp, Minus } from "lucide-react";
-import { getConsumerDashboardData } from "@/services/consumer-data";
+import { TrendingUp, Clock, Zap, Sigma, ArrowDown, ArrowUp, Minus, MapPin, User, ShieldCheck } from "lucide-react";
+import { getConsumerDashboardData, getConsumerByName, Consumer } from "@/services/consumer-data";
 import { Skeleton } from "../ui/skeleton";
+import { Badge } from "../ui/badge";
 
 export function UsageStatistics() {
     const [stats, setStats] = useState({ 
@@ -16,7 +17,7 @@ export function UsageStatistics() {
         totalUsage: 0
     });
     const [loading, setLoading] = useState(true);
-    const [meterId, setMeterId] = useState('');
+    const [consumer, setConsumer] = useState<Consumer | null>(null);
 
     useEffect(() => {
         async function loadData() {
@@ -24,7 +25,8 @@ export function UsageStatistics() {
             const userString = localStorage.getItem('user');
             if(userString) {
                 const user = JSON.parse(userString);
-                setMeterId(user.meterId || 'N/A');
+                const consumerData = await getConsumerByName(user.username);
+                setConsumer(consumerData || null);
             }
             const data = await getConsumerDashboardData();
             const usageData = data.dailyConsumption.map(d => d.usage);
@@ -39,6 +41,20 @@ export function UsageStatistics() {
         }
         loadData();
     }, []);
+    
+    const getStatusBadgeVariant = (status: 'Active' | 'Inactive' | 'Alert' | undefined): 'default' | 'secondary' | 'destructive' => {
+        if (!status) return 'secondary';
+        switch (status) {
+        case 'Active':
+            return 'default';
+        case 'Inactive':
+            return 'secondary';
+        case 'Alert':
+            return 'destructive';
+        default:
+            return 'secondary';
+        }
+    }
 
     const statItems = [
         {
@@ -65,23 +81,40 @@ export function UsageStatistics() {
             value: `${stats.totalUsage.toFixed(2)} kWh`,
             description: "Sum of consumption for the week"
         },
+    ];
+
+    const accountItems = [
+         {
+            icon: <User className="h-6 w-6 text-primary" />,
+            label: "Full Name",
+            value: consumer?.name || 'N/A',
+        },
          {
             icon: <Zap className="h-6 w-6 text-primary" />,
             label: "Meter ID",
-            value: meterId,
-            description: "Your unique meter identifier"
+            value: consumer?.id || 'N/A',
         },
+         {
+            icon: <MapPin className="h-6 w-6 text-primary" />,
+            label: "Location",
+            value: consumer?.location || 'N/A',
+        },
+        {
+            icon: <ShieldCheck className="h-6 w-6 text-primary" />,
+            label: "Account Status",
+            value: consumer?.status ? <Badge variant={getStatusBadgeVariant(consumer.status)}>{consumer.status}</Badge> : 'N/A'
+        }
     ]
 
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Key Statistics</CardTitle>
-                <CardDescription>An overview of your usage metrics.</CardDescription>
+                <CardTitle>Key Account Information</CardTitle>
+                <CardDescription>An overview of your account and usage metrics.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
                 {loading ? (
-                    [...Array(5)].map((_, i) => (
+                    [...Array(8)].map((_, i) => (
                         <div key={i} className="flex items-center gap-4">
                            <Skeleton className="h-8 w-8 rounded-full" />
                            <div className="space-y-2">
@@ -91,7 +124,18 @@ export function UsageStatistics() {
                         </div>
                     ))
                 ) : (
-                    statItems.map(item => (
+                   <>
+                    {accountItems.map(item => (
+                        <div key={item.label} className="flex items-center gap-4">
+                            {item.icon}
+                            <div>
+                                <p className="font-semibold">{item.label}</p>
+                                <div className="text-xl font-bold">{item.value}</div>
+                            </div>
+                        </div>
+                    ))}
+                    <hr/>
+                    {statItems.map(item => (
                         <div key={item.label} className="flex items-center gap-4">
                             {item.icon}
                             <div>
@@ -99,7 +143,8 @@ export function UsageStatistics() {
                                 <p className="text-xl font-bold">{item.value}</p>
                             </div>
                         </div>
-                    ))
+                    ))}
+                   </>
                 )}
             </CardContent>
         </Card>

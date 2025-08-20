@@ -299,6 +299,17 @@ export async function getConsumerById(id: string): Promise<Consumer | undefined>
   });
 }
 
+export async function getConsumerByName(name: string): Promise<Consumer | undefined> {
+  await mockDelay(100);
+  const consumer = consumers.find(c => c.name === name);
+  if (!consumer) return undefined;
+  const hasUnresolvedIncident = consumer.incidents.some(incident => incident.status !== 'Resolved');
+  return Promise.resolve({
+    ...consumer,
+    status: hasUnresolvedIncident ? 'Alert' : 'Active',
+  });
+}
+
 export async function getRecentIncidents(limit = 100): Promise<Incident[]> {
   await mockDelay(800);
   const allIncidents = consumers.flatMap(c => 
