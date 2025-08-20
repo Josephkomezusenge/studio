@@ -12,14 +12,11 @@ import { Bolt, PlusCircle } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "../ui/dialog";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
+import { useRouter } from "next/navigation";
 
 type PurchaseStep = 'amount' | 'confirm' | 'password' | 'done';
 
-interface BalanceCardProps {
-    onPurchaseSuccess?: () => void;
-}
-
-export function BalanceCard({ onPurchaseSuccess }: BalanceCardProps) {
+export function BalanceCard() {
     const [balance, setBalance] = useState<number | null>(null);
     const [loading, setLoading] = useState(true);
     const [isBuying, setIsBuying] = useState(false);
@@ -27,6 +24,7 @@ export function BalanceCard({ onPurchaseSuccess }: BalanceCardProps) {
     const [purchaseStep, setPurchaseStep] = useState<PurchaseStep>('amount');
     const [purchaseAmount, setPurchaseAmount] = useState<string>('');
     const { toast } = useToast();
+    const router = useRouter();
 
     const METER_NUMBER = "CON-001"; // Hardcoded for this example
 
@@ -76,13 +74,14 @@ export function BalanceCard({ onPurchaseSuccess }: BalanceCardProps) {
                 });
                 
                 await reloadBalance();
-                if (onPurchaseSuccess) {
-                    onPurchaseSuccess();
-                }
                 resetPurchaseFlow();
             }, 2000);
         }
     };
+
+    const handleBuyTokenClick = () => {
+        setIsDialogOpen(true);
+    }
 
     const renderDialogContent = () => {
         switch (purchaseStep) {
@@ -174,7 +173,7 @@ export function BalanceCard({ onPurchaseSuccess }: BalanceCardProps) {
             <CardFooter>
                  <Dialog open={isDialogOpen} onOpenChange={(isOpen) => { if (!isOpen && !isBuying) resetPurchaseFlow(); else if(isOpen) setIsDialogOpen(true);}}>
                     <DialogTrigger asChild>
-                         <Button>
+                         <Button onClick={handleBuyTokenClick}>
                             <PlusCircle className="mr-2"/>
                             Buy Token
                         </Button>

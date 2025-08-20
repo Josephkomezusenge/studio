@@ -6,7 +6,6 @@ import { useRouter } from 'next/navigation';
 import { ConsumerDashboardLayout } from '@/components/profile/consumer-layout';
 import { Skeleton } from '@/components/ui/skeleton';
 import { BillingHistory } from '@/components/profile/billing-history';
-import { BalanceCard } from '@/components/profile/balance-card';
 import { getBillingHistory, BillingHistoryItem } from '@/services/consumer-data';
 
 
@@ -55,18 +54,11 @@ export default function BillingPage() {
 
   return (
     <ConsumerDashboardLayout>
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div className="lg:col-span-1">
-                <BalanceCard onPurchaseSuccess={fetchHistory} />
-            </div>
-            <div className="lg:col-span-2">
-                <BillingHistory 
-                    history={history} 
-                    loading={loading}
-                    onBillDeleted={fetchHistory}
-                />
-            </div>
-        </div>
+      <BillingHistory 
+          history={history} 
+          loading={loading}
+          onBillDeleted={fetchHistory}
+      />
     </ConsumerDashboardLayout>
   );
 }

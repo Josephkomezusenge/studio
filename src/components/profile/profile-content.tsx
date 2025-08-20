@@ -27,6 +27,7 @@ export function ProfileContent() {
                     </Card>
                 </div>
                 <div className="space-y-6">
+                    <BalanceCard />
                     <UsageStatistics />
                     <RecentNotifications />
                 </div>
