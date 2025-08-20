@@ -61,6 +61,10 @@ export function AlertList() {
     if (status === 'In Progress') return incidents.filter(incident => (incident.status === 'In Progress' || incident.status.startsWith('Technician Assigned')) && incident.assignedTechnician);
     return incidents.filter(incident => incident.status === status);
   }
+  
+  const getCount = (status: Incident['status'] | 'All' | 'Technician Assigned' | 'In Progress') => {
+    return filteredIncidents(status).length;
+  }
 
   const renderTable = (data: Incident[]) => (
      <Table>
@@ -145,13 +149,13 @@ export function AlertList() {
       </CardHeader>
       <CardContent>
          <Tabs defaultValue="all">
-          <TabsList className="grid w-full grid-cols-5">
-            <TabsTrigger value="all">All</TabsTrigger>
-            <TabsTrigger value="pending">Pending</TabsTrigger>
-            <TabsTrigger value="in-progress">In Progress</TabsTrigger>
-            <TabsTrigger value="assigned">Assigned</TabsTrigger>
-            <TabsTrigger value="resolved">Resolved</TabsTrigger>
-          </TabsList>
+            <TabsList className="grid w-full grid-cols-5">
+              <TabsTrigger value="all">All <Badge variant="secondary" className="ml-2">{getCount('All')}</Badge></TabsTrigger>
+              <TabsTrigger value="pending">Pending <Badge variant="secondary" className="ml-2">{getCount('Pending')}</Badge></TabsTrigger>
+              <TabsTrigger value="in-progress">In Progress <Badge variant="secondary" className="ml-2">{getCount('In Progress')}</Badge></TabsTrigger>
+              <TabsTrigger value="assigned">Assigned <Badge variant="secondary" className="ml-2">{getCount('Technician Assigned')}</Badge></TabsTrigger>
+              <TabsTrigger value="resolved">Resolved <Badge variant="secondary" className="ml-2">{getCount('Resolved')}</Badge></TabsTrigger>
+            </TabsList>
           <TabsContent value="all">
             {renderTable(filteredIncidents('All'))}
           </TabsContent>
