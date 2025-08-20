@@ -191,7 +191,7 @@ export function BillingHistory({ history, loading, onBillDeleted }: BillingHisto
                                         <AlertDialogDescription>
                                             This action cannot be undone. This will permanently delete this bill
                                             from your history.
-                                        </Description>
+                                        </AlertDialogDescription>
                                         </AlertDialogHeader>
                                         <AlertDialogFooter>
                                         <AlertDialogCancel>Cancel</AlertDialogCancel>
