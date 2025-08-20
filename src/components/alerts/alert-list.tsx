@@ -102,6 +102,9 @@ export function AlertList() {
                   <DropdownMenuItem onSelect={() => handleViewDetails(incident)}>
                     View Details
                   </DropdownMenuItem>
+                   <DropdownMenuItem onSelect={() => handleViewDetails(incident)}>
+                    Analyze Report
+                  </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             </TableCell>
