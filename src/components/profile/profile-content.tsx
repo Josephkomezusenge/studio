@@ -1,14 +1,21 @@
 
 "use client";
 
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { BalanceCard } from "./balance-card";
 import { UsageStatistics } from "./usage-statistics";
 import { RecentNotifications } from "./recent-notifications";
+import { BillingHistory } from "./billing-history";
+import { BillingHistoryItem } from "@/services/consumer-data";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
 import { DailyConsumptionChart } from "./daily-consumption-chart";
 
-export function ProfileContent() {
+interface ProfileContentProps {
+    history: BillingHistoryItem[];
+    loading: boolean;
+    onBillAction: () => void;
+}
+
+export function ProfileContent({ history, loading, onBillAction }: ProfileContentProps) {
     return (
         <div className="space-y-6">
              <h1 className="text-2xl font-bold tracking-tight md:text-3xl text-primary">
@@ -16,7 +23,7 @@ export function ProfileContent() {
             </h1>
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <div className="lg:col-span-2 space-y-6">
-                    <Card>
+                   <Card>
                         <CardHeader>
                             <CardTitle>Daily Consumption</CardTitle>
                             <CardDescription>Your electricity usage over the last 7 days.</CardDescription>
@@ -25,9 +32,14 @@ export function ProfileContent() {
                             <DailyConsumptionChart />
                         </CardContent>
                     </Card>
+                    <BillingHistory 
+                        history={history} 
+                        loading={loading}
+                        onBillDeleted={onBillAction}
+                    />
                 </div>
                 <div className="space-y-6">
-                    <BalanceCard />
+                    <BalanceCard onPurchaseSuccess={onBillAction} />
                     <UsageStatistics />
                     <RecentNotifications />
                 </div>

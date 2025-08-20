@@ -16,7 +16,11 @@ import { useRouter } from "next/navigation";
 
 type PurchaseStep = 'amount' | 'confirm' | 'password' | 'done';
 
-export function BalanceCard() {
+interface BalanceCardProps {
+    onPurchaseSuccess: () => void;
+}
+
+export function BalanceCard({ onPurchaseSuccess }: BalanceCardProps) {
     const [balance, setBalance] = useState<number | null>(null);
     const [loading, setLoading] = useState(true);
     const [isBuying, setIsBuying] = useState(false);
@@ -74,6 +78,7 @@ export function BalanceCard() {
                 });
                 
                 await reloadBalance();
+                onPurchaseSuccess(); // This will trigger the history reload
                 resetPurchaseFlow();
             }, 2000);
         }
