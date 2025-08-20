@@ -183,7 +183,29 @@ export function KwezaPowerDashboard({ children }: { children: React.ReactNode })
               </nav>
             </Accordion>
           </div>
-           <div className="mt-auto p-4">
+           <div className="mt-auto p-4 space-y-4">
+            <Accordion type="single" collapsible className="w-full">
+              <AccordionItem value="info" className="border-none">
+                <AccordionTrigger className="p-0 hover:no-underline justify-center">
+                    <Button variant="outline" size="sm" className="w-full">More Information</Button>
+                </AccordionTrigger>
+                <AccordionContent className="text-sm text-muted-foreground space-y-3 pt-4">
+                  <div>
+                    <h4 className="font-semibold text-foreground mb-1">REG Head Office</h4>
+                    <p>KN 82 ST, Kigali, Rwanda</p>
+                    <p>Phone: +250 788 385 171</p>
+                  </div>
+                   <div>
+                    <h4 className="font-semibold text-foreground mb-1">How to Use</h4>
+                    <p>Use the dashboard to monitor alerts and dispatch technicians.</p>
+                  </div>
+                   <div>
+                    <h4 className="font-semibold text-foreground mb-1">Dispatch Report</h4>
+                    <p>A summary of all dispatch activities and resolutions.</p>
+                  </div>
+                </AccordionContent>
+              </AccordionItem>
+            </Accordion>
             <Card>
               <CardHeader className="p-4">
                 <CardTitle>Need Help?</CardTitle>
