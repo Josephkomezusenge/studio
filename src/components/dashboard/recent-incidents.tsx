@@ -55,7 +55,7 @@ export function RecentIncidents() {
 
   return (
     <>
-    <Card className="h-full">
+    <Card className="h-full bg-accent/20">
       <CardHeader>
         <CardTitle>All Incidents</CardTitle>
         <CardDescription>A slideshow of all theft alerts in the system.</CardDescription>
@@ -66,7 +66,7 @@ export function RecentIncidents() {
             {incidents.map((incident) => (
                <CarouselItem key={incident.id}>
                 <div className="p-1">
-                    <Card className="flex flex-col h-[380px]">
+                    <Card className="flex flex-col h-[380px] bg-card">
                        <CardHeader className="flex-row gap-4 items-center">
                            <Avatar className="w-12 h-12 border">
                              <AvatarFallback><User /></AvatarFallback>
