@@ -184,10 +184,23 @@ export function KwezaPowerDashboard({ children }: { children: React.ReactNode })
             </Accordion>
           </div>
            <div className="mt-auto p-4 space-y-4">
+            <Card>
+              <CardHeader className="p-4">
+                <CardTitle>Need Help?</CardTitle>
+                <CardDescription>
+                  Contact support for any issues with the dispatch system.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="p-4 pt-0">
+                <Button size="sm" className="w-full">
+                  Contact Support
+                </Button>
+              </CardContent>
+            </Card>
             <Accordion type="single" collapsible className="w-full">
               <AccordionItem value="info" className="border-none">
-                <AccordionTrigger className="p-0 hover:no-underline justify-center">
-                    <Button variant="outline" size="sm" className="w-full">More Information</Button>
+                <AccordionTrigger className="p-0 hover:no-underline justify-center text-xs text-muted-foreground">
+                    More Information
                 </AccordionTrigger>
                 <AccordionContent className="text-sm text-muted-foreground space-y-3 pt-4">
                   <div>
@@ -206,19 +219,6 @@ export function KwezaPowerDashboard({ children }: { children: React.ReactNode })
                 </AccordionContent>
               </AccordionItem>
             </Accordion>
-            <Card>
-              <CardHeader className="p-4">
-                <CardTitle>Need Help?</CardTitle>
-                <CardDescription>
-                  Contact support for any issues with the dispatch system.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="p-4 pt-0">
-                <Button size="sm" className="w-full">
-                  Contact Support
-                </Button>
-              </CardContent>
-            </Card>
           </div>
         </div>
       </div>
@@ -358,3 +358,4 @@ export function KwezaPowerDashboard({ children }: { children: React.ReactNode })
 
 
     
+
