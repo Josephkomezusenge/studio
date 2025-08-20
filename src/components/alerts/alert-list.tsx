@@ -10,10 +10,13 @@ import { MoreHorizontal } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from '../ui/skeleton';
+import { AlertDetailsDialog } from './alert-details-dialog';
 
 export function AlertList() {
   const [incidents, setIncidents] = useState<Incident[]>([]);
   const [loading, setLoading] = useState(true);
+  const [selectedIncident, setSelectedIncident] = useState<Incident | null>(null);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   useEffect(() => {
     async function fetchIncidents() {
@@ -24,6 +27,16 @@ export function AlertList() {
     }
     fetchIncidents();
   }, []);
+
+  const handleViewDetails = (incident: Incident) => {
+    setSelectedIncident(incident);
+    setIsDialogOpen(true);
+  };
+  
+  const handleCloseDialog = () => {
+    setIsDialogOpen(false);
+    setSelectedIncident(null);
+  };
 
   const getBadgeVariant = (severity: 'High' | 'Medium' | 'Low'): 'destructive' | 'secondary' | 'default' => {
     switch (severity) {
@@ -77,7 +90,9 @@ export function AlertList() {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
                   <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                  <DropdownMenuItem>View Details</DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => handleViewDetails(incident)}>
+                    View Details
+                  </DropdownMenuItem>
                   <DropdownMenuItem>Assign Dispatch</DropdownMenuItem>
                    <DropdownMenuItem>Analyze Report</DropdownMenuItem>
                 </DropdownMenuContent>
@@ -116,6 +131,7 @@ export function AlertList() {
   }
 
   return (
+    <>
     <Card>
       <CardHeader>
         <CardTitle>Theft Alerts</CardTitle>
@@ -145,5 +161,11 @@ export function AlertList() {
         </Tabs>
       </CardContent>
     </Card>
+    <AlertDetailsDialog
+        isOpen={isDialogOpen}
+        onClose={handleCloseDialog}
+        incident={selectedIncident}
+    />
+    </>
   );
 }
