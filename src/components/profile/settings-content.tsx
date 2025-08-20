@@ -30,7 +30,7 @@ export function SettingsContent() {
       
       if(currentUserData){
         setUsername(currentUserData.username);
-        setPhoneNumber(currentUserData.phoneNumber);
+        setPhoneNumber(currentUserData.phoneNumber || '');
       } else {
         // Fallback for seeded users who don't have accounts yet
         setUsername(user.username);
@@ -78,10 +78,23 @@ export function SettingsContent() {
             description: "Your account details have been saved.",
           });
         } else {
+             // This case handles seeded users who don't have a full account in local storage yet.
+            const newUserEntry = {
+                username: username,
+                phoneNumber: phoneNumber,
+                password: password || 'password', // Assign a default or the new one
+                meterId: user.meterId,
+                location: user.location,
+                role: 'consumer'
+            };
+            allUsers.push(newUserEntry);
+            localStorage.setItem('signed_up_users', JSON.stringify(allUsers));
+             const updatedUserSession = { ...user, username: username, phoneNumber: phoneNumber };
+            localStorage.setItem('user', JSON.stringify(updatedUserSession));
+
             toast({
-                title: "Update Failed",
-                description: "Could not find your user data to update.",
-                variant: "destructive"
+                title: "Profile Updated",
+                description: "Your account details have been saved.",
             });
         }
       }
@@ -142,6 +155,7 @@ export function SettingsContent() {
                 type="tel"
                 value={phoneNumber}
                 onChange={(e) => setPhoneNumber(e.target.value)}
+                placeholder="Enter your phone number"
                 required
                 className="pl-10"
               />
@@ -192,3 +206,5 @@ export function SettingsContent() {
     </Card>
   );
 }
+
+    
