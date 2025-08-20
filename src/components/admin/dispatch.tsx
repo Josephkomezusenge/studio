@@ -2,7 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { User, getUsers, addUser, updateUser, deleteUser } from "@/services/user-data";
+import { User, getUsers, addUser, updateUser, deleteUser, addActivity } from "@/services/user-data";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
 import { Button } from "../ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../ui/table";
@@ -33,8 +33,13 @@ export function DispatchManagement() {
     const [editingUser, setEditingUser] = useState<User | null>(null);
     const [formData, setFormData] = useState({ id: '', username: '', password: '', role: 'dispatch' as 'dispatch' | 'admin', status: 'active' as 'active' | 'inactive' });
     const { toast } = useToast();
+    const [currentUser, setCurrentUser] = useState('');
     
     useEffect(() => {
+        const userString = localStorage.getItem('user');
+        if (userString) {
+            setCurrentUser(JSON.parse(userString).username);
+        }
         async function loadUsers() {
             setLoading(true);
             const userList = await getUsers();
@@ -75,18 +80,33 @@ export function DispatchManagement() {
         if (editingUser) {
             const updatedUser = await updateUser(editingUser.id, { username: formData.username, role: formData.role, status: formData.status, password: formData.password });
             setUsers(users.map(u => (u.id === editingUser.id ? updatedUser : u)));
+            await addActivity({
+                user: currentUser,
+                action: 'Updated Dispatch User',
+                details: `Updated details for ${formData.username}`
+            });
             toast({ title: "Dispatch User Updated", description: "The REG Dispatch user details have been updated successfully." });
         } else {
             const newUser = await addUser({ username: formData.username, password: formData.password, role: formData.role, status: formData.status });
             setUsers([...users, newUser]);
+            await addActivity({
+                user: currentUser,
+                action: 'Added Dispatch User',
+                details: `Created new user ${formData.username}`
+            });
             toast({ title: "Dispatch User Added", description: "The new REG Dispatch user has been created." });
         }
         handleFormClose();
     };
 
-    const handleDeleteUser = async (userId: string) => {
+    const handleDeleteUser = async (userId: string, username: string) => {
         await deleteUser(userId);
         setUsers(users.filter(u => u.id !== userId));
+        await addActivity({
+            user: currentUser,
+            action: 'Deleted Dispatch User',
+            details: `Removed user ${username}`
+        });
         toast({ title: "Dispatch User Deleted", description: "The REG Dispatch user has been removed from the system.", variant: "destructive" });
     };
 
@@ -165,7 +185,7 @@ export function DispatchManagement() {
                                                         </AlertDialogHeader>
                                                         <AlertDialogFooter>
                                                             <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                                            <AlertDialogAction onClick={() => handleDeleteUser(user.id)} className="bg-destructive hover:bg-destructive/90">
+                                                            <AlertDialogAction onClick={() => handleDeleteUser(user.id, user.username)} className="bg-destructive hover:bg-destructive/90">
                                                                 Delete
                                                             </AlertDialogAction>
                                                         </AlertDialogFooter>

@@ -31,6 +31,7 @@ import { Calendar } from '../ui/calendar';
 import { cn } from '@/lib/utils';
 import { analyzeTheftReport, AnalyzeTheftReportOutput } from '@/ai/flows/analyze-theft-report';
 import { Skeleton } from '../ui/skeleton';
+import { addActivity } from '@/services/user-data';
 
 interface AlertDetailsDialogProps {
   incident: Incident | null;
@@ -48,8 +49,13 @@ export function AlertDetailsDialog({ incident, isOpen, onClose, onUpdateIncident
   const [aiAnalysis, setAiAnalysis] = useState<AnalyzeTheftReportOutput | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const { toast } = useToast();
+  const [currentUser, setCurrentUser] = useState('');
 
   useEffect(() => {
+    const userString = localStorage.getItem('user');
+    if (userString) {
+      setCurrentUser(JSON.parse(userString).username);
+    }
     if (incident && isOpen) {
       setTechnician(incident.assignedTechnician || '');
       setNewStatus(incident.status);
@@ -90,6 +96,12 @@ export function AlertDetailsDialog({ incident, isOpen, onClose, onUpdateIncident
     };
     onUpdateIncident(updatedIncident);
     
+    await addActivity({
+      user: currentUser,
+      action: 'Assigned Technician',
+      details: `Assigned ${technician} to case ${incident.id}`
+    })
+
     toast({
         title: "Success",
         description: "Technician assigned successfully.",
@@ -99,7 +111,7 @@ export function AlertDetailsDialog({ incident, isOpen, onClose, onUpdateIncident
     onClose();
   };
   
-  const handleUpdateStatus = () => {
+  const handleUpdateStatus = async () => {
     if (!incident || !newStatus) return;
 
     let updatedIncident: Incident = { ...incident, status: newStatus };
@@ -114,6 +126,17 @@ export function AlertDetailsDialog({ incident, isOpen, onClose, onUpdateIncident
                 afterPhotoUrl: incident.resolution?.afterPhotoUrl || "https://placehold.co/600x400.png"
             }
         };
+        await addActivity({
+            user: currentUser,
+            action: 'Resolved Incident',
+            details: `Case ${incident.id} marked as resolved.`
+        });
+    } else {
+         await addActivity({
+            user: currentUser,
+            action: 'Updated Status',
+            details: `Case ${incident.id} status changed to "${newStatus}"`
+        });
     }
     
     onUpdateIncident(updatedIncident);

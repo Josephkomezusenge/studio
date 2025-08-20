@@ -1,6 +1,8 @@
 
 'use server';
 
+import { format } from "date-fns";
+
 export interface User {
     id: string;
     username: string;
@@ -27,16 +29,24 @@ let users: User[] = [
 ];
 
 let activities: Activity[] = [
-    { id: 'act_001', user: 'dispatch@123', action: 'Assigned Technician', details: 'Assigned Mary N. to CASE-87652', timestamp: '2024-07-25 10:05 AM' },
     { id: 'act_002', user: 'dispatch@123', action: 'Updated Status', details: 'Changed CASE-87651 to "To be rechecked"', timestamp: '2024-07-25 09:45 AM' },
     { id: 'act_003', user: 'tech_john', action: 'User Login', timestamp: '2024-07-24 08:00 PM' },
     { id: 'act_004', user: 'dispatch@123', action: 'Viewed Report', details: 'Viewed details for CASE-87650', timestamp: '2024-07-24 04:30 PM'},
     { id: 'act_005', user: 'admin23', action: 'Deleted Dispatch User', details: 'Removed user "old_dispatch"', timestamp: '2024-07-23 02:00 PM' },
     { id: 'act_006', user: 'admin23', action: 'User Login', timestamp: '2024-07-25 11:30 AM' },
-    { id: 'act_007', user: 'dispatch@123', action: 'Resolved Incident', details: 'Resolved CASE-87650', timestamp: '2024-07-25 12:00 PM'},
-]
+];
 
 const mockDelay = (ms: number) => new Promise(res => setTimeout(res, ms));
+
+export async function addActivity(activityData: Omit<Activity, 'id' | 'timestamp'>) {
+    await mockDelay(100);
+    const newActivity: Activity = {
+        ...activityData,
+        id: `act_${Math.random().toString(36).substr(2, 9)}`,
+        timestamp: format(new Date(), 'yyyy-MM-dd h:mm a'),
+    }
+    activities.push(newActivity);
+}
 
 export async function getRecentActivities(): Promise<Activity[]> {
     await mockDelay(600);

@@ -270,13 +270,13 @@ let mockBillingHistory: Omit<BillingHistoryItem, 'units'>[] = [
 ];
 
 let mockNotifications: Notification[] = [
-    { id: 'notif-1', type: 'Low Balance', message: 'Your electricity balance is low. Please top up soon.', date: '2024-07-25' },
     { id: 'notif-2', type: 'Theft Alert', message: 'Unusual activity detected on your meter. An investigation is underway.', date: '2024-07-20' },
     { id: 'notif-3', type: 'Outage', message: 'A planned outage is scheduled for your area tomorrow from 9 AM to 1 PM.', date: '2024-07-18' },
 ];
 
 let currentBalance = 12.5;
 
+const LOW_BALANCE_THRESHOLD = 10;
 
 const mockDelay = (ms: number) => new Promise(res => setTimeout(res, ms));
 
@@ -418,20 +418,38 @@ export async function getTechnicianPerformance(): Promise<TechnicianPerformanceD
     return Promise.resolve(performanceData.sort((a,b) => b.kpi - a.kpi));
 }
 
+async function updateConsumerNotifications() {
+    // Remove existing low balance notifications to avoid duplicates
+    mockNotifications = mockNotifications.filter(n => n.type !== 'Low Balance');
+    
+    // Add a new low balance notification if needed
+    if (currentBalance < LOW_BALANCE_THRESHOLD) {
+        mockNotifications.unshift({
+            id: `notif-low-balance-${Date.now()}`,
+            type: 'Low Balance',
+            message: `Your electricity balance is low (${currentBalance.toFixed(2)} kWh). Please top up soon.`,
+            date: new Date().toISOString().split('T')[0],
+        });
+    }
+}
+
+
 async function addTopUpNotification(bill: BillingHistoryItem) {
     await mockDelay(100);
     const newNotification: Notification = {
-        id: `notif-${bill.id}`,
+        id: `notif-topup-${bill.id}`,
         type: 'Top-up',
         message: `Successfully purchased ${bill.units.toFixed(2)} kWh for RWF ${bill.amount.toLocaleString()}.`,
         date: new Date().toISOString().split('T')[0],
     };
     mockNotifications.unshift(newNotification);
+    await updateConsumerNotifications(); // Check for low balance after top-up
 }
 
 
 export async function getConsumerDashboardData(): Promise<ConsumerDashboardData> {
     await mockDelay(1000);
+    await updateConsumerNotifications(); // Always check balance on data fetch
 
     const dailyConsumption = [
         { day: 'Mon', usage: 5.2 },
@@ -479,7 +497,7 @@ export async function addBillingHistoryItem(item: { amount: number; status: 'Com
     
     if(newItem.status === 'Completed'){
         currentBalance += newItem.units;
-        addTopUpNotification(newItem);
+        await addTopUpNotification(newItem);
     }
     
     mockBillingHistory.unshift(newItem);
