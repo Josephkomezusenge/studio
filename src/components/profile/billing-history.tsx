@@ -125,7 +125,9 @@ export function BillingHistory() {
                     <Wallet />
                     Billing History
                 </CardTitle>
-                <CardDescription>A record of all your electricity token purchases.</CardDescription>
+                <CardDescription>
+                    A record of all your electricity token purchases. You have {history.length} transactions.
+                </CardDescription>
             </CardHeader>
             <CardContent>
                 {loading ? (
