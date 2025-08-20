@@ -80,16 +80,35 @@ export function ConsumerDashboardLayout({ children }: { children: React.ReactNod
         if (userString) {
             const user = JSON.parse(userString);
             setUsername(user.username);
-            setMeterId(user.meterId || 'N/A');
-            setPhoneNumber(user.phoneNumber || 'N/A')
+            
             const consumerData = await getConsumerByName(user.username);
             setConsumer(consumerData || null);
+            
+            // Set phone number and meter ID from the most reliable source
+            const signedUpUsers = JSON.parse(localStorage.getItem('signed_up_users') || '[]');
+            const currentUserData = signedUpUsers.find((u: any) => u.username === user.username);
+
+            if (currentUserData && currentUserData.phoneNumber) {
+                 setPhoneNumber(currentUserData.phoneNumber);
+            } else if(consumerData) {
+                 // Fallback for seeded users, assuming a pattern
+                 setPhoneNumber('0788-XXX-XXX');
+            } else {
+                setPhoneNumber('N/A');
+            }
+            
+            if (consumerData) {
+                setMeterId(consumerData.id);
+            } else {
+                setMeterId(user.meterId || 'N/A');
+            }
+
         } else {
             router.replace('/login');
         }
     }
     loadData();
-  }, [router]);
+  }, [router, pathname]); // Re-run on path change to reflect updates from settings
 
   const handleLogout = () => {
     localStorage.removeItem('user');
@@ -331,7 +350,7 @@ export function ConsumerDashboardLayout({ children }: { children: React.ReactNod
               <div className="p-2 space-y-2">
                  <div className="flex items-center gap-2 text-sm">
                     <User className="h-4 w-4 text-muted-foreground" />
-                    <span className="font-semibold">{username}</span>
+                    <span className="font-semibold">{consumer?.name ?? username}</span>
                  </div>
                  <div className="flex items-center gap-2 text-sm">
                     <Phone className="h-4 w-4 text-muted-foreground" />
@@ -339,7 +358,7 @@ export function ConsumerDashboardLayout({ children }: { children: React.ReactNod
                  </div>
                  <div className="flex items-center gap-2 text-sm">
                     <Gauge className="h-4 w-4 text-muted-foreground" />
-                    <span>{meterId}</span>
+                    <span>{consumer?.id ?? meterId}</span>
                  </div>
                  <div className="flex items-center gap-2 text-sm">
                     <ShieldCheck className="h-4 w-4 text-muted-foreground" />
