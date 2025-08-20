@@ -2,16 +2,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Download, Wallet } from "lucide-react";
+import { Download, Wallet, Calendar, Clock, Hash, Zap, CheckCircle, XCircle } from "lucide-react";
 import { getBillingHistory, BillingHistoryItem } from "@/services/consumer-data";
 import { Skeleton } from "../ui/skeleton";
 import { Badge } from "../ui/badge";
 import jsPDF from "jspdf";
 import "jspdf-autotable";
 import { format } from "date-fns";
+import { Separator } from "../ui/separator";
 
 
 export function BillingHistory() {
@@ -62,46 +62,31 @@ export function BillingHistory() {
 
         doc.save(`Invoice-${item.id}.pdf`);
     };
-
-    if(loading) {
-        return (
-            <Card>
-                <CardHeader>
-                     <CardTitle className="flex items-center gap-2">
-                        <Wallet />
-                        Billing History
-                    </CardTitle>
-                    <CardDescription>A record of all your electricity token purchases.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead>Transaction ID</TableHead>
-                                <TableHead>Date & Time</TableHead>
-                                <TableHead>Amount (RWF)</TableHead>
-                                <TableHead>Units (kWh)</TableHead>
-                                <TableHead>Status</TableHead>
-                                <TableHead className="text-right">Invoice</TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {[...Array(5)].map((_, i) => (
-                                <TableRow key={i}>
-                                    <TableCell><Skeleton className="h-4 w-24" /></TableCell>
-                                    <TableCell><Skeleton className="h-4 w-32" /></TableCell>
-                                    <TableCell><Skeleton className="h-4 w-20" /></TableCell>
-                                    <TableCell><Skeleton className="h-4 w-16" /></TableCell>
-                                    <TableCell><Skeleton className="h-6 w-20 rounded-full" /></TableCell>
-                                    <TableCell className="text-right"><Skeleton className="h-8 w-8 rounded-full" /></TableCell>
-                                </TableRow>
-                            ))}
-                        </TableBody>
-                    </Table>
-                </CardContent>
-            </Card>
-        )
-    }
+    
+    const renderSkeleton = () => (
+        <div className="space-y-4">
+            {[...Array(3)].map((_, i) => (
+                <Card key={i}>
+                    <CardHeader>
+                        <Skeleton className="h-5 w-3/4" />
+                        <Skeleton className="h-4 w-1/2 mt-1" />
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                         <div className="grid grid-cols-2 gap-4">
+                            <Skeleton className="h-8 w-full" />
+                            <Skeleton className="h-8 w-full" />
+                         </div>
+                         <Skeleton className="h-px w-full" />
+                         <Skeleton className="h-8 w-full" />
+                    </CardContent>
+                    <CardFooter className="flex justify-between items-center">
+                        <Skeleton className="h-8 w-24 rounded-full" />
+                        <Skeleton className="h-10 w-28" />
+                    </CardFooter>
+                </Card>
+            ))}
+        </div>
+    );
 
     return (
         <Card>
@@ -113,41 +98,69 @@ export function BillingHistory() {
                 <CardDescription>A record of all your electricity token purchases.</CardDescription>
             </CardHeader>
             <CardContent>
-                <Table>
-                    <TableHeader>
-                        <TableRow>
-                            <TableHead>Transaction ID</TableHead>
-                            <TableHead>Date & Time</TableHead>
-                            <TableHead>Amount (RWF)</TableHead>
-                            <TableHead>Units (kWh)</TableHead>
-                            <TableHead>Status</TableHead>
-                            <TableHead className="text-right">Invoice</TableHead>
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
+                {loading ? (
+                    renderSkeleton()
+                ) : history.length > 0 ? (
+                     <div className="space-y-4">
                         {history.map((item) => (
-                            <TableRow key={item.id}>
-                                <TableCell className="font-mono">{item.id}</TableCell>
-                                <TableCell>{format(new Date(item.date), 'PPpp')}</TableCell>
-                                <TableCell>{item.amount.toLocaleString()}</TableCell>
-                                <TableCell>{item.units.toFixed(2)}</TableCell>
-                                <TableCell>
-                                    <Badge variant={item.status === 'Completed' ? 'default' : 'destructive'}>
-                                        {item.status}
-                                    </Badge>
-                                </TableCell>
-                                <TableCell className="text-right">
-                                    <Button variant="ghost" size="icon" onClick={() => handleDownloadInvoice(item)}>
-                                        <Download className="h-4 w-4" />
-                                    </Button>
-                                </TableCell>
-                            </TableRow>
+                           <Card key={item.id} className="overflow-hidden">
+                             <CardHeader className="flex flex-row items-start bg-muted/50 justify-between gap-4 p-4">
+                               <div className="grid gap-1">
+                                    <p className="text-sm font-medium flex items-center gap-2"><Hash /> Transaction ID</p>
+                                    <p className="font-mono text-sm text-muted-foreground">{item.id}</p>
+                               </div>
+                                <Badge variant={item.status === 'Completed' ? 'default' : 'destructive'} className="flex items-center gap-1.5">
+                                    {item.status === 'Completed' ? <CheckCircle /> : <XCircle />}
+                                    {item.status}
+                                </Badge>
+                             </CardHeader>
+                             <CardContent className="p-4 space-y-2">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                                    <div className="flex items-center gap-2">
+                                        <Calendar className="text-primary" />
+                                        <div>
+                                            <p className="font-medium">Date</p>
+                                            <p className="text-muted-foreground">{format(new Date(item.date), 'PPP')}</p>
+                                        </div>
+                                    </div>
+                                    <div className="flex items-center gap-2">
+                                        <Clock className="text-primary" />
+                                        <div>
+                                            <p className="font-medium">Time</p>
+                                            <p className="text-muted-foreground">{format(new Date(item.date), 'p')}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                 <Separator className="my-2"/>
+                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                                    <div className="flex items-center gap-2">
+                                        <Wallet className="text-primary" />
+                                        <div>
+                                            <p className="font-medium">Amount</p>
+                                            <p className="text-muted-foreground">RWF {item.amount.toLocaleString()}</p>
+                                        </div>
+                                    </div>
+                                    <div className="flex items-center gap-2">
+                                        <Zap className="text-primary" />
+                                        <div>
+                                            <p className="font-medium">Units Received</p>
+                                            <p className="text-muted-foreground">{item.units.toFixed(2)} kWh</p>
+                                        </div>
+                                    </div>
+                                 </div>
+                             </CardContent>
+                            <CardFooter className="p-4 bg-muted/50">
+                                <Button variant="outline" size="sm" onClick={() => handleDownloadInvoice(item)}>
+                                    <Download className="mr-2"/>
+                                    Download Invoice
+                                </Button>
+                            </CardFooter>
+                           </Card>
                         ))}
-                    </TableBody>
-                </Table>
-                 {history.length === 0 && (
-                    <div className="text-center p-8 text-muted-foreground">
-                        No transactions found.
+                    </div>
+                ) : (
+                    <div className="text-center p-8 text-muted-foreground rounded-lg border-2 border-dashed">
+                        No transactions found. Your purchase history will appear here.
                     </div>
                 )}
             </CardContent>
