@@ -16,10 +16,16 @@ export function UsageStatistics() {
         totalUsage: 0
     });
     const [loading, setLoading] = useState(true);
+    const [meterId, setMeterId] = useState('');
 
     useEffect(() => {
         async function loadData() {
             setLoading(true);
+            const userString = localStorage.getItem('user');
+            if(userString) {
+                const user = JSON.parse(userString);
+                setMeterId(user.meterId || 'N/A');
+            }
             const data = await getConsumerDashboardData();
             const usageData = data.dailyConsumption.map(d => d.usage);
             setStats({
@@ -62,7 +68,7 @@ export function UsageStatistics() {
          {
             icon: <Zap className="h-6 w-6 text-primary" />,
             label: "Meter ID",
-            value: "CON-001",
+            value: meterId,
             description: "Your unique meter identifier"
         },
     ]

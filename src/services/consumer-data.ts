@@ -71,6 +71,7 @@ export interface BillingHistoryItem {
     amount: number;
     units: number;
     status: 'Completed' | 'Failed';
+    meterId: string;
 }
 
 export type Notification = { 
@@ -467,7 +468,7 @@ export async function getConsumerDashboardData(): Promise<ConsumerDashboardData>
     return Promise.resolve(data);
 }
 
-export async function addBillingHistoryItem(item: { amount: number; status: 'Completed' | 'Failed' }): Promise<BillingHistoryItem> {
+export async function addBillingHistoryItem(item: { amount: number; status: 'Completed' | 'Failed', meterId: string; }): Promise<BillingHistoryItem> {
     await mockDelay(100);
     const newItem = {
         ...item,

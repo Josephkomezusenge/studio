@@ -29,8 +29,15 @@ export function BalanceCard({ onPurchaseSuccess, initialBalance, loading: initia
     const [purchaseStep, setPurchaseStep] = useState<PurchaseStep>('amount');
     const [purchaseAmount, setPurchaseAmount] = useState<string>('');
     const { toast } = useToast();
+    const [meterId, setMeterId] = useState('');
 
-    const METER_NUMBER = "CON-001"; // Hardcoded for this example
+    useEffect(() => {
+        const userString = localStorage.getItem('user');
+        if (userString) {
+            const user = JSON.parse(userString);
+            setMeterId(user.meterId || 'N/A');
+        }
+    }, [])
 
     useEffect(() => {
         setBalance(initialBalance);
@@ -64,7 +71,7 @@ export function BalanceCard({ onPurchaseSuccess, initialBalance, loading: initia
             setTimeout(async () => {
                 const amountInRwf = Number(purchaseAmount);
                 
-                const newBill = await addBillingHistoryItem({ amount: amountInRwf, status: 'Completed' });
+                const newBill = await addBillingHistoryItem({ amount: amountInRwf, status: 'Completed', meterId: meterId });
 
                 toast({
                     title: "Purchase Successful!",
@@ -115,7 +122,7 @@ export function BalanceCard({ onPurchaseSuccess, initialBalance, loading: initia
                             <DialogDescription>Confirm the USSD code to proceed with the payment on your mobile phone.</DialogDescription>
                         </DialogHeader>
                         <div className="p-4 my-4 bg-muted rounded-md font-mono text-center">
-                            *182*2*1*{METER_NUMBER}*{purchaseAmount}#
+                            *182*2*1*{meterId}*{purchaseAmount}#
                         </div>
                         <DialogFooter>
                             <Button variant="outline" onClick={() => setPurchaseStep('amount')}>Back</Button>

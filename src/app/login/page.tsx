@@ -43,7 +43,7 @@ export default function LoginPage() {
         });
         router.push('/admin');
       } else if (signedUpUser) {
-         localStorage.setItem('user', JSON.stringify({ username: signedUpUser.username, role: 'consumer' }));
+         localStorage.setItem('user', JSON.stringify({ username: signedUpUser.username, role: 'consumer', meterId: signedUpUser.meterId }));
         toast({
           title: "Login Successful",
           description: `Welcome back, ${signedUpUser.username}!`,

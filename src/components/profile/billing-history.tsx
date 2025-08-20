@@ -52,7 +52,7 @@ export function BillingHistory({ history, loading, onBillDeleted }: BillingHisto
                 ['Status', item.status],
                 ['Amount Paid (RWF)', `RWF ${item.amount.toLocaleString()}`],
                 ['Units Purchased (kWh)', `${item.units.toFixed(2)} kWh`],
-                ['Meter ID', 'CON-001'], // Example meter ID
+                ['Meter ID', item.meterId],
                 ['Consumer Name', 'John Doe'], // Example consumer name
             ],
             theme: 'striped',
