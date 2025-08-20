@@ -9,8 +9,9 @@ import { RecentIncidents } from "./recent-incidents"
 import { TheftMap } from "./theft-map"
 import { CalendarDateRangePicker } from "./date-range-picker"
 import { useEffect, useState } from "react"
-import { getDashboardStats, DashboardStats } from "@/services/consumer-data"
+import { getDashboardStats, DashboardStats, getRecentIncidents, Incident } from "@/services/consumer-data"
 import { Skeleton } from "../ui/skeleton"
+import { format } from "date-fns"
 
 function StatCard({ title, value, change, icon, loading }: { title: string, value: string, change: string, icon: React.ReactNode, loading: boolean }) {
     return (
@@ -39,6 +40,7 @@ function StatCard({ title, value, change, icon, loading }: { title: string, valu
 export function DashboardContent() {
     const [stats, setStats] = useState<DashboardStats | null>(null);
     const [loading, setLoading] = useState(true);
+    const [isDownloading, setIsDownloading] = useState(false);
 
     useEffect(() => {
         async function fetchData() {
@@ -49,6 +51,57 @@ export function DashboardContent() {
         }
         fetchData();
     }, []);
+    
+    const handleDownloadReport = async () => {
+        setIsDownloading(true);
+        const incidents = await getRecentIncidents(1000); // Fetch all incidents
+
+        const headers = [
+            "Case ID",
+            "Consumer Name",
+            "Meter ID",
+            "Location",
+            "Date Reported",
+            "Status",
+            "Assigned Technician",
+            "Assignment Date",
+            "Resolution Deadline",
+            "Resolution Date",
+            "Report"
+        ];
+
+        const rows = incidents.map(incident => [
+            `"${incident.id}"`,
+            `"${incident.consumerName || ''}"`,
+            `"${incident.meterId}"`,
+            `"${incident.location}"`,
+            `"${incident.date}"`,
+            `"${incident.status}"`,
+            `"${incident.assignedTechnician || 'N/A'}"`,
+            `"${incident.assignmentDate ? format(new Date(incident.assignmentDate), 'PPpp') : 'N/A'}"`,
+            `"${incident.resolutionDeadline ? format(new Date(incident.resolutionDeadline), 'PPpp') : 'N/A'}"`,
+            `"${incident.resolutionDate ? format(new Date(incident.resolutionDate), 'PPpp') : 'N/A'}"`,
+            `"${incident.report.replace(/"/g, '""')}"`
+        ]);
+
+        const csvContent = [
+            headers.join(','),
+            ...rows.map(row => row.join(','))
+        ].join('\n');
+
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement("a");
+        if (link.href) {
+            URL.revokeObjectURL(link.href);
+        }
+        const url = URL.createObjectURL(blob);
+        link.setAttribute("href", url);
+        link.setAttribute("download", `KwezaPower_Incidents_Report_${new Date().toISOString().split('T')[0]}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setIsDownloading(false);
+    };
 
     return (
         <>
@@ -58,7 +111,9 @@ export function DashboardContent() {
                 </h1>
                 <div className="flex items-center space-x-2">
                     <CalendarDateRangePicker />
-                    <Button>Download Report</Button>
+                    <Button onClick={handleDownloadReport} disabled={isDownloading}>
+                        {isDownloading ? 'Downloading...' : 'Download Report'}
+                    </Button>
                 </div>
             </div>
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
