@@ -1,3 +1,4 @@
+
 "use client"
 
 import Image from "next/image"
@@ -36,7 +37,7 @@ export function TheftMap() {
                     ) : (
                         <>
                             <Image
-                                src="https://placehold.co/800x600/272e3a/ffffff"
+                                src="https://placehold.co/800x600/2c3e50/ffffff"
                                 alt="Satellite Map of Kigali"
                                 layout="fill"
                                 objectFit="cover"
