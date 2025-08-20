@@ -1,14 +1,6 @@
 "use client"
 
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
-import {
   Card,
   CardContent,
   CardDescription,
@@ -16,11 +8,14 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { MoreHorizontal } from "lucide-react"
+import { MoreHorizontal, User } from "lucide-react"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { getRecentIncidents, Incident } from "@/services/consumer-data"
 import { useEffect, useState } from "react"
 import { AlertDetailsDialog } from "../alerts/alert-details-dialog"
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel"
+import { Avatar, AvatarFallback } from "../ui/avatar"
+import { Badge } from "../ui/badge"
 
 export function RecentIncidents() {
   const [incidents, setIncidents] = useState<Incident[]>([])
@@ -52,52 +47,71 @@ export function RecentIncidents() {
       )
     );
   };
+  
+  const isOverdue = (incident: Incident) => {
+      return incident.resolutionDeadline && new Date() > new Date(incident.resolutionDeadline) && incident.status !== 'Resolved';
+  }
 
   return (
     <>
-    <Card>
+    <Card className="h-full">
       <CardHeader>
         <CardTitle>All Incidents</CardTitle>
-        <CardDescription>A list of all theft alerts in the system.</CardDescription>
+        <CardDescription>A slideshow of all theft alerts in the system.</CardDescription>
       </CardHeader>
-      <CardContent>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Consumer</TableHead>
-              <TableHead>Location</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>
-                <span className="sr-only">Actions</span>
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
+      <CardContent className="flex items-center justify-center h-full">
+        <Carousel className="w-full max-w-md" opts={{ loop: true }}>
+          <CarouselContent>
             {incidents.map((incident) => (
-              <TableRow key={incident.id}>
-                <TableCell className="font-medium">{incident.consumerName}</TableCell>
-                <TableCell>{incident.location}</TableCell>
-                <TableCell>
-                    {incident.status}
-                </TableCell>
-                <TableCell>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button aria-haspopup="true" size="icon" variant="ghost">
-                        <MoreHorizontal className="h-4 w-4" />
-                        <span className="sr-only">Toggle menu</span>
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                      <DropdownMenuItem onSelect={() => handleViewDetails(incident)}>View Details</DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </TableCell>
-              </TableRow>
+               <CarouselItem key={incident.id}>
+                <div className="p-1">
+                    <Card className="flex flex-col h-[380px]">
+                       <CardHeader className="flex-row gap-4 items-center">
+                           <Avatar className="w-12 h-12 border">
+                             <AvatarFallback><User /></AvatarFallback>
+                           </Avatar>
+                           <div className="flex-grow">
+                             <CardTitle className="text-xl">
+                                {incident.consumerName}
+                            </CardTitle>
+                            <CardDescription>{incident.location}</CardDescription>
+                           </div>
+                            <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                <Button aria-haspopup="true" size="icon" variant="ghost">
+                                    <MoreHorizontal className="h-4 w-4" />
+                                    <span className="sr-only">Toggle menu</span>
+                                </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end">
+                                  <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                                  <DropdownMenuItem onSelect={() => handleViewDetails(incident)}>
+                                    View Details
+                                  </DropdownMenuItem>
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+                        </CardHeader>
+                      <CardContent className="flex-grow space-y-2 text-sm">
+                         <p className="font-semibold">Case ID: {incident.id}</p>
+                         <p><strong>Meter ID:</strong> {incident.meterId}</p>
+                         <p><strong>Reported On:</strong> {incident.date}</p>
+                         <p className="pt-2"><strong>Report:</strong></p>
+                         <p className="line-clamp-3 text-muted-foreground">{incident.report}</p>
+                      </CardContent>
+                      <CardFooter className="flex gap-2 items-center flex-wrap pt-4">
+                        <Badge variant={incident.status === 'Resolved' ? 'default' : (incident.status === 'Pending' || incident.status === 'To be rechecked' ? 'destructive' : 'secondary')}>
+                            {incident.status}
+                        </Badge>
+                        {isOverdue(incident) && <Badge variant="destructive">Overdue</Badge>}
+                      </CardFooter>
+                    </Card>
+                </div>
+               </CarouselItem>
             ))}
-          </TableBody>
-        </Table>
+          </CarouselContent>
+          <CarouselPrevious />
+          <CarouselNext />
+        </Carousel>
       </CardContent>
     </Card>
      <AlertDetailsDialog
