@@ -96,7 +96,7 @@ export function AlertDetailsDialog({ incident, isOpen, onClose, onUpdateIncident
           <div className="space-y-4">
             <h3 className="font-semibold text-lg">Incident Report</h3>
             <div className="space-y-2 text-sm">
-              <p><strong>Consumer ID:</strong> {incident.consumerId}</p>
+              <p><strong>Meter ID:</strong> {incident.meterId}</p>
               <p><strong>Location:</strong> {incident.location}</p>
               <p><strong>Date:</strong> {incident.date}</p>
               <p><strong>Severity:</strong> {incident.severity}</p>

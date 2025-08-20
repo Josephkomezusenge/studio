@@ -50,7 +50,7 @@ export function ConsumerList() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Consumer ID</TableHead>
+              <TableHead>Meter ID</TableHead>
               <TableHead>Name</TableHead>
               <TableHead>Location</TableHead>
               <TableHead>Status</TableHead>

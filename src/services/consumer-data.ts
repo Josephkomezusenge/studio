@@ -11,7 +11,7 @@ export interface Incident {
   severity: 'High' | 'Medium' | 'Low';
   status: 'Pending' | 'In Progress' | 'Resolved' | `Technician Assigned (${string})` | 'Action Required';
   report: string;
-  consumerId: string;
+  meterId: string;
   location: string;
   assignedTechnician?: string;
   resolution?: IncidentResolution;
@@ -60,7 +60,7 @@ const consumers: Consumer[] = [
     incidents: [
       {
         id: 'CASE-87653',
-        consumerId: 'CON-001',
+        meterId: 'CON-001',
         location: 'Kacyiru Sector',
         date: '2024-07-20',
         severity: 'High',
@@ -81,7 +81,7 @@ const consumers: Consumer[] = [
     incidents: [
       {
         id: 'CASE-87652',
-        consumerId: 'CON-002',
+        meterId: 'CON-002',
         location: 'Kimihurura Sector',
         date: '2024-07-19',
         severity: 'Medium',
@@ -102,7 +102,7 @@ const consumers: Consumer[] = [
     incidents: [
       {
         id: 'CASE-87651',
-        consumerId: 'CON-003',
+        meterId: 'CON-003',
         location: 'Gikondo Sector',
         date: '2024-07-18',
         severity: 'High',
@@ -123,7 +123,7 @@ const consumers: Consumer[] = [
     incidents: [
       {
         id: 'CASE-87650',
-        consumerId: 'CON-004',
+        meterId: 'CON-004',
         location: 'Nyamirambo Sector',
         date: '2024-07-17',
         severity: 'Low',
@@ -149,7 +149,7 @@ const consumers: Consumer[] = [
     incidents: [
       {
         id: 'CASE-87649',
-        consumerId: 'CON-005',
+        meterId: 'CON-005',
         location: 'Remera Sector',
         date: '2024-07-16',
         severity: 'Medium',
