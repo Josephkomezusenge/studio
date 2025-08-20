@@ -11,16 +11,11 @@ import { Skeleton } from "../ui/skeleton";
 import { Badge } from "../ui/badge";
 import jsPDF from "jspdf";
 import "jspdf-autotable";
-import { DateRange } from "react-day-picker";
 import { format } from "date-fns";
 
-interface BillingHistoryProps {
-    dateRange?: DateRange;
-}
 
-export function BillingHistory({ dateRange }: BillingHistoryProps) {
+export function BillingHistory() {
     const [history, setHistory] = useState<BillingHistoryItem[]>([]);
-    const [filteredHistory, setFilteredHistory] = useState<BillingHistoryItem[]>([]);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
@@ -33,17 +28,6 @@ export function BillingHistory({ dateRange }: BillingHistoryProps) {
         loadData();
     }, []);
     
-    useEffect(() => {
-        if (dateRange?.from && dateRange?.to) {
-            const filtered = history.filter(item => {
-                const itemDate = new Date(item.date);
-                return itemDate >= dateRange.from! && itemDate <= dateRange.to!;
-            });
-            setFilteredHistory(filtered);
-        } else {
-            setFilteredHistory(history);
-        }
-    }, [dateRange, history]);
 
     const handleDownloadInvoice = (item: BillingHistoryItem) => {
         const doc = new jsPDF();
@@ -141,7 +125,7 @@ export function BillingHistory({ dateRange }: BillingHistoryProps) {
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                        {filteredHistory.map((item) => (
+                        {history.map((item) => (
                             <TableRow key={item.id}>
                                 <TableCell className="font-mono">{item.id}</TableCell>
                                 <TableCell>{format(new Date(item.date), 'PPpp')}</TableCell>
@@ -161,9 +145,9 @@ export function BillingHistory({ dateRange }: BillingHistoryProps) {
                         ))}
                     </TableBody>
                 </Table>
-                 {filteredHistory.length === 0 && (
+                 {history.length === 0 && (
                     <div className="text-center p-8 text-muted-foreground">
-                        No transactions found for the selected date range.
+                        No transactions found.
                     </div>
                 )}
             </CardContent>

@@ -6,30 +6,23 @@ import { useRouter } from 'next/navigation';
 import { ConsumerDashboardLayout } from '@/components/profile/consumer-layout';
 import { Skeleton } from '@/components/ui/skeleton';
 import { BillingHistory } from '@/components/profile/billing-history';
-import { CalendarDateRangePicker } from '@/components/dashboard/date-range-picker';
-import { DateRange } from 'react-day-picker';
-import { addDays } from 'date-fns';
 
 
 export default function BillingPage() {
   const router = useRouter();
   const [isAuthorized, setIsAuthorized] = useState(false);
-  const [dateRange, setDateRange] = useState<DateRange | undefined>({
-    from: addDays(new Date(), -30),
-    to: new Date(),
-  });
   
   useEffect(() => {
     const userString = localStorage.getItem('user');
     if (!userString) {
       router.replace('/login');
-      return;
-    }
-    const user = JSON.parse(userString);
-    if (user.role !== 'consumer') {
-      router.replace('/login');
     } else {
-      setIsAuthorized(true);
+        const user = JSON.parse(userString);
+        if (user.role !== 'consumer') {
+          router.replace('/login');
+        } else {
+          setIsAuthorized(true);
+        }
     }
   }, [router]);
 
@@ -51,10 +44,7 @@ export default function BillingPage() {
   return (
     <ConsumerDashboardLayout>
         <div className="space-y-4">
-            <div className="flex justify-end">
-                <CalendarDateRangePicker date={dateRange} onDateChange={setDateRange} />
-            </div>
-            <BillingHistory dateRange={dateRange} />
+            <BillingHistory />
         </div>
     </ConsumerDashboardLayout>
   );
