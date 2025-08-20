@@ -3,13 +3,13 @@
 
 import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Bell, AlertTriangle, BatteryWarning, ZapOff } from "lucide-react";
+import { Bell, AlertTriangle, BatteryWarning, ZapOff, CheckCircle } from "lucide-react";
 import { getConsumerDashboardData } from "@/services/consumer-data";
 import { Skeleton } from "../ui/skeleton";
 
 type Notification = {
   id: string;
-  type: 'Low Balance' | 'Theft Alert' | 'Outage';
+  type: 'Low Balance' | 'Theft Alert' | 'Outage' | 'Top-up';
   message: string;
   date: string;
 };
@@ -22,6 +22,8 @@ const getNotificationIcon = (type: Notification['type']) => {
             return <AlertTriangle className="h-5 w-5 text-red-500" />;
         case 'Outage':
             return <ZapOff className="h-5 w-5 text-blue-500" />;
+        case 'Top-up':
+            return <CheckCircle className="h-5 w-5 text-green-500" />;
         default:
             return <Bell className="h-5 w-5 text-gray-500" />;
     }
@@ -39,6 +41,9 @@ export function RecentNotifications() {
             setLoading(false);
         }
         loadData();
+
+        const interval = setInterval(loadData, 3000); // Refresh notifications every 3 seconds
+        return () => clearInterval(interval);
     }, []);
 
     if (loading) {

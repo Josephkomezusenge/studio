@@ -73,12 +73,19 @@ export interface BillingHistoryItem {
     status: 'Completed' | 'Failed';
 }
 
+export type Notification = { 
+    id: string; 
+    type: 'Low Balance' | 'Theft Alert' | 'Outage' | 'Top-up'; 
+    message: string; 
+    date: string; 
+}
+
 export interface ConsumerDashboardData {
     balance: number;
     avgDailyUsage: number;
     estimatedDaysRemaining: number;
     dailyConsumption: { day: string; usage: number }[];
-    notifications: { id: string; type: 'Low Balance' | 'Theft Alert' | 'Outage'; message: string; date: string; }[];
+    notifications: Notification[];
 }
 
 const consumers: Consumer[] = [
@@ -262,6 +269,12 @@ let mockBillingHistory: Omit<BillingHistoryItem, 'units'>[] = [
     { id: 'TXN-006', date: '2024-02-19', amount: 5000, status: 'Failed' },
 ];
 
+let mockNotifications: Notification[] = [
+    { id: 'notif-1', type: 'Low Balance', message: 'Your electricity balance is low. Please top up soon.', date: '2024-07-25' },
+    { id: 'notif-2', type: 'Theft Alert', message: 'Unusual activity detected on your meter. An investigation is underway.', date: '2024-07-20' },
+    { id: 'notif-3', type: 'Outage', message: 'A planned outage is scheduled for your area tomorrow from 9 AM to 1 PM.', date: '2024-07-18' },
+];
+
 let currentBalance = 12.5;
 
 
@@ -405,6 +418,17 @@ export async function getTechnicianPerformance(): Promise<TechnicianPerformanceD
     return Promise.resolve(performanceData.sort((a,b) => b.kpi - a.kpi));
 }
 
+async function addTopUpNotification(bill: BillingHistoryItem) {
+    await mockDelay(100);
+    const newNotification: Notification = {
+        id: `notif-${bill.id}`,
+        type: 'Top-up',
+        message: `Successfully purchased ${bill.units.toFixed(2)} kWh for RWF ${bill.amount.toLocaleString()}.`,
+        date: new Date().toISOString().split('T')[0],
+    };
+    mockNotifications.unshift(newNotification);
+}
+
 
 export async function getConsumerDashboardData(): Promise<ConsumerDashboardData> {
     await mockDelay(1000);
@@ -427,11 +451,7 @@ export async function getConsumerDashboardData(): Promise<ConsumerDashboardData>
         avgDailyUsage,
         estimatedDaysRemaining,
         dailyConsumption,
-        notifications: [
-            { id: 'notif-1', type: 'Low Balance', message: 'Your electricity balance is low. Please top up soon.', date: '2024-07-25' },
-            { id: 'notif-2', type: 'Theft Alert', message: 'Unusual activity detected on your meter. An investigation is underway.', date: '2024-07-20' },
-            { id: 'notif-3', type: 'Outage', message: 'A planned outage is scheduled for your area tomorrow from 9 AM to 1 PM.', date: '2024-07-18' },
-        ],
+        notifications: mockNotifications.sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime()),
     };
     return Promise.resolve(data);
 }
@@ -456,7 +476,11 @@ export async function addBillingHistoryItem(item: { amount: number; status: 'Com
     }
 
     newItem.units = newItem.amount / pricePerKwh;
-    currentBalance += newItem.units;
+    
+    if(newItem.status === 'Completed'){
+        currentBalance += newItem.units;
+        addTopUpNotification(newItem);
+    }
     
     mockBillingHistory.unshift(newItem);
 

@@ -50,7 +50,7 @@ export function BalanceCard() {
         setIsBuying(false);
     }
 
-    const handleBuyToken = () => {
+    const handleBuyToken = async () => {
         if (purchaseStep === 'amount') {
             if (Number(purchaseAmount) > 0) {
                 setPurchaseStep('confirm');
@@ -70,17 +70,14 @@ export function BalanceCard() {
                 const amountInRwf = Number(purchaseAmount);
                 
                 const newBill = await addBillingHistoryItem({ amount: amountInRwf, status: 'Completed' });
-                
-                if (balance !== null) {
-                    setBalance(balance + newBill.units);
-                }
 
                 toast({
-                    title: "Purchase Successful! Token Added.",
-                    description: `Token: ${newBill.id}. ${newBill.units.toFixed(2)} kWh credited to your balance.`,
+                    title: "Purchase Successful!",
+                    description: `Token ${newBill.id} generated. ${newBill.units.toFixed(2)} kWh credited.`,
                     duration: 9000,
                 });
-
+                
+                await reloadBalance();
                 resetPurchaseFlow();
             }, 2000);
         }
@@ -174,7 +171,7 @@ export function BalanceCard() {
                 )}
             </CardContent>
             <CardFooter>
-                 <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+                 <Dialog open={isDialogOpen} onOpenChange={(isOpen) => { if (!isOpen && !isBuying) resetPurchaseFlow() else if(isOpen) setIsDialogOpen(true)}}>
                     <DialogTrigger asChild>
                          <Button>
                             <PlusCircle className="mr-2"/>
