@@ -53,14 +53,15 @@ export function AlertList() {
     );
   };
 
-  const filteredIncidents = (status: 'All' | 'Pending' | 'In Progress' | 'Technician Assigned') => {
+  const filteredIncidents = (status: 'All' | 'Pending' | 'In Progress' | 'Technician Assigned' | 'Resolved') => {
     if (status === 'All') return incidents;
+    if (status === 'Resolved') return incidents.filter(incident => incident.status === 'Resolved');
     if (status === 'Technician Assigned') return incidents.filter(incident => incident.status.startsWith('Technician Assigned'));
     if (status === 'In Progress') return incidents.filter(incident => (incident.status === 'In Progress' || incident.status.startsWith('Technician Assigned')) && incident.assignedTechnician && incident.status !== 'Resolved');
     return incidents.filter(incident => incident.status === status);
   }
   
-  const getCount = (status: 'All' | 'Pending' | 'In Progress' | 'Technician Assigned') => {
+  const getCount = (status: 'All' | 'Pending' | 'In Progress' | 'Technician Assigned' | 'Resolved') => {
     return filteredIncidents(status).length;
   }
 
@@ -148,11 +149,12 @@ export function AlertList() {
       </CardHeader>
       <CardContent>
          <Tabs defaultValue="all">
-            <TabsList className="grid w-full grid-cols-4 mb-4">
+            <TabsList className="grid w-full grid-cols-5 mb-4">
               <TabsTrigger value="all">All <Badge variant="secondary" className="ml-2">{getCount('All')}</Badge></TabsTrigger>
               <TabsTrigger value="pending">Pending <Badge variant="secondary" className="ml-2">{getCount('Pending')}</Badge></TabsTrigger>
               <TabsTrigger value="in-progress">In Progress <Badge variant="secondary" className="ml-2">{getCount('In Progress')}</Badge></TabsTrigger>
               <TabsTrigger value="assigned">Assigned <Badge variant="secondary" className="ml-2">{getCount('Technician Assigned')}</Badge></TabsTrigger>
+              <TabsTrigger value="resolved">Resolved <Badge variant="secondary" className="ml-2">{getCount('Resolved')}</Badge></TabsTrigger>
             </TabsList>
           <TabsContent value="all">
             {renderIncidentCards(filteredIncidents('All'))}
@@ -166,6 +168,9 @@ export function AlertList() {
           <TabsContent value="assigned">
              {renderIncidentCards(filteredIncidents('Technician Assigned'))}
           </TabsContent>
+          <TabsContent value="resolved">
+            {renderIncidentCards(filteredIncidents('Resolved'))}
+            </TabsContent>
         </Tabs>
       </CardContent>
     </Card>
