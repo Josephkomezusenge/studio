@@ -1,0 +1,194 @@
+
+"use client";
+
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { User, Phone, Lock } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+import { Skeleton } from '../ui/skeleton';
+
+export function SettingsContent() {
+  const [username, setUsername] = useState('');
+  const [phoneNumber, setPhoneNumber] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const { toast } = useToast();
+  const router = useRouter();
+
+  useEffect(() => {
+    const userString = localStorage.getItem('user');
+    if (userString) {
+      const user = JSON.parse(userString);
+      const allUsers = JSON.parse(localStorage.getItem('signed_up_users') || '[]');
+      const currentUserData = allUsers.find((u: any) => u.username === user.username);
+      
+      if(currentUserData){
+        setUsername(currentUserData.username);
+        setPhoneNumber(currentUserData.phoneNumber);
+      } else {
+        // Fallback for seeded users who don't have accounts yet
+        setUsername(user.username);
+      }
+    }
+    setLoading(false);
+  }, []);
+
+  const handleUpdate = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (password && password !== confirmPassword) {
+      toast({
+        title: "Update Failed",
+        description: "New passwords do not match.",
+        variant: "destructive",
+      });
+      return;
+    }
+    setSaving(true);
+
+    setTimeout(() => {
+      const userString = localStorage.getItem('user');
+      if (userString) {
+        const user = JSON.parse(userString);
+        let allUsers = JSON.parse(localStorage.getItem('signed_up_users') || '[]');
+        
+        const userIndex = allUsers.findIndex((u: any) => u.username === user.username);
+
+        if (userIndex !== -1) {
+          allUsers[userIndex] = {
+            ...allUsers[userIndex],
+            username: username,
+            phoneNumber: phoneNumber,
+            password: password ? password : allUsers[userIndex].password,
+          };
+
+          localStorage.setItem('signed_up_users', JSON.stringify(allUsers));
+          
+          // Also update the current session
+          const updatedUserSession = { ...user, username: username, phoneNumber: phoneNumber };
+          localStorage.setItem('user', JSON.stringify(updatedUserSession));
+
+          toast({
+            title: "Profile Updated",
+            description: "Your account details have been saved.",
+          });
+        } else {
+            toast({
+                title: "Update Failed",
+                description: "Could not find your user data to update.",
+                variant: "destructive"
+            });
+        }
+      }
+      
+      setSaving(false);
+      // Reset password fields after submission
+      setPassword('');
+      setConfirmPassword('');
+    }, 1500);
+  };
+
+  if (loading) {
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle>Profile Settings</CardTitle>
+                <CardDescription>Update your account information.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+                <Skeleton className="h-10 w-full" />
+                <Skeleton className="h-10 w-full" />
+                <Skeleton className="h-10 w-full" />
+                <Skeleton className="h-10 w-32" />
+            </CardContent>
+        </Card>
+    )
+  }
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Profile Settings</CardTitle>
+        <CardDescription>Update your personal and security information. Click save when you're done.</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <form onSubmit={handleUpdate} className="space-y-6">
+          <div className="space-y-2">
+            <Label htmlFor="username">Username</Label>
+            <div className="relative">
+              <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                id="username"
+                type="text"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                required
+                className="pl-10"
+              />
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="phoneNumber">Phone Number</Label>
+            <div className="relative">
+              <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                id="phoneNumber"
+                type="tel"
+                value={phoneNumber}
+                onChange={(e) => setPhoneNumber(e.target.value)}
+                required
+                className="pl-10"
+              />
+            </div>
+          </div>
+          
+          <hr/>
+
+           <p className="text-sm text-muted-foreground">
+             Only fill in the password fields below if you want to change your current password.
+           </p>
+
+          <div className="space-y-2">
+            <Label htmlFor="password">New Password</Label>
+            <div className="relative">
+              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                id="password"
+                type="password"
+                placeholder="••••••••"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="pl-10"
+              />
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="confirm-password">Confirm New Password</Label>
+            <div className="relative">
+              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                id="confirm-password"
+                type="password"
+                placeholder="••••••••"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                className="pl-10"
+              />
+            </div>
+          </div>
+          
+          <Button type="submit" disabled={saving}>
+            {saving ? 'Saving...' : 'Save Changes'}
+          </Button>
+        </form>
+      </CardContent>
+    </Card>
+  );
+}
