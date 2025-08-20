@@ -102,11 +102,6 @@ export function AlertList() {
                   <DropdownMenuItem onSelect={() => handleViewDetails(incident)}>
                     View Details
                   </DropdownMenuItem>
-                  {incident.status !== 'Resolved' && (
-                    <DropdownMenuItem onSelect={() => handleViewDetails(incident)}>
-                      Assign Technician
-                    </DropdownMenuItem>
-                  )}
                 </DropdownMenuContent>
               </DropdownMenu>
             </TableCell>
