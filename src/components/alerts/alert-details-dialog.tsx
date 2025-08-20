@@ -29,6 +29,8 @@ import { useToast } from '@/hooks/use-toast';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
 import { Calendar } from '../ui/calendar';
 import { cn } from '@/lib/utils';
+import { analyzeTheftReport, AnalyzeTheftReportOutput } from '@/ai/flows/analyze-theft-report';
+import { Skeleton } from '../ui/skeleton';
 
 interface AlertDetailsDialogProps {
   incident: Incident | null;
@@ -40,9 +42,11 @@ interface AlertDetailsDialogProps {
 export function AlertDetailsDialog({ incident, isOpen, onClose, onUpdateIncident }: AlertDetailsDialogProps) {
   const [technician, setTechnician] = useState('');
   const [isAssigning, setIsAssigning] = useState(false);
-  const [activeView, setActiveView] = useState<'details' | 'assign' | 'status'>('details');
+  const [activeView, setActiveView] = useState<'details' | 'assign' | 'status' | 'ai'>('details');
   const [newStatus, setNewStatus] = useState<Incident['status'] | ''>('');
   const [resolutionDeadline, setResolutionDeadline] = useState<Date | undefined>();
+  const [aiAnalysis, setAiAnalysis] = useState<AnalyzeTheftReportOutput | null>(null);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -51,8 +55,26 @@ export function AlertDetailsDialog({ incident, isOpen, onClose, onUpdateIncident
       setNewStatus(incident.status);
       setResolutionDeadline(incident.resolutionDeadline ? new Date(incident.resolutionDeadline) : undefined);
       setActiveView('details');
+      setAiAnalysis(null);
     }
   }, [incident, isOpen]);
+  
+  const handleAiAnalysis = async () => {
+    if (!incident) return;
+    setIsAnalyzing(true);
+    try {
+        const analysis = await analyzeTheftReport({ report: incident.report });
+        setAiAnalysis(analysis);
+    } catch (error) {
+        toast({
+            title: "AI Analysis Failed",
+            description: "Could not analyze the report. Please try again.",
+            variant: "destructive",
+        })
+    } finally {
+        setIsAnalyzing(false);
+    }
+  }
 
   const handleAssignTechnician = async () => {
     if (!technician || !incident) return;
@@ -126,6 +148,14 @@ export function AlertDetailsDialog({ incident, isOpen, onClose, onUpdateIncident
                     View Report
                 </Button>
                 <Button
+                    variant={activeView === 'ai' ? 'secondary' : 'ghost'}
+                    className="justify-start gap-2"
+                    onClick={() => setActiveView('ai')}
+                >
+                    <BrainCircuit className="h-4 w-4" />
+                    AI Analysis
+                </Button>
+                <Button
                     variant={activeView === 'assign' ? 'secondary' : 'ghost'}
                     className="justify-start gap-2"
                     onClick={() => setActiveView('assign')}
@@ -197,6 +227,44 @@ export function AlertDetailsDialog({ incident, isOpen, onClose, onUpdateIncident
                     </div>
                 )}
               </div>
+            )}
+            
+            {activeView === 'ai' && (
+                <div>
+                    <h3 className="font-semibold text-lg flex items-center gap-2 mb-4">
+                        <BrainCircuit className="text-primary"/> AI-Powered Analysis
+                    </h3>
+                    <div className="p-4 border rounded-lg space-y-4">
+                       <p className="text-sm text-muted-foreground">
+                            Use our AI assistant to analyze the incident report, summarize the key findings, and get recommended actions.
+                       </p>
+                       <Button onClick={handleAiAnalysis} disabled={isAnalyzing || !!aiAnalysis}>
+                          {isAnalyzing ? 'Analyzing...' : (aiAnalysis ? 'Analysis Complete' : 'Analyze Report')}
+                       </Button>
+                       
+                        {isAnalyzing && (
+                            <div className="space-y-4 pt-4">
+                                <Skeleton className="h-6 w-1/4" />
+                                <Skeleton className="h-16 w-full" />
+                                <Skeleton className="h-6 w-1/4" />
+                                <Skeleton className="h-16 w-full" />
+                            </div>
+                        )}
+                        
+                       {aiAnalysis && (
+                          <div className="space-y-4 pt-4">
+                            <div>
+                                <h4 className="font-semibold mb-2">Summary</h4>
+                                <p className="text-sm bg-muted p-3 rounded-md">{aiAnalysis.summary}</p>
+                            </div>
+                            <div>
+                                <h4 className="font-semibold mb-2">Recommended Actions</h4>
+                                <p className="text-sm bg-muted p-3 rounded-md whitespace-pre-wrap">{aiAnalysis.recommendedActions}</p>
+                            </div>
+                          </div>
+                       )}
+                    </div>
+                </div>
             )}
             
             {activeView === 'assign' && (

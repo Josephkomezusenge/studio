@@ -203,18 +203,27 @@ export function KwezaPowerDashboard({ children }: { children: React.ReactNode })
                     More Information
                 </AccordionTrigger>
                 <AccordionContent className="text-sm text-muted-foreground space-y-3 pt-4">
-                  <div>
-                    <h4 className="font-semibold text-foreground mb-1">REG Head Office</h4>
-                    <p>KN 82 ST, Kigali, Rwanda</p>
-                    <p>Phone: +250 788 385 171</p>
+                  <div className="flex items-start gap-3">
+                    <MapPin className="h-4 w-4 mt-1 flex-shrink-0 text-primary" />
+                    <div>
+                        <h4 className="font-semibold text-foreground mb-1">REG Head Office</h4>
+                        <p>KN 82 ST, Kigali, Rwanda</p>
+                        <p>Phone: +250 788 385 171</p>
+                    </div>
                   </div>
-                   <div>
-                    <h4 className="font-semibold text-foreground mb-1">How to Use</h4>
-                    <p>Use the dashboard to monitor alerts and dispatch technicians.</p>
+                   <div className="flex items-start gap-3">
+                    <BookOpen className="h-4 w-4 mt-1 flex-shrink-0 text-primary" />
+                    <div>
+                        <h4 className="font-semibold text-foreground mb-1">How to Use</h4>
+                        <p>Use the dashboard to monitor alerts and dispatch technicians.</p>
+                    </div>
                   </div>
-                   <div>
-                    <h4 className="font-semibold text-foreground mb-1">Dispatch Report</h4>
-                    <p>A summary of all dispatch activities and resolutions.</p>
+                   <div className="flex items-start gap-3">
+                    <FileText className="h-4 w-4 mt-1 flex-shrink-0 text-primary" />
+                    <div>
+                        <h4 className="font-semibold text-foreground mb-1">Dispatch Report</h4>
+                        <p>A summary of all dispatch activities and resolutions.</p>
+                    </div>
                   </div>
                 </AccordionContent>
               </AccordionItem>
@@ -350,12 +359,3 @@ export function KwezaPowerDashboard({ children }: { children: React.ReactNode })
     </div>
   );
 }
-
-    
-
-    
-
-
-
-    
-
