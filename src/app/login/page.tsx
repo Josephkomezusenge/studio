@@ -39,6 +39,13 @@ export default function LoginPage() {
           description: "Welcome back, Admin!",
         });
         router.push('/admin');
+      } else if (username === 'consumer' && password === 'password') {
+        localStorage.setItem('user', JSON.stringify({ username: 'Kweza Consumer', role: 'consumer' }));
+        toast({
+          title: "Login Successful",
+          description: "Welcome back, Consumer!",
+        });
+        router.push('/profile');
       }
       else {
         toast({

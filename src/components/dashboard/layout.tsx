@@ -384,7 +384,7 @@ export function KwezaPowerDashboard({ children }: { children: React.ReactNode })
             <DropdownMenuContent align="end">
               <DropdownMenuLabel>REG Dispatch</DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <DropdownMenuItem>Profile</DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => router.push('/profile')}>Profile</DropdownMenuItem>
               <DropdownMenuItem>Settings</DropdownMenuItem>
               <DropdownMenuItem>Support</DropdownMenuItem>
               <DropdownMenuSeparator />
