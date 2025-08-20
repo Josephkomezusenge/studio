@@ -15,14 +15,24 @@ export function BalanceDisplay() {
     const [loading, setLoading] = useState(true);
     const router = useRouter();
 
+    const reloadBalance = async () => {
+        setLoading(true);
+        const data = await getConsumerDashboardData();
+        setBalance(data.balance);
+        setLoading(false);
+    }
+
     useEffect(() => {
-        async function reloadBalance() {
-            setLoading(true);
-            const data = await getConsumerDashboardData();
-            setBalance(data.balance);
-            setLoading(false);
-        }
         reloadBalance();
+        
+        // Add an event listener to refetch data when the window gets focus
+        // This helps to update the balance when navigating back to the page
+        window.addEventListener('focus', reloadBalance);
+
+        // Cleanup the event listener when the component unmounts
+        return () => {
+            window.removeEventListener('focus', reloadBalance);
+        };
     }, []);
 
     return (
