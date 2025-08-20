@@ -21,7 +21,7 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { Incident } from '@/services/consumer-data';
-import { CheckCircle, Lightbulb, UserCheck, Wrench, FileText, UserPlus, CalendarDays, Pencil } from 'lucide-react';
+import { CheckCircle, Lightbulb, UserCheck, Wrench, FileText, UserPlus, CalendarDays, Pencil, BrainCircuit } from 'lucide-react';
 import { format } from 'date-fns';
 
 interface AlertDetailsDialogProps {
@@ -111,8 +111,8 @@ export function AlertDetailsDialog({ incident, isOpen, onClose, onUpdateIncident
                     className="justify-start gap-2"
                     onClick={() => setActiveView('assign')}
                 >
-                    <UserPlus className="h-4 w-4" />
-                    Assign & Resolve
+                    <BrainCircuit className="h-4 w-4" />
+                    Analyze Report
                 </Button>
               </nav>
           </aside>
