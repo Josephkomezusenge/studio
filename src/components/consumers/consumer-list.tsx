@@ -103,6 +103,7 @@ export function ConsumerList() {
             </CardHeader>
             <CardContent className="flex-grow space-y-2 text-sm">
                 <p><strong>Meter ID:</strong> {consumer.id}</p>
+                <p><strong>GPS Coordinates:</strong> {consumer.gpsData}</p>
             </CardContent>
             <CardFooter>
                 <Badge variant={getStatusBadgeVariant(consumer.status)}>{consumer.status}</Badge>
