@@ -50,12 +50,12 @@ export default function LoginPage() {
             <ThemeToggle />
         </div>
         <CardHeader className="text-center pt-12">
-            <div className="flex justify-center items-center gap-2 mb-2">
+            <div className="flex justify-center items-center gap-2 mb-4">
                 <Zap className="h-8 w-8 text-primary" />
                 <h1 className="text-2xl font-bold">Kweza Power</h1>
             </div>
-          <CardTitle>Welcome Back</CardTitle>
-          <CardDescription>Enter your credentials to access the dispatch dashboard.</CardDescription>
+          <CardTitle>Login</CardTitle>
+          <CardDescription>Enter your credentials to access the dashboard.</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleLogin} className="space-y-4">
