@@ -78,7 +78,7 @@ export function ConsumerDashboardLayout({ children }: { children: React.ReactNod
 
   const navLinks = [
     { href: "/profile", icon: Home, label: "Dashboard" },
-    { href: "#", icon: DollarSign, label: "Billing" },
+    { href: "#", icon: Wallet, label: "Billing History" },
     { href: "#", icon: BarChart, label: "Usage History" },
     { href: "#", icon: Settings, label: "Settings" },
   ];
