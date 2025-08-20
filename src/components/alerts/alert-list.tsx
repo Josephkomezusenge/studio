@@ -21,7 +21,16 @@ export function AlertList() {
   useEffect(() => {
     async function fetchIncidents() {
       setLoading(true);
-      const allIncidents = await getRecentIncidents(20); // Fetch more incidents for the dedicated page
+      let allIncidents = await getRecentIncidents(20); 
+      
+      // Update status based on logic
+      allIncidents = allIncidents.map(incident => {
+        if (incident.status === 'In Progress' && !incident.assignedTechnician) {
+          return { ...incident, status: 'Pending' };
+        }
+        return incident;
+      });
+      
       setIncidents(allIncidents);
       setLoading(false);
     }
@@ -44,17 +53,6 @@ export function AlertList() {
         inc.id === updatedIncident.id ? updatedIncident : inc
       )
     );
-  };
-
-  const getBadgeVariant = (severity: 'High' | 'Medium' | 'Low'): 'destructive' | 'secondary' | 'default' => {
-    switch (severity) {
-      case 'High':
-        return 'destructive';
-      case 'Medium':
-        return 'secondary';
-      default:
-        return 'default';
-    }
   };
 
   const filteredIncidents = (status: Incident['status'] | 'All' | 'Technician Assigned' | 'In Progress') => {
@@ -118,13 +116,13 @@ export function AlertList() {
         <Table>
           <TableHeader>
             <TableRow>
-              {[...Array(6)].map((_, i) => <TableHead key={i}><Skeleton className="h-5 w-full" /></TableHead>)}
+              {[...Array(5)].map((_, i) => <TableHead key={i}><Skeleton className="h-5 w-full" /></TableHead>)}
             </TableRow>
           </TableHeader>
           <TableBody>
             {[...Array(5)].map((_, i) => (
               <TableRow key={i}>
-                {[...Array(6)].map((_, j) => <TableCell key={j}><Skeleton className="h-5 w-full" /></TableCell>)}
+                {[...Array(5)].map((_, j) => <TableCell key={j}><Skeleton className="h-5 w-full" /></TableCell>)}
               </TableRow>
             ))}
           </TableBody>
