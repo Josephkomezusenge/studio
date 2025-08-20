@@ -1,0 +1,149 @@
+"use client";
+
+import { useEffect, useState } from 'react';
+import { getRecentIncidents, Incident } from '@/services/consumer-data';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { MoreHorizontal } from 'lucide-react';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Skeleton } from '../ui/skeleton';
+
+export function AlertList() {
+  const [incidents, setIncidents] = useState<Incident[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchIncidents() {
+      setLoading(true);
+      const allIncidents = await getRecentIncidents(20); // Fetch more incidents for the dedicated page
+      setIncidents(allIncidents);
+      setLoading(false);
+    }
+    fetchIncidents();
+  }, []);
+
+  const getBadgeVariant = (severity: 'High' | 'Medium' | 'Low'): 'destructive' | 'secondary' | 'default' => {
+    switch (severity) {
+      case 'High':
+        return 'destructive';
+      case 'Medium':
+        return 'secondary';
+      default:
+        return 'default';
+    }
+  };
+
+  const filteredIncidents = (status: 'Pending' | 'In Progress' | 'Resolved' | 'All') => {
+    if (status === 'All') return incidents;
+    return incidents.filter(incident => incident.status === status);
+  }
+
+  const renderTable = (data: Incident[]) => (
+     <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Case ID</TableHead>
+          <TableHead>Consumer ID</TableHead>
+          <TableHead>Location</TableHead>
+          <TableHead>Severity</TableHead>
+          <TableHead>Date</TableHead>
+          <TableHead>Status</TableHead>
+          <TableHead>
+            <span className="sr-only">Actions</span>
+          </TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {data.map((incident) => (
+          <TableRow key={incident.id}>
+            <TableCell className="font-medium">{incident.id}</TableCell>
+            <TableCell>{incident.consumerId}</TableCell>
+            <TableCell>{incident.location}</TableCell>
+            <TableCell>
+              <Badge variant={getBadgeVariant(incident.severity)}>{incident.severity}</Badge>
+            </TableCell>
+            <TableCell>{incident.date}</TableCell>
+             <TableCell>{incident.status}</TableCell>
+            <TableCell>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button aria-haspopup="true" size="icon" variant="ghost">
+                    <MoreHorizontal className="h-4 w-4" />
+                    <span className="sr-only">Toggle menu</span>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                  <DropdownMenuItem>View Details</DropdownMenuItem>
+                  <DropdownMenuItem>Assign Dispatch</DropdownMenuItem>
+                   <DropdownMenuItem>Analyze Report</DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  );
+  
+  const renderSkeleton = () => (
+    <div className="space-y-4">
+      <Skeleton className="h-10 w-1/4" />
+      <div className="border rounded-lg">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              {[...Array(7)].map((_, i) => <TableHead key={i}><Skeleton className="h-5 w-full" /></TableHead>)}
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {[...Array(5)].map((_, i) => (
+              <TableRow key={i}>
+                {[...Array(7)].map((_, j) => <TableCell key={j}><Skeleton className="h-5 w-full" /></TableCell>)}
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+    </div>
+  )
+
+  if(loading) {
+    return renderSkeleton();
+  }
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Theft Alerts</CardTitle>
+        <CardDescription>A list of all theft alerts in the system.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+         <Tabs defaultValue="all">
+          <TabsList>
+            <TabsTrigger value="all">All</TabsTrigger>
+            <TabsTrigger value="pending">Pending</TabsTrigger>
+            <TabsTrigger value="in-progress">In Progress</TabsTrigger>
+            <TabsTrigger value="resolved">Resolved</TabsTrigger>
+          </TabsList>
+          <TabsContent value="all">
+            {renderTable(filteredIncidents('All'))}
+          </TabsContent>
+          <TabsContent value="pending">
+             {renderTable(filteredIncidents('Pending'))}
+          </TabsContent>
+          <TabsContent value="in-progress">
+             {renderTable(filteredIncidents('In Progress'))}
+          </TabsContent>
+          <TabsContent value="resolved">
+             {renderTable(filteredIncidents('Resolved'))}
+          </TabsContent>
+        </Tabs>
+      </CardContent>
+    </Card>
+  );
+}
