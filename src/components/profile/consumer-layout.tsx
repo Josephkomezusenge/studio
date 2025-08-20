@@ -1,4 +1,5 @@
 
+
 "use client"
 
 import React, { useEffect, useState } from 'react';
@@ -88,7 +89,7 @@ export function ConsumerDashboardLayout({ children }: { children: React.ReactNod
   };
 
   const handleBuyTokenClick = () => {
-    router.push('/billing');
+    router.push('/profile'); // Navigate to profile as billing is there now
   }
 
   const handleDropdownSelect = (event: Event) => {
@@ -97,7 +98,6 @@ export function ConsumerDashboardLayout({ children }: { children: React.ReactNod
 
   const navLinks = [
     { href: "/profile", icon: Home, label: "Dashboard" },
-    { href: "/billing", icon: Wallet, label: "Buy Token" },
     { href: "/usage", icon: BarChart, label: "Usage History" },
     { href: "#", icon: Settings, label: "Settings" },
   ];
@@ -245,9 +245,9 @@ export function ConsumerDashboardLayout({ children }: { children: React.ReactNod
                 <User className="mr-2 h-4 w-4" />
                 <span>Profile Settings</span>
               </DropdownMenuItem>
-               <DropdownMenuItem onSelect={() => router.push('/billing')}>
+               <DropdownMenuItem onSelect={() => router.push('/profile')}>
                 <Wallet className="mr-2 h-4 w-4" />
-                <span>Buy Token</span>
+                <span>Buy Token / History</span>
               </DropdownMenuItem>
                <DropdownMenuItem onSelect={() => router.push('/usage')}>
                 <BarChart className="mr-2 h-4 w-4" />

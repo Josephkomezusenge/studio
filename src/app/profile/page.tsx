@@ -6,11 +6,23 @@ import { useRouter } from 'next/navigation';
 import { ConsumerDashboardLayout } from '@/components/profile/consumer-layout';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ProfileContent } from '@/components/profile/profile-content';
+import { getBillingHistory, BillingHistoryItem, getConsumerDashboardData } from '@/services/consumer-data';
 
 export default function ProfilePage() {
   const router = useRouter();
   const [isAuthorized, setIsAuthorized] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [history, setHistory] = useState<BillingHistoryItem[]>([]);
+  const [balance, setBalance] = useState<number | null>(null);
+
+  const fetchData = async () => {
+    setLoading(true);
+    const historyData = await getBillingHistory();
+    const dashboardData = await getConsumerDashboardData();
+    setHistory(historyData);
+    setBalance(dashboardData.balance);
+    setLoading(false);
+  };
 
   useEffect(() => {
     const userString = localStorage.getItem('user');
@@ -23,7 +35,7 @@ export default function ProfilePage() {
       router.replace('/login');
     } else {
       setIsAuthorized(true);
-      setLoading(false); 
+      fetchData();
     }
   }, [router]);
 
@@ -43,7 +55,12 @@ export default function ProfilePage() {
 
   return (
     <ConsumerDashboardLayout>
-      <ProfileContent />
+      <ProfileContent
+        initialBalance={balance}
+        billingHistory={history}
+        onRefreshData={fetchData}
+        loading={loading}
+      />
     </ConsumerDashboardLayout>
   );
 }
