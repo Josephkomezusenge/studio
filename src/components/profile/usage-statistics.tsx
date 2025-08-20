@@ -17,22 +17,10 @@ export function UsageStatistics() {
         totalUsage: 0
     });
     const [loading, setLoading] = useState(true);
-    const [consumer, setConsumer] = useState<Consumer | null>(null);
-    const [userSession, setUserSession] = useState({ name: '', meterId: '', location: ''});
-
+    
     useEffect(() => {
         async function loadData() {
             setLoading(true);
-            const userString = localStorage.getItem('user');
-            let sessionData = { name: '', meterId: '', location: ''};
-            if(userString) {
-                const user = JSON.parse(userString);
-                sessionData = { name: user.username, meterId: user.meterId, location: user.location };
-                setUserSession(sessionData);
-
-                const consumerData = await getConsumerByName(user.username);
-                setConsumer(consumerData || null);
-            }
             const data = await getConsumerDashboardData();
             const usageData = data.dailyConsumption.map(d => d.usage);
             setStats({
@@ -46,20 +34,6 @@ export function UsageStatistics() {
         }
         loadData();
     }, []);
-    
-    const getStatusBadgeVariant = (status: 'Active' | 'Inactive' | 'Alert' | undefined): 'default' | 'secondary' | 'destructive' => {
-        if (!status) return 'secondary';
-        switch (status) {
-        case 'Active':
-            return 'default';
-        case 'Inactive':
-            return 'secondary';
-        case 'Alert':
-            return 'destructive';
-        default:
-            return 'secondary';
-        }
-    }
 
     const statItems = [
         {
@@ -88,38 +62,15 @@ export function UsageStatistics() {
         },
     ];
 
-    const accountItems = [
-         {
-            icon: <User className="h-6 w-6 text-primary" />,
-            label: "Full Name",
-            value: consumer?.name || userSession.name,
-        },
-         {
-            icon: <Zap className="h-6 w-6 text-primary" />,
-            label: "Meter ID",
-            value: consumer?.id || userSession.meterId,
-        },
-         {
-            icon: <MapPin className="h-6 w-6 text-primary" />,
-            label: "Location",
-            value: consumer?.location || userSession.location,
-        },
-        {
-            icon: <ShieldCheck className="h-6 w-6 text-primary" />,
-            label: "Account Status",
-            value: consumer?.status ? <Badge variant={getStatusBadgeVariant(consumer.status)}>{consumer.status}</Badge> : <Badge variant="default">Active</Badge>
-        }
-    ]
-
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Key Account Information</CardTitle>
-                <CardDescription>An overview of your account and usage metrics.</CardDescription>
+                <CardTitle>Usage Metrics</CardTitle>
+                <CardDescription>An overview of your key usage metrics from the last 7 days.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
                 {loading ? (
-                    [...Array(8)].map((_, i) => (
+                    [...Array(4)].map((_, i) => (
                         <div key={i} className="flex items-center gap-4">
                            <Skeleton className="h-8 w-8 rounded-full" />
                            <div className="space-y-2">
@@ -130,16 +81,6 @@ export function UsageStatistics() {
                     ))
                 ) : (
                    <>
-                    {accountItems.map(item => (
-                        <div key={item.label} className="flex items-center gap-4">
-                            {item.icon}
-                            <div>
-                                <p className="font-semibold">{item.label}</p>
-                                <div className="text-xl font-bold">{item.value}</div>
-                            </div>
-                        </div>
-                    ))}
-                    <hr/>
                     {statItems.map(item => (
                         <div key={item.label} className="flex items-center gap-4">
                             {item.icon}
