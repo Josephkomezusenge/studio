@@ -9,6 +9,8 @@ import { Download, Wallet } from "lucide-react";
 import { getBillingHistory, BillingHistoryItem } from "@/services/consumer-data";
 import { Skeleton } from "../ui/skeleton";
 import { Badge } from "../ui/badge";
+import jsPDF from "jspdf";
+import "jspdf-autotable";
 
 export function BillingHistory() {
     const [history, setHistory] = useState<BillingHistoryItem[]>([]);
@@ -24,8 +26,38 @@ export function BillingHistory() {
         loadData();
     }, []);
 
-    const handleDownloadInvoice = (id: string) => {
-        alert(`Downloading invoice for transaction ${id}...`);
+    const handleDownloadInvoice = (item: BillingHistoryItem) => {
+        const doc = new jsPDF();
+
+        // Add Header
+        doc.setFontSize(22);
+        doc.text("Kweza Power Invoice", 14, 22);
+        doc.setFontSize(12);
+        doc.text(`Transaction ID: ${item.id}`, 14, 32);
+        doc.text(`Date: ${item.date}`, 14, 38);
+
+        // Add Billing Details
+        (doc as any).autoTable({
+            startY: 50,
+            head: [['Description', 'Details']],
+            body: [
+                ['Status', item.status],
+                ['Amount Paid (RWF)', `RWF ${item.amount.toLocaleString()}`],
+                ['Units Purchased (kWh)', `${item.units.toFixed(2)} kWh`],
+                ['Meter ID', 'CON-001'], // Example meter ID
+                ['Consumer Name', 'John Doe'], // Example consumer name
+            ],
+            theme: 'striped',
+            headStyles: { fillColor: [147, 38, 47] }
+        });
+
+        // Add Footer
+        const finalY = (doc as any).lastAutoTable.finalY || 100;
+        doc.setFontSize(10);
+        doc.text("Thank you for your purchase!", 14, finalY + 15);
+        doc.text("For support, contact +250 788 385 171.", 14, finalY + 20);
+
+        doc.save(`Invoice-${item.id}.pdf`);
     };
 
     if(loading) {
@@ -102,7 +134,7 @@ export function BillingHistory() {
                                     </Badge>
                                 </TableCell>
                                 <TableCell className="text-right">
-                                    <Button variant="ghost" size="icon" onClick={() => handleDownloadInvoice(item.id)}>
+                                    <Button variant="ghost" size="icon" onClick={() => handleDownloadInvoice(item)}>
                                         <Download className="h-4 w-4" />
                                     </Button>
                                 </TableCell>
