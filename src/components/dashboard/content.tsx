@@ -3,7 +3,7 @@
 
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { DollarSign, Package, ShieldAlert, Users } from "lucide-react"
+import { Banknote, Package, ShieldAlert, Users } from "lucide-react"
 import { ConsumptionChart } from "./consumption-chart"
 import { RecentIncidents } from "./recent-incidents"
 import { TheftMap } from "./theft-map"
@@ -87,7 +87,7 @@ export function DashboardContent() {
                     title="Potential Revenue Loss"
                     value={`RWF ${stats?.potentialRevenueLoss.value.toLocaleString() ?? ''}`}
                     change={stats?.potentialRevenueLoss.change ?? ''}
-                    icon={<DollarSign className="h-4 w-4 text-muted-foreground" />}
+                    icon={<Banknote className="h-4 w-4 text-muted-foreground" />}
                     loading={loading}
                 />
             </div>
