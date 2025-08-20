@@ -40,20 +40,20 @@ export function TechnicianPerformance() {
           <TableHeader>
             <TableRow>
               <TableHead>Technician</TableHead>
-              <TableHead>Assigned Cases</TableHead>
-              <TableHead>Resolved Cases</TableHead>
+              <TableHead className="text-right">Assigned</TableHead>
+              <TableHead className="text-right">Resolved</TableHead>
               <TableHead>Avg. Resolution Time</TableHead>
-              <TableHead>Overdue Cases</TableHead>
+              <TableHead className="text-right">Overdue</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {[...Array(3)].map((_, i) => (
                 <TableRow key={i}>
                     <TableCell><Skeleton className="h-5 w-24" /></TableCell>
-                    <TableCell><Skeleton className="h-5 w-16" /></TableCell>
-                    <TableCell><Skeleton className="h-5 w-16" /></TableCell>
+                    <TableCell><Skeleton className="h-5 w-16 ml-auto" /></TableCell>
+                    <TableCell><Skeleton className="h-5 w-16 ml-auto" /></TableCell>
                     <TableCell><Skeleton className="h-5 w-24" /></TableCell>
-                    <TableCell><Skeleton className="h-5 w-16" /></TableCell>
+                    <TableCell><Skeleton className="h-5 w-16 ml-auto" /></TableCell>
                 </TableRow>
             ))}
           </TableBody>
@@ -74,20 +74,20 @@ export function TechnicianPerformance() {
               <TableHeader>
                 <TableRow>
                   <TableHead>Technician</TableHead>
-                  <TableHead>Assigned Cases</TableHead>
-                  <TableHead>Resolved Cases</TableHead>
+                  <TableHead className="text-right">Assigned</TableHead>
+                  <TableHead className="text-right">Resolved</TableHead>
                   <TableHead>Avg. Resolution Time</TableHead>
-                  <TableHead>Overdue Cases</TableHead>
+                  <TableHead className="text-right">Overdue</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {performanceData.map((tech) => (
                   <TableRow key={tech.name}>
                     <TableCell className="font-medium">{tech.name}</TableCell>
-                    <TableCell>{tech.assigned}</TableCell>
-                    <TableCell>{tech.resolved}</TableCell>
+                    <TableCell className="text-right">{tech.assigned}</TableCell>
+                    <TableCell className="text-right">{tech.resolved}</TableCell>
                     <TableCell>{tech.avgTime}</TableCell>
-                    <TableCell>{tech.overdue}</TableCell>
+                    <TableCell className="text-right">{tech.overdue}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>
