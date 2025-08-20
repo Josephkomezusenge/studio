@@ -153,111 +153,120 @@ export function SettingsContent() {
         <CardTitle>Profile Settings</CardTitle>
         <CardDescription>Manage your personal, security, and account information.</CardDescription>
       </CardHeader>
-      <CardContent>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {/* Account Info Display */}
-            <div className="space-y-4">
-                <h3 className="font-semibold text-lg">Account Information</h3>
-                <div className="space-y-3 rounded-lg border p-4">
-                    <div className="flex items-center gap-3">
-                        <Zap className="h-5 w-5 text-muted-foreground" />
-                        <div>
-                            <p className="text-sm text-muted-foreground">Meter ID</p>
-                            <p className="font-medium">{consumer?.id}</p>
-                        </div>
+      <CardContent className="space-y-8">
+        {/* Account Info Display */}
+        <div className="space-y-4">
+            <h3 className="font-semibold text-lg">Account Information</h3>
+            <div className="space-y-3 rounded-lg border p-4">
+                <div className="flex items-center gap-3">
+                    <Zap className="h-5 w-5 text-muted-foreground" />
+                    <div>
+                        <p className="text-sm text-muted-foreground">Meter ID</p>
+                        <p className="font-medium">{consumer?.id}</p>
                     </div>
-                    <Separator />
-                     <div className="flex items-center gap-3">
-                        <MapPin className="h-5 w-5 text-muted-foreground" />
-                        <div>
-                            <p className="text-sm text-muted-foreground">Location</p>
-                            <p className="font-medium">{consumer?.location}</p>
-                        </div>
+                </div>
+                <Separator />
+                 <div className="flex items-center gap-3">
+                    <MapPin className="h-5 w-5 text-muted-foreground" />
+                    <div>
+                        <p className="text-sm text-muted-foreground">Location</p>
+                        <p className="font-medium">{consumer?.location}</p>
                     </div>
-                     <Separator />
-                     <div className="flex items-center gap-3">
-                        <ShieldCheck className="h-5 w-5 text-muted-foreground" />
-                        <div>
-                            <p className="text-sm text-muted-foreground">Account Status</p>
-                            <Badge variant={getStatusBadgeVariant(consumer?.status)}>{consumer?.status}</Badge>
-                        </div>
+                </div>
+                 <Separator />
+                 <div className="flex items-center gap-3">
+                    <ShieldCheck className="h-5 w-5 text-muted-foreground" />
+                    <div>
+                        <p className="text-sm text-muted-foreground">Account Status</p>
+                        <Badge variant={getStatusBadgeVariant(consumer?.status)}>{consumer?.status}</Badge>
                     </div>
                 </div>
             </div>
-            {/* Edit Form */}
-            <form onSubmit={handleUpdate} className="space-y-6">
-                <div className="space-y-2">
-                    <Label htmlFor="username">Username</Label>
-                    <div className="relative">
-                    <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <Input
-                        id="username"
-                        type="text"
-                        value={username}
-                        onChange={(e) => setUsername(e.target.value)}
-                        required
-                        className="pl-10"
-                    />
-                    </div>
-                </div>
+        </div>
+        
+        <Separator/>
 
-                <div className="space-y-2">
-                    <Label htmlFor="phoneNumber">Phone Number</Label>
-                    <div className="relative">
-                    <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <Input
-                        id="phoneNumber"
-                        type="tel"
-                        value={phoneNumber}
-                        onChange={(e) => setPhoneNumber(e.target.value)}
-                        placeholder="Enter your phone number"
-                        required
-                        className="pl-10"
-                    />
-                    </div>
-                </div>
-                
-                <Separator/>
+        {/* Edit Form */}
+        <form onSubmit={handleUpdate} className="space-y-6">
+            <div>
+                 <h3 className="font-semibold text-lg">Personal Details</h3>
+                 <p className="text-sm text-muted-foreground">Update your username and phone number.</p>
+            </div>
 
+            <div className="space-y-2">
+                <Label htmlFor="username">Username</Label>
+                <div className="relative">
+                <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                    id="username"
+                    type="text"
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                    required
+                    className="pl-10"
+                />
+                </div>
+            </div>
+
+            <div className="space-y-2">
+                <Label htmlFor="phoneNumber">Phone Number</Label>
+                <div className="relative">
+                <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                    id="phoneNumber"
+                    type="tel"
+                    value={phoneNumber}
+                    onChange={(e) => setPhoneNumber(e.target.value)}
+                    placeholder="Enter your phone number"
+                    required
+                    className="pl-10"
+                />
+                </div>
+            </div>
+            
+            <Separator/>
+
+            <div>
+                <h3 className="font-semibold text-lg">Security</h3>
                 <p className="text-sm text-muted-foreground">
                     Only fill in the password fields below if you want to change your current password.
                 </p>
+            </div>
 
-                <div className="space-y-2">
-                    <Label htmlFor="password">New Password</Label>
-                    <div className="relative">
-                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <Input
-                        id="password"
-                        type="password"
-                        placeholder="••••••••"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        className="pl-10"
-                    />
-                    </div>
+            <div className="space-y-2">
+                <Label htmlFor="password">New Password</Label>
+                <div className="relative">
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                    id="password"
+                    type="password"
+                    placeholder="••••••••"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="pl-10"
+                />
                 </div>
+            </div>
 
-                <div className="space-y-2">
-                    <Label htmlFor="confirm-password">Confirm New Password</Label>
-                    <div className="relative">
-                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <Input
-                        id="confirm-password"
-                        type="password"
-                        placeholder="••••••••"
-                        value={confirmPassword}
-                        onChange={(e) => setConfirmPassword(e.target.value)}
-                        className="pl-10"
-                    />
-                    </div>
+            <div className="space-y-2">
+                <Label htmlFor="confirm-password">Confirm New Password</Label>
+                <div className="relative">
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                    id="confirm-password"
+                    type="password"
+                    placeholder="••••••••"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    className="pl-10"
+                />
                 </div>
-                
-                <Button type="submit" disabled={saving}>
-                    {saving ? 'Saving...' : 'Save Changes'}
-                </Button>
-            </form>
-        </div>
+            </div>
+            
+            <Button type="submit" disabled={saving}>
+                {saving ? 'Saving...' : 'Save Changes'}
+            </Button>
+        </form>
       </CardContent>
     </Card>
   );
