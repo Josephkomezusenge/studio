@@ -6,42 +6,37 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "../ui/skeleton";
-import { getConsumerDashboardData, addBillingHistoryItem, BillingHistoryItem } from "@/services/consumer-data";
+import { addBillingHistoryItem } from "@/services/consumer-data";
 import { useToast } from "@/hooks/use-toast";
 import { Bolt, PlusCircle } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "../ui/dialog";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
-import { useRouter } from "next/navigation";
 
 type PurchaseStep = 'amount' | 'confirm' | 'password' | 'done';
 
 interface BalanceCardProps {
     onPurchaseSuccess: () => void;
+    initialBalance: number | null;
+    loading: boolean;
 }
 
-export function BalanceCard({ onPurchaseSuccess }: BalanceCardProps) {
-    const [balance, setBalance] = useState<number | null>(null);
-    const [loading, setLoading] = useState(true);
+export function BalanceCard({ onPurchaseSuccess, initialBalance, loading: initialLoading }: BalanceCardProps) {
+    const [balance, setBalance] = useState<number | null>(initialBalance);
+    const [loading, setLoading] = useState(initialLoading);
     const [isBuying, setIsBuying] = useState(false);
     const [isDialogOpen, setIsDialogOpen] = useState(false);
     const [purchaseStep, setPurchaseStep] = useState<PurchaseStep>('amount');
     const [purchaseAmount, setPurchaseAmount] = useState<string>('');
     const { toast } = useToast();
-    const router = useRouter();
 
     const METER_NUMBER = "CON-001"; // Hardcoded for this example
 
-    const reloadBalance = async () => {
-        setLoading(true);
-        const data = await getConsumerDashboardData();
-        setBalance(data.balance);
-        setLoading(false);
-    }
-
     useEffect(() => {
-        reloadBalance();
-    }, []);
+        setBalance(initialBalance);
+        setLoading(initialLoading);
+    }, [initialBalance, initialLoading]);
+
 
     const resetPurchaseFlow = () => {
         setIsDialogOpen(false);
@@ -77,8 +72,7 @@ export function BalanceCard({ onPurchaseSuccess }: BalanceCardProps) {
                     duration: 9000,
                 });
                 
-                await reloadBalance();
-                onPurchaseSuccess(); // This will trigger the history reload
+                onPurchaseSuccess(); // This will trigger the history and balance reload
                 resetPurchaseFlow();
             }, 2000);
         }

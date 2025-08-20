@@ -4,36 +4,42 @@
 import { useEffect, useState } from 'react';
 import { ConsumerDashboardLayout } from '@/components/profile/consumer-layout';
 import { Skeleton } from '@/components/ui/skeleton';
-import { getBillingHistory, BillingHistoryItem } from '@/services/consumer-data';
+import { getBillingHistory, BillingHistoryItem, getConsumerDashboardData } from '@/services/consumer-data';
 import { BillingContent } from '@/components/billing/billing-content';
-
+import { BalanceCard } from '@/components/profile/balance-card';
+import { useRouter } from 'next/navigation';
 
 export default function BillingPage() {
   const [isAuthorized, setIsAuthorized] = useState(false);
   const [history, setHistory] = useState<BillingHistoryItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [balance, setBalance] = useState<number | null>(null);
+  const router = useRouter();
 
-  const fetchHistory = async () => {
+
+  const fetchHistoryAndBalance = async () => {
     setLoading(true);
-    const data = await getBillingHistory();
-    setHistory(data);
+    const historyData = await getBillingHistory();
+    const dashboardData = await getConsumerDashboardData();
+    setHistory(historyData);
+    setBalance(dashboardData.balance);
     setLoading(false);
   };
   
   useEffect(() => {
     const userString = localStorage.getItem('user');
     if (!userString) {
-      // router.replace('/login'); // This would cause a redirect loop if router was imported
+      router.replace('/login');
       return;
     }
      const user = JSON.parse(userString);
     if (user.role !== 'consumer') {
-      // router.replace('/login');
+      router.replace('/login');
     } else {
         setIsAuthorized(true);
-        fetchHistory();
+        fetchHistoryAndBalance();
     }
-  }, []);
+  }, [router]);
 
   if (!isAuthorized) {
     return (
@@ -52,11 +58,18 @@ export default function BillingPage() {
 
   return (
     <ConsumerDashboardLayout>
-        <BillingContent
-            history={history}
-            loading={loading}
-            onBillAction={fetchHistory}
-        />
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="lg:col-span-1">
+                <BalanceCard onPurchaseSuccess={fetchHistoryAndBalance} initialBalance={balance} loading={loading} />
+            </div>
+            <div className="lg:col-span-2">
+                 <BillingContent
+                    history={history}
+                    loading={loading}
+                    onBillAction={fetchHistoryAndBalance}
+                />
+            </div>
+        </div>
     </ConsumerDashboardLayout>
   );
 }
