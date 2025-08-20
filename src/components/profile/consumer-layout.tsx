@@ -19,6 +19,8 @@ import {
   DollarSign,
   TrendingUp,
   Gauge,
+  MapPin,
+  BookOpen,
 } from 'lucide-react';
 import {
   Card,
@@ -47,6 +49,7 @@ import { getConsumerDashboardData, markNotificationAsRead } from '@/services/con
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { Separator } from '../ui/separator';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../ui/accordion';
 
 type Notification = {
   id: string;
@@ -118,7 +121,7 @@ export function ConsumerDashboardLayout({ children }: { children: React.ReactNod
               <span>Kweza Power</span>
             </Link>
           </div>
-          <div className="flex-1">
+          <div className="flex-1 overflow-y-auto">
             <nav className="grid items-start px-2 text-sm font-medium lg:px-4">
                {meterId && (
                 <div className="px-3 py-2">
@@ -147,7 +150,7 @@ export function ConsumerDashboardLayout({ children }: { children: React.ReactNod
               ))}
             </nav>
           </div>
-          <div className="mt-auto p-4">
+          <div className="mt-auto p-4 space-y-4">
             <Card>
               <CardHeader className="p-2 pt-0 md:p-4">
                 <CardTitle>Low on units?</CardTitle>
@@ -161,6 +164,37 @@ export function ConsumerDashboardLayout({ children }: { children: React.ReactNod
                 </Button>
               </CardContent>
             </Card>
+             <Accordion type="single" collapsible className="w-full">
+              <AccordionItem value="info" className="border-none">
+                <AccordionTrigger className="p-0 hover:no-underline justify-center text-xs text-muted-foreground">
+                    More Information
+                </AccordionTrigger>
+                <AccordionContent className="text-sm text-muted-foreground space-y-3 pt-4">
+                  <div className="flex items-start gap-3">
+                    <MapPin className="h-4 w-4 mt-1 flex-shrink-0 text-primary" />
+                    <div>
+                        <h4 className="font-semibold text-foreground mb-1">REG Head Office</h4>
+                        <p>KN 82 ST, Kigali, Rwanda</p>
+                        <p>Phone: +250 788 385 171</p>
+                    </div>
+                  </div>
+                   <div className="flex items-start gap-3">
+                    <BookOpen className="h-4 w-4 mt-1 flex-shrink-0 text-primary" />
+                    <div>
+                        <h4 className="font-semibold text-foreground mb-1">How to Use</h4>
+                        <p>Use the dashboard to monitor your balance and review usage history.</p>
+                    </div>
+                  </div>
+                   <div className="flex items-start gap-3">
+                    <FileText className="h-4 w-4 mt-1 flex-shrink-0 text-primary" />
+                    <div>
+                        <h4 className="font-semibold text-foreground mb-1">Your Statement</h4>
+                        <p>Download your invoices from the billing history section.</p>
+                    </div>
+                  </div>
+                </AccordionContent>
+              </AccordionItem>
+            </Accordion>
           </div>
         </div>
       </div>
