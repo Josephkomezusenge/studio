@@ -168,7 +168,8 @@ export async function getRecentIncidents(limit = 100): Promise<Incident[]> {
 export async function getDashboardStats(): Promise<DashboardStats> {
     await mockDelay(700);
     const allIncidents = consumers.flatMap(c => c.incidents);
-    const theftAlerts = allIncidents.filter(i => i.status !== 'Resolved').length;
+    const unresolvedIncidents = allIncidents.filter(i => i.status !== 'Resolved');
+    const theftAlerts = unresolvedIncidents.length;
     const recheckedCount = allIncidents.filter(i => i.status === 'To be rechecked').length;
     
     const totalKwh = consumers.reduce((acc, consumer) => {
@@ -177,11 +178,15 @@ export async function getDashboardStats(): Promise<DashboardStats> {
     }, 0)
     const totalMwh = (totalKwh / 1000).toFixed(1);
 
+    // Assuming an average loss of 15,000 RWF per unresolved incident
+    const averageLossPerIncident = 15000;
+    const potentialRevenueLoss = theftAlerts * averageLossPerIncident;
+
     const stats: DashboardStats = {
         totalConsumers: { value: consumers.length, change: "+5.1% from last month" },
         theftAlerts: { value: theftAlerts, change: `${recheckedCount} cases require re-checking` },
         energyDistributed: { value: `${totalMwh} MWh`, change: "+12.2% from last month" },
-        potentialRevenueLoss: { value: 6890450, change: "Based on active theft alerts" },
+        potentialRevenueLoss: { value: potentialRevenueLoss, change: "Based on active theft alerts" },
     };
     return Promise.resolve(stats);
 }
