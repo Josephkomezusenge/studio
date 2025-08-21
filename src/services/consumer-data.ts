@@ -90,7 +90,128 @@ export interface ConsumerDashboardData {
     notifications: Notification[];
 }
 
-let consumers: Consumer[] = [];
+let consumers: Consumer[] = [
+    {
+        id: "METER-001",
+        name: "Alice U.",
+        location: "Kacyiru, Kigali",
+        gpsData: "1.9441° S, 30.0619° E",
+        meterReadings: [120, 125, 130, 132, 138, 145, 150],
+        normalConsumptionPattern: [5, 5, 2, 6, 7, 5, 5],
+        status: "Active",
+        incidents: [
+            {
+                id: "CASE-87654",
+                date: "2024-07-25T10:00:00Z",
+                status: "Pending",
+                report: "Meter appears to have been tampered with. The seal is broken and there are visible scratches on the casing. Consumption has dropped by 50% in the last week, which is highly suspicious.",
+                meterId: "METER-001",
+                location: "Kacyiru, Kigali",
+            },
+        ],
+    },
+    {
+        id: "METER-002",
+        name: "Bob K.",
+        location: "Kimihurura, Kigali",
+        gpsData: "1.9564° S, 30.0821° E",
+        meterReadings: [200, 210, 220, 235, 250, 260, 275],
+        normalConsumptionPattern: [10, 10, 15, 15, 10, 15, 15],
+        status: "Active",
+        incidents: [
+            {
+                id: "CASE-87653",
+                date: "2024-07-24T14:30:00Z",
+                status: "Resolved",
+                report: "A bypass connection was found, illegally diverting power to a neighboring unauthorized structure. The illegal connection has been removed and the meter recalibrated.",
+                meterId: "METER-002",
+                location: "Kimihurura, Kigali",
+                assignedTechnician: "John K.",
+                assignmentDate: "2024-07-24T15:00:00Z",
+                resolutionDate: "2024-07-25T11:00:00Z",
+                resolutionDeadline: "2024-07-25T17:00:00Z",
+                resolution: {
+                    details: "Technician identified and removed an illegal bypass. Meter functionality has been restored to normal.",
+                    beforePhotoUrl: "https://placehold.co/600x400.png",
+                    afterPhotoUrl: "https://placehold.co/600x400.png"
+                }
+            },
+        ],
+    },
+     {
+        id: "METER-003",
+        name: "Charlie M.",
+        location: "Gisozi, Kigali",
+        gpsData: "1.9217° S, 30.0631° E",
+        meterReadings: [50, 55, 58, 60, 62, 65, 70],
+        normalConsumptionPattern: [5, 3, 2, 2, 3, 5, 5],
+        status: "Active",
+        incidents: [
+             {
+                id: "CASE-87652",
+                date: "2024-07-23T09:00:00Z",
+                status: `Technician Assigned (Mary N.)`,
+                report: "Sudden and unexplained drop in consumption. No visual signs of tampering, but the meter readings are inconsistent with historical data for this user. Possible internal fault or sophisticated tampering.",
+                meterId: "METER-003",
+                location: "Gisozi, Kigali",
+                assignedTechnician: "Mary N.",
+                assignmentDate: "2024-07-23T10:00:00Z",
+                resolutionDeadline: "2024-07-26T17:00:00Z",
+                progressNotes: "Technician is on site and has begun diagnostics. Preliminary findings suggest a potential software issue with the meter's reporting."
+            },
+        ],
+    },
+    {
+        id: "METER-004",
+        name: "David T.",
+        location: "Remera, Kigali",
+        gpsData: "1.9634° S, 30.1065° E",
+        meterReadings: [300, 310, 320, 325, 330, 340, 350],
+        normalConsumptionPattern: [10, 10, 5, 5, 10, 10, 10],
+        status: "Active",
+        incidents: [
+            {
+                id: "CASE-87651",
+                date: "2024-07-22T11:00:00Z",
+                status: 'To be rechecked',
+                report: "The user reported a complete power outage. A technician was dispatched and resolved the issue by replacing a faulty circuit breaker. However, the user is now reporting abnormally high readings.",
+                meterId: "METER-004",
+                location: "Remera, Kigali",
+                assignedTechnician: "Peter M.",
+                assignmentDate: "2024-07-22T12:00:00Z",
+                resolutionDate: "2024-07-22T16:00:00Z",
+                resolutionDeadline: "2024-07-24T17:00:00Z",
+                 resolution: {
+                    details: "Replaced main breaker. Power restored.",
+                    beforePhotoUrl: "https://placehold.co/600x400.png",
+                    afterPhotoUrl: "https://placehold.co/600x400.png"
+                }
+            },
+        ],
+    },
+     {
+        id: "METER-005",
+        name: "Eva G.",
+        location: "Nyamirambo, Kigali",
+        gpsData: "1.9772° S, 30.0409° E",
+        meterReadings: [150, 155, 160, 162, 165, 170, 175],
+        normalConsumptionPattern: [5, 5, 2, 3, 5, 5, 5],
+        status: "Active",
+        incidents: [
+             {
+                id: "CASE-87650",
+                date: "2024-07-21T08:00:00Z",
+                status: 'In Progress',
+                report: "Anonymous tip-off about an illegal connection at this location. No significant data anomaly detected, but a physical inspection is required to verify the claim.",
+                meterId: "METER-005",
+                location: "Nyamirambo, Kigali",
+                 assignedTechnician: "John K.",
+                assignmentDate: "2024-07-25T16:00:00Z",
+                resolutionDeadline: "2024-07-28T17:00:00Z",
+            },
+        ],
+    },
+];
 
 let mockBillingHistory: Omit<BillingHistoryItem, 'units'>[] = [];
 
@@ -108,21 +229,19 @@ const mockDelay = (ms: number) => new Promise(res => setTimeout(res, ms));
 
 export async function getConsumers(): Promise<Consumer[]> {
   await mockDelay(500);
-
-  // In a real app this would come from a database.
-  // We check localStorage for signed up users.
-  if (typeof localStorage !== 'undefined') {
+  
+  if (typeof window !== 'undefined' && localStorage) {
     const signedUpUsers = JSON.parse(localStorage.getItem('signed_up_users') || '[]');
     
-    const allConsumers = signedUpUsers.map((user: any) => ({
+    const allConsumers: Consumer[] = signedUpUsers.map((user: any): Consumer => ({
         id: user.meterId,
         name: user.username,
         location: user.location,
-        gpsData: 'N/A',
-        meterReadings: [],
-        normalConsumptionPattern: [],
-        incidents: [],
-        status: 'Active',
+        gpsData: 'N/A', // Assuming GPS data isn't collected at sign-up
+        meterReadings: [], // Default value
+        normalConsumptionPattern: [], // Default value
+        incidents: [], // Default value
+        status: 'Active', // Default status
     }));
     
     return Promise.resolve(allConsumers);
