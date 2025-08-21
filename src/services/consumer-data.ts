@@ -214,13 +214,28 @@ export async function getMonthlyConsumptionData(): Promise<MonthlyConsumptionDat
 
 export async function getTheftHotspots(): Promise<TheftHotspot[]> {
     await mockDelay(400);
-    const hotspots: TheftHotspot[] = [
-        { id: 1, name: 'Kacyiru Outage', top: '35%', left: '55%' },
-        { id: 2, name: 'Gikondo Anomaly', top: '50%', left: '45%' },
-        { id: 3, name: 'Remera Power Dip', top: '45%', left: '68%' },
-        { id: 4, name: 'Nyamirambo Surge', top: '65%', left: '30%' },
-        { id: 5, name: 'Kimihurura Cluster', top: '42%', left: '58%' },
-    ];
+    const allIncidents = await getRecentIncidents();
+    const unresolvedIncidents = allIncidents.filter(incident => incident.status !== 'Resolved');
+
+    // Group incidents by location
+    const locations: Record<string, number> = {};
+    unresolvedIncidents.forEach(incident => {
+        if(locations[incident.location]) {
+            locations[incident.location]++;
+        } else {
+            locations[incident.location] = 1;
+        }
+    });
+    
+    // Create hotspots from locations with unresolved incidents
+    const hotspots: TheftHotspot[] = Object.keys(locations).map((location, index) => ({
+        id: index + 1,
+        name: `${location} (${locations[location]} active alert${locations[location] > 1 ? 's' : ''})`,
+        // Assign random positions for visualization purposes
+        top: `${Math.random() * (80 - 20) + 20}%`,
+        left: `${Math.random() * (80 - 20) + 20}%`,
+    }));
+    
     return Promise.resolve(hotspots);
 }
 
