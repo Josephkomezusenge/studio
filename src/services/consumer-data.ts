@@ -1,4 +1,5 @@
 
+
 'use server';
 
 import { differenceInHours, format } from 'date-fns';
@@ -171,6 +172,7 @@ export async function getDashboardStats(): Promise<DashboardStats> {
     const unresolvedIncidents = allIncidents.filter(i => i.status !== 'Resolved');
     const theftAlerts = unresolvedIncidents.length;
     const recheckedCount = allIncidents.filter(i => i.status === 'To be rechecked').length;
+    const allConsumers = await getConsumers();
     
     const totalKwh = consumers.reduce((acc, consumer) => {
         const lastReading = consumer.meterReadings[consumer.meterReadings.length - 1] || 0;
@@ -183,7 +185,7 @@ export async function getDashboardStats(): Promise<DashboardStats> {
     const potentialRevenueLoss = theftAlerts * averageLossPerIncident;
 
     const stats: DashboardStats = {
-        totalConsumers: { value: consumers.length, change: "+5.1% from last month" },
+        totalConsumers: { value: allConsumers.length, change: "+5.1% from last month" },
         theftAlerts: { value: theftAlerts, change: `${recheckedCount} cases require re-checking` },
         energyDistributed: { value: `${totalMwh} MWh`, change: "+12.2% from last month" },
         potentialRevenueLoss: { value: potentialRevenueLoss, change: "Based on active theft alerts" },
