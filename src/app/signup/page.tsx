@@ -36,7 +36,7 @@ export default function SignupPage() {
     }
     setLoading(true);
 
-    // Save to Firestore
+    // Save to Firestore, which is our primary database
     const firestoreResult = await addConsumerToFirestore({
       username,
       meterId,
