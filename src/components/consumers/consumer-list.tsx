@@ -3,7 +3,7 @@
 
 import { useEffect, useState } from 'react';
 import { db } from '@/lib/firebase';
-import { collection, onSnapshot, Timestamp } from 'firebase/firestore';
+import { collection, onSnapshot, Timestamp, getDocs } from 'firebase/firestore';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -26,12 +26,15 @@ export function ConsumerList() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    setLoading(true);
-    const unsubscribe = onSnapshot(collection(db, "consumers"), (snapshot) => {
-      const consumersData: FirestoreConsumer[] = [];
-      snapshot.forEach((doc) => {
+    const fetchAndSubscribe = async () => {
+      setLoading(true);
+      
+      // Initial fetch to prevent empty state on first render
+      const initialSnapshot = await getDocs(collection(db, "consumers"));
+      const initialConsumers: FirestoreConsumer[] = [];
+      initialSnapshot.forEach((doc) => {
         const data = doc.data();
-        consumersData.push({ 
+        initialConsumers.push({ 
           id: doc.id,
           username: data.username,
           phoneNumber: data.phoneNumber,
@@ -39,12 +42,34 @@ export function ConsumerList() {
           createdAt: data.createdAt,
         });
       });
-      setConsumers(consumersData.sort((a, b) => b.createdAt.toMillis() - a.createdAt.toMillis()));
+      setConsumers(initialConsumers.sort((a, b) => b.createdAt.toMillis() - a.createdAt.toMillis()));
       setLoading(false);
-    });
+
+      // Set up real-time listener
+      const unsubscribe = onSnapshot(collection(db, "consumers"), (snapshot) => {
+        const consumersData: FirestoreConsumer[] = [];
+        snapshot.forEach((doc) => {
+          const data = doc.data();
+          consumersData.push({ 
+            id: doc.id,
+            username: data.username,
+            phoneNumber: data.phoneNumber,
+            location: data.location,
+            createdAt: data.createdAt,
+          });
+        });
+        setConsumers(consumersData.sort((a, b) => b.createdAt.toMillis() - a.createdAt.toMillis()));
+      });
+
+      return unsubscribe;
+    };
+
+    const unsubscribePromise = fetchAndSubscribe();
 
     // Cleanup subscription on unmount
-    return () => unsubscribe();
+    return () => {
+      unsubscribePromise.then(unsubscribe => unsubscribe && unsubscribe());
+    };
   }, []);
 
   const renderSkeleton = () => (
