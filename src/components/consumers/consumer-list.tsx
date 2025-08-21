@@ -31,20 +31,22 @@ export function ConsumerList() {
     const q = query(consumersCollection, orderBy("createdAt", "desc"));
 
     const unsubscribe = onSnapshot(q, (snapshot) => {
-      const consumersData: FirestoreConsumer[] = [];
-      snapshot.forEach((doc) => {
+      const consumersData: FirestoreConsumer[] = snapshot.docs.map(doc => {
         const data = doc.data();
-        consumersData.push({ 
+        return {
           id: doc.id,
-          username: data.username,
-          phoneNumber: data.phoneNumber,
-          location: data.location,
-          meterId: data.meterId,
-          createdAt: data.createdAt,
-        });
+          username: data.username || 'N/A',
+          phoneNumber: data.phoneNumber || 'N/A',
+          location: data.location || 'N/A',
+          meterId: data.meterId || 'N/A',
+          createdAt: data.createdAt || Timestamp.now(),
+        } as FirestoreConsumer;
       });
       setConsumers(consumersData);
       setLoading(false);
+    }, (error) => {
+        console.error("Error fetching consumers:", error);
+        setLoading(false);
     });
 
     // Cleanup subscription on unmount
@@ -126,7 +128,7 @@ export function ConsumerList() {
             <CardContent className="flex-grow space-y-2 text-sm text-muted-foreground">
                 <p className="flex items-center gap-2"><Gauge size={16} className="text-primary"/> <strong>Meter ID:</strong> {consumer.meterId}</p>
                 <p className="flex items-center gap-2"><Phone size={16} className="text-primary"/> <strong>Phone:</strong> {consumer.phoneNumber}</p>
-                <p className="flex items-center gap-2"><Calendar size={16} className="text-primary"/> <strong>Registered:</strong> {format(consumer.createdAt.toDate(), 'PP')}</p>
+                <p className="flex items-center gap-2"><Calendar size={16} className="text-primary"/> <strong>Registered:</strong> {consumer.createdAt ? format(consumer.createdAt.toDate(), 'PP') : 'N/A'}</p>
             </CardContent>
             <CardFooter>
                 <Badge variant='default'>Active</Badge>
