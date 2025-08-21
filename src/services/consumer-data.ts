@@ -145,7 +145,8 @@ export async function getConsumerById(id: string): Promise<Consumer | undefined>
 
 export async function getConsumerByName(name: string): Promise<Consumer | undefined> {
   await mockDelay(100);
-  const consumer = consumers.find(c => c.name === name);
+  const allConsumers = await getConsumers();
+  const consumer = allConsumers.find(c => c.name === name);
   if (!consumer) return undefined;
   const hasUnresolvedIncident = consumer.incidents.some(incident => incident.status !== 'Resolved');
   return Promise.resolve({
@@ -430,4 +431,9 @@ export async function markNotificationAsRead(notificationId: string): Promise<{ 
     return Promise.resolve({ success: false });
 }
 
+export async function getConsumersByLocation(location: string): Promise<Consumer[]> {
+    await mockDelay(300);
+    const allConsumers = await getConsumers();
+    return allConsumers.filter(c => c.location.startsWith(location));
+}
     
