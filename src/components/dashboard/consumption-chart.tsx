@@ -1,7 +1,7 @@
 "use client"
 
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip } from "recharts"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart"
 import { useEffect, useState } from "react"
 import { getMonthlyConsumptionData, MonthlyConsumptionData } from "@/services/consumer-data"
@@ -36,6 +36,7 @@ export function ConsumptionChart() {
        <Card>
         <CardHeader>
           <CardTitle>Consumption Overview</CardTitle>
+          <CardDescription>Breakdown of energy consumption by location.</CardDescription>
         </CardHeader>
         <CardContent className="pl-2">
             <div className="h-[350px] w-full flex items-center justify-center">
@@ -50,12 +51,13 @@ export function ConsumptionChart() {
     <Card>
       <CardHeader>
         <CardTitle>Consumption Overview</CardTitle>
+        <CardDescription>Breakdown of energy consumption by location.</CardDescription>
       </CardHeader>
       <CardContent className="pl-2">
         <ChartContainer config={chartConfig} className="min-h-[350px] w-full">
           <BarChart data={data}>
             <XAxis
-              dataKey="month"
+              dataKey="location"
               stroke="hsl(var(--muted-foreground))"
               fontSize={12}
               tickLine={false}
@@ -67,6 +69,7 @@ export function ConsumptionChart() {
               tickLine={false}
               axisLine={false}
               tickFormatter={(value) => `${value / 1000}k`}
+              label={{ value: "Consumption (kWh)", angle: -90, position: 'insideLeft' }}
             />
             <ChartTooltip
               content={<ChartTooltipContent />}

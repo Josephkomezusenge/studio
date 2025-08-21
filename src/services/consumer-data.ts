@@ -45,7 +45,7 @@ export interface DashboardStats {
 }
 
 export interface MonthlyConsumptionData {
-    month: string;
+    location: string;
     total: number;
     theft: number;
 }
@@ -195,17 +195,30 @@ export async function getDashboardStats(): Promise<DashboardStats> {
 
 export async function getMonthlyConsumptionData(): Promise<MonthlyConsumptionData[]> {
     await mockDelay(1200);
-    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
     const allConsumers = await getConsumers();
-    const numConsumers = allConsumers.length || 1; // Avoid division by zero
 
-    const data: MonthlyConsumptionData[] = months.map(month => {
-        // Simulate a base consumption per consumer, with some randomness
-        const baseConsumption = numConsumers * (Math.random() * (150 - 50) + 50); // Each consumer uses 50-150 kWh/month
-        const theft = Math.floor(baseConsumption * (Math.random() * 0.15)); // Theft is 0-15% of consumption
-        const total = Math.floor(baseConsumption + theft);
-        return { month, total, theft };
+    const consumptionByLocation: Record<string, { total: number; theft: number }> = {};
+
+    allConsumers.forEach(consumer => {
+        const location = consumer.location.split(',')[0].trim(); // Use a simpler location name (e.g., "Kacyiru")
+        if (!consumptionByLocation[location]) {
+            consumptionByLocation[location] = { total: 0, theft: 0 };
+        }
+
+        // Simulate monthly consumption for each consumer
+        const baseConsumption = Math.random() * (150 - 50) + 50; // Each consumer uses 50-150 kWh/month
+        const theft = baseConsumption * (Math.random() * 0.15); // Theft is 0-15% of consumption
+        const total = baseConsumption + theft;
+        
+        consumptionByLocation[location].total += total;
+        consumptionByLocation[location].theft += theft;
     });
+
+    const data: MonthlyConsumptionData[] = Object.entries(consumptionByLocation).map(([location, values]) => ({
+        location,
+        total: Math.floor(values.total),
+        theft: Math.floor(values.theft),
+    }));
 
     return Promise.resolve(data);
 }
