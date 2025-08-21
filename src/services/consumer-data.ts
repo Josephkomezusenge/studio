@@ -1,8 +1,9 @@
 
-
 'use server';
 
 import { differenceInHours, format } from 'date-fns';
+import { collection, getDocs } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
 
 export interface IncidentResolution {
   details: string;
@@ -230,33 +231,29 @@ const mockDelay = (ms: number) => new Promise(res => setTimeout(res, ms));
 export async function getConsumers(): Promise<Consumer[]> {
   await mockDelay(500);
 
-  if (typeof window !== 'undefined' && localStorage) {
-    const signedUpUsers = JSON.parse(localStorage.getItem('signed_up_users') || '[]');
+    const firestoreConsumersSnapshot = await getDocs(collection(db, "consumers"));
+    const firestoreConsumers: Consumer[] = firestoreConsumersSnapshot.docs.map(doc => {
+        const data = doc.data();
+        return {
+            id: data.meterId,
+            name: data.username,
+            location: data.location,
+            gpsData: 'N/A', // Placeholder
+            meterReadings: [], // Placeholder
+            normalConsumptionPattern: [], // Placeholder
+            incidents: [], // Placeholder
+            status: 'Active',
+        };
+    });
 
-    const newConsumers: Consumer[] = signedUpUsers.map((user: any): Consumer => ({
-      id: user.meterId,
-      name: user.username,
-      location: user.location,
-      gpsData: 'N/A',
-      meterReadings: [],
-      normalConsumptionPattern: [],
-      incidents: [],
-      status: 'Active',
-    }));
-    
-    // Combine seeded consumers with new consumers from localStorage, avoiding duplicates
     const combinedConsumers = [...consumers];
-    newConsumers.forEach(newConsumer => {
+    firestoreConsumers.forEach(newConsumer => {
         if (!combinedConsumers.some(c => c.id === newConsumer.id || c.name === newConsumer.name)) {
             combinedConsumers.push(newConsumer);
         }
     });
 
     return Promise.resolve(combinedConsumers);
-  }
-  
-  // Return the default list if localStorage is not available (e.g., during server-side rendering)
-  return Promise.resolve(consumers);
 }
 
 export async function getConsumerById(id: string): Promise<Consumer | undefined> {

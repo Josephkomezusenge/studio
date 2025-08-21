@@ -11,6 +11,7 @@ import { Zap, User, Gauge, Phone, Lock, MapPin } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
 import { ThemeToggle } from '@/components/theme-toggle';
+import { addConsumerToFirestore } from '@/services/firestore';
 
 export default function SignupPage() {
   const [username, setUsername] = useState('');
@@ -23,7 +24,7 @@ export default function SignupPage() {
   const router = useRouter();
   const { toast } = useToast();
 
-  const handleSignup = (e: React.FormEvent) => {
+  const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
     if (password !== confirmPassword) {
       toast({
@@ -35,20 +36,35 @@ export default function SignupPage() {
     }
     setLoading(true);
 
-    // Simulate API call for account creation
-    setTimeout(() => {
-        const existingUsers = JSON.parse(localStorage.getItem('signed_up_users') || '[]');
-        const newUser = { username, password, meterId, phoneNumber, location, role: 'consumer' };
-        existingUsers.push(newUser);
-        localStorage.setItem('signed_up_users', JSON.stringify(existingUsers));
+    // Save to Firestore
+    const firestoreResult = await addConsumerToFirestore({
+      username,
+      meterId,
+      phoneNumber,
+      location,
+    });
 
-        toast({
-            title: "Account Created",
-            description: "You can now log in with your new credentials.",
-        });
-        router.push('/login');
-        setLoading(false);
-    }, 1500);
+    if (firestoreResult.success) {
+      // Also save user credentials to localStorage for login simulation
+      const existingUsers = JSON.parse(localStorage.getItem('signed_up_users') || '[]');
+      const newUser = { username, password, meterId, phoneNumber, location, role: 'consumer' };
+      existingUsers.push(newUser);
+      localStorage.setItem('signed_up_users', JSON.stringify(existingUsers));
+
+      toast({
+        title: "Account Created",
+        description: "You can now log in with your new credentials.",
+      });
+      router.push('/login');
+    } else {
+      toast({
+        title: "Signup Failed",
+        description: firestoreResult.error || "Could not create your account. Please try again.",
+        variant: "destructive",
+      });
+    }
+
+    setLoading(false);
   };
 
   return (

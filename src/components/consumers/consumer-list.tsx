@@ -1,7 +1,9 @@
+
 "use client";
 
 import { useEffect, useState } from 'react';
-import { getConsumers, Consumer } from '@/services/consumer-data';
+import { db } from '@/lib/firebase';
+import { collection, onSnapshot, Timestamp } from 'firebase/firestore';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -9,34 +11,42 @@ import { MoreHorizontal, User } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Skeleton } from '../ui/skeleton';
 import { Avatar, AvatarFallback } from '../ui/avatar';
+import { format } from 'date-fns';
+
+interface FirestoreConsumer {
+  id: string;
+  username: string;
+  phoneNumber: string;
+  location: string;
+  createdAt: Timestamp;
+}
 
 export function ConsumerList() {
-  const [consumers, setConsumers] = useState<Consumer[]>([]);
+  const [consumers, setConsumers] = useState<FirestoreConsumer[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    async function fetchData() {
-      setLoading(true);
-      const data = await getConsumers();
-      setConsumers(data);
+    setLoading(true);
+    const unsubscribe = onSnapshot(collection(db, "consumers"), (snapshot) => {
+      const consumersData: FirestoreConsumer[] = [];
+      snapshot.forEach((doc) => {
+        const data = doc.data();
+        consumersData.push({ 
+          id: doc.id,
+          username: data.username,
+          phoneNumber: data.phoneNumber,
+          location: data.location,
+          createdAt: data.createdAt,
+        });
+      });
+      setConsumers(consumersData.sort((a, b) => b.createdAt.toMillis() - a.createdAt.toMillis()));
       setLoading(false);
-    }
-    fetchData();
+    });
+
+    // Cleanup subscription on unmount
+    return () => unsubscribe();
   }, []);
 
-  const getStatusBadgeVariant = (status: 'Active' | 'Inactive' | 'Alert'): 'default' | 'secondary' | 'destructive' => {
-    switch (status) {
-      case 'Active':
-        return 'default';
-      case 'Inactive':
-        return 'secondary';
-      case 'Alert':
-        return 'destructive';
-      default:
-        return 'default';
-    }
-  }
-  
   const renderSkeleton = () => (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {[...Array(6)].map((_, i) => (
@@ -75,7 +85,7 @@ export function ConsumerList() {
     <Card>
       <CardHeader>
         <CardTitle>All Consumers</CardTitle>
-        <CardDescription>A list of all consumers in the system.</CardDescription>
+        <CardDescription>A list of all consumers in the system, updated in real-time.</CardDescription>
       </CardHeader>
       <CardContent className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {consumers.map((consumer) => (
@@ -86,7 +96,7 @@ export function ConsumerList() {
                </Avatar>
                <div className="flex-grow">
                  <CardTitle className="text-xl">
-                    {consumer.name}
+                    {consumer.username}
                 </CardTitle>
                 <CardDescription>{consumer.location}</CardDescription>
                </div>
@@ -106,11 +116,11 @@ export function ConsumerList() {
                 </DropdownMenu>
             </CardHeader>
             <CardContent className="flex-grow space-y-2 text-sm">
-                <p><strong>Meter ID:</strong> {consumer.id}</p>
-                <p><strong>GPS Coordinates:</strong> {consumer.gpsData}</p>
+                <p><strong>Phone:</strong> {consumer.phoneNumber}</p>
+                <p><strong>Registered:</strong> {format(consumer.createdAt.toDate(), 'PPP')}</p>
             </CardContent>
             <CardFooter>
-                <Badge variant={getStatusBadgeVariant(consumer.status)}>{consumer.status}</Badge>
+                <Badge variant='default'>Active</Badge>
             </CardFooter>
           </Card>
         ))}
