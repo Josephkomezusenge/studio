@@ -3,11 +3,11 @@
 
 import { useEffect, useState } from 'react';
 import { db } from '@/lib/firebase';
-import { collection, onSnapshot, Timestamp, getDocs } from 'firebase/firestore';
+import { collection, onSnapshot, Timestamp, getDocs, query, orderBy } from 'firebase/firestore';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { MoreHorizontal, User } from 'lucide-react';
+import { MoreHorizontal, User, Phone, MapPin, Calendar, Gauge } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Skeleton } from '../ui/skeleton';
 import { Avatar, AvatarFallback } from '../ui/avatar';
@@ -18,6 +18,7 @@ interface FirestoreConsumer {
   username: string;
   phoneNumber: string;
   location: string;
+  meterId: string;
   createdAt: Timestamp;
 }
 
@@ -26,66 +27,48 @@ export function ConsumerList() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchAndSubscribe = async () => {
-      setLoading(true);
-      
-      // Initial fetch to prevent empty state on first render
-      const initialSnapshot = await getDocs(collection(db, "consumers"));
-      const initialConsumers: FirestoreConsumer[] = [];
-      initialSnapshot.forEach((doc) => {
+    const consumersCollection = collection(db, "consumers");
+    const q = query(consumersCollection, orderBy("createdAt", "desc"));
+
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+      const consumersData: FirestoreConsumer[] = [];
+      snapshot.forEach((doc) => {
         const data = doc.data();
-        initialConsumers.push({ 
+        consumersData.push({ 
           id: doc.id,
           username: data.username,
           phoneNumber: data.phoneNumber,
           location: data.location,
+          meterId: data.meterId,
           createdAt: data.createdAt,
         });
       });
-      setConsumers(initialConsumers.sort((a, b) => b.createdAt.toMillis() - a.createdAt.toMillis()));
+      setConsumers(consumersData);
       setLoading(false);
-
-      // Set up real-time listener
-      const unsubscribe = onSnapshot(collection(db, "consumers"), (snapshot) => {
-        const consumersData: FirestoreConsumer[] = [];
-        snapshot.forEach((doc) => {
-          const data = doc.data();
-          consumersData.push({ 
-            id: doc.id,
-            username: data.username,
-            phoneNumber: data.phoneNumber,
-            location: data.location,
-            createdAt: data.createdAt,
-          });
-        });
-        setConsumers(consumersData.sort((a, b) => b.createdAt.toMillis() - a.createdAt.toMillis()));
-      });
-
-      return unsubscribe;
-    };
-
-    const unsubscribePromise = fetchAndSubscribe();
+    });
 
     // Cleanup subscription on unmount
-    return () => {
-      unsubscribePromise.then(unsubscribe => unsubscribe && unsubscribe());
-    };
+    return () => unsubscribe();
   }, []);
 
   const renderSkeleton = () => (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {[...Array(6)].map((_, i) => (
           <Card key={i}>
-            <CardHeader>
-              <Skeleton className="h-6 w-3/4" />
-              <Skeleton className="h-4 w-1/2" />
+            <CardHeader className="flex-row gap-4 items-center">
+                <Skeleton className="h-12 w-12 rounded-full" />
+                <div className="flex-grow space-y-2">
+                    <Skeleton className="h-5 w-3/4" />
+                    <Skeleton className="h-4 w-1/2" />
+                </div>
             </CardHeader>
-            <CardContent className="space-y-2">
+            <CardContent className="space-y-3">
               <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-5/6" />
               <Skeleton className="h-4 w-full" />
             </CardContent>
             <CardFooter>
-               <Skeleton className="h-6 w-1/4" />
+               <Skeleton className="h-6 w-20 rounded-full" />
             </CardFooter>
           </Card>
         ))}
@@ -97,7 +80,7 @@ export function ConsumerList() {
         <Card>
             <CardHeader>
                 <CardTitle>All Consumers</CardTitle>
-                <CardDescription>A list of all consumers in the system.</CardDescription>
+                <CardDescription>A list of all consumers in the system, updated in real-time.</CardDescription>
             </CardHeader>
             <CardContent>
                 {renderSkeleton()}
@@ -117,13 +100,13 @@ export function ConsumerList() {
           <Card key={consumer.id} className="flex flex-col">
             <CardHeader className="flex-row gap-4 items-center">
                <Avatar className="w-12 h-12 border">
-                 <AvatarFallback><User /></AvatarFallback>
+                 <AvatarFallback>{consumer.username.charAt(0).toUpperCase()}</AvatarFallback>
                </Avatar>
                <div className="flex-grow">
                  <CardTitle className="text-xl">
                     {consumer.username}
                 </CardTitle>
-                <CardDescription>{consumer.location}</CardDescription>
+                <CardDescription className="flex items-center gap-1.5"><MapPin size={14}/>{consumer.location}</CardDescription>
                </div>
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
@@ -133,16 +116,17 @@ export function ConsumerList() {
                     </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                    <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                    <DropdownMenuItem>View Details</DropdownMenuItem>
-                    <DropdownMenuItem>Check Consumption</DropdownMenuItem>
-                    <DropdownMenuItem>Disconnect Meter</DropdownMenuItem>
+                        <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                        <DropdownMenuItem>View Details</DropdownMenuItem>
+                        <DropdownMenuItem>Check Consumption</DropdownMenuItem>
+                        <DropdownMenuItem className="text-destructive">Disconnect Meter</DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>
             </CardHeader>
-            <CardContent className="flex-grow space-y-2 text-sm">
-                <p><strong>Phone:</strong> {consumer.phoneNumber}</p>
-                <p><strong>Registered:</strong> {format(consumer.createdAt.toDate(), 'PPP')}</p>
+            <CardContent className="flex-grow space-y-2 text-sm text-muted-foreground">
+                <p className="flex items-center gap-2"><Gauge size={16} className="text-primary"/> <strong>Meter ID:</strong> {consumer.meterId}</p>
+                <p className="flex items-center gap-2"><Phone size={16} className="text-primary"/> <strong>Phone:</strong> {consumer.phoneNumber}</p>
+                <p className="flex items-center gap-2"><Calendar size={16} className="text-primary"/> <strong>Registered:</strong> {format(consumer.createdAt.toDate(), 'PP')}</p>
             </CardContent>
             <CardFooter>
                 <Badge variant='default'>Active</Badge>
