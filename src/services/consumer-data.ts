@@ -195,20 +195,18 @@ export async function getDashboardStats(): Promise<DashboardStats> {
 
 export async function getMonthlyConsumptionData(): Promise<MonthlyConsumptionData[]> {
     await mockDelay(1200);
-    const data: MonthlyConsumptionData[] = [
-      { month: "Jan", total: Math.floor(Math.random() * 2000) + 1000, theft: Math.floor(Math.random() * 500) },
-      { month: "Feb", total: Math.floor(Math.random() * 2000) + 1000, theft: Math.floor(Math.random() * 500) },
-      { month: "Mar", total: Math.floor(Math.random() * 2000) + 1000, theft: Math.floor(Math.random() * 500) },
-      { month: "Apr", total: Math.floor(Math.random() * 2000) + 1000, theft: Math.floor(Math.random() * 500) },
-      { month: "May", total: Math.floor(Math.random() * 2000) + 1000, theft: Math.floor(Math.random() * 500) },
-      { month: "Jun", total: Math.floor(Math.random() * 2000) + 1000, theft: Math.floor(Math.random() * 500) },
-      { month: "Jul", total: Math.floor(Math.random() * 2000) + 1000, theft: Math.floor(Math.random() * 500) },
-      { month: "Aug", total: Math.floor(Math.random() * 2000) + 1000, theft: Math.floor(Math.random() * 500) },
-      { month: "Sep", total: Math.floor(Math.random() * 2000) + 1000, theft: Math.floor(Math.random() * 500) },
-      { month: "Oct", total: Math.floor(Math.random() * 2000) + 1000, theft: Math.floor(Math.random() * 500) },
-      { month: "Nov", total: Math.floor(Math.random() * 2000) + 1000, theft: Math.floor(Math.random() * 500) },
-      { month: "Dec", total: Math.floor(Math.random() * 2000) + 1000, theft: Math.floor(Math.random() * 500) },
-    ];
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const allConsumers = await getConsumers();
+    const numConsumers = allConsumers.length || 1; // Avoid division by zero
+
+    const data: MonthlyConsumptionData[] = months.map(month => {
+        // Simulate a base consumption per consumer, with some randomness
+        const baseConsumption = numConsumers * (Math.random() * (150 - 50) + 50); // Each consumer uses 50-150 kWh/month
+        const theft = Math.floor(baseConsumption * (Math.random() * 0.15)); // Theft is 0-15% of consumption
+        const total = Math.floor(baseConsumption + theft);
+        return { month, total, theft };
+    });
+
     return Promise.resolve(data);
 }
 
