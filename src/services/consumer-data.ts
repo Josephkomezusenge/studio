@@ -229,25 +229,34 @@ const mockDelay = (ms: number) => new Promise(res => setTimeout(res, ms));
 
 export async function getConsumers(): Promise<Consumer[]> {
   await mockDelay(500);
-  
+
   if (typeof window !== 'undefined' && localStorage) {
     const signedUpUsers = JSON.parse(localStorage.getItem('signed_up_users') || '[]');
-    
-    const allConsumers: Consumer[] = signedUpUsers.map((user: any): Consumer => ({
-        id: user.meterId,
-        name: user.username,
-        location: user.location,
-        gpsData: 'N/A', // Assuming GPS data isn't collected at sign-up
-        meterReadings: [], // Default value
-        normalConsumptionPattern: [], // Default value
-        incidents: [], // Default value
-        status: 'Active', // Default status
+
+    const newConsumers: Consumer[] = signedUpUsers.map((user: any): Consumer => ({
+      id: user.meterId,
+      name: user.username,
+      location: user.location,
+      gpsData: 'N/A',
+      meterReadings: [],
+      normalConsumptionPattern: [],
+      incidents: [],
+      status: 'Active',
     }));
     
-    return Promise.resolve(allConsumers);
+    // Combine seeded consumers with new consumers from localStorage, avoiding duplicates
+    const combinedConsumers = [...consumers];
+    newConsumers.forEach(newConsumer => {
+        if (!combinedConsumers.some(c => c.id === newConsumer.id || c.name === newConsumer.name)) {
+            combinedConsumers.push(newConsumer);
+        }
+    });
+
+    return Promise.resolve(combinedConsumers);
   }
   
-  return Promise.resolve([]);
+  // Return the default list if localStorage is not available (e.g., during server-side rendering)
+  return Promise.resolve(consumers);
 }
 
 export async function getConsumerById(id: string): Promise<Consumer | undefined> {
@@ -276,7 +285,8 @@ export async function getConsumerByName(name: string): Promise<Consumer | undefi
 
 export async function getRecentIncidents(limit = 100): Promise<Incident[]> {
   await mockDelay(800);
-  const allIncidents = consumers.flatMap(c => 
+  const allConsumers = await getConsumers();
+  const allIncidents = allConsumers.flatMap(c => 
     c.incidents.map(incident => ({
         ...incident,
         consumerName: c.name,
@@ -288,7 +298,7 @@ export async function getRecentIncidents(limit = 100): Promise<Incident[]> {
 
 export async function getDashboardStats(): Promise<DashboardStats> {
     await mockDelay(700);
-    const allIncidents = consumers.flatMap(c => c.incidents);
+    const allIncidents = await getRecentIncidents();
     const unresolvedIncidents = allIncidents.filter(i => i.status !== 'Resolved');
     const theftAlerts = unresolvedIncidents.length;
     const recheckedCount = allIncidents.filter(i => i.status === 'To be rechecked').length;
@@ -555,4 +565,6 @@ export async function getConsumersByLocation(location: string): Promise<Consumer
     const allConsumers = await getConsumers();
     return allConsumers.filter(c => c.location.startsWith(location));
 }
+    
+
     
