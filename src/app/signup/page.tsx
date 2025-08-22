@@ -28,6 +28,13 @@ export default function SignupPage() {
   const router = useRouter();
   const { toast } = useToast();
 
+  const validatePassword = (password: string) => {
+    const hasUpperCase = /[A-Z]/.test(password);
+    const hasNumber = /\d/.test(password);
+    const hasSpecialChar = /[!@#$%^&*(),.?":{}|<>]/.test(password);
+    return hasUpperCase && hasNumber && hasSpecialChar;
+  }
+
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
     if (password !== confirmPassword) {
@@ -38,6 +45,16 @@ export default function SignupPage() {
       });
       return;
     }
+
+    if (!validatePassword(password)) {
+       toast({
+        title: "Password Not Strong Enough",
+        description: "Password must include at least one uppercase letter, one number, and one special character.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     setLoading(true);
 
     // Save to Firestore, which is our primary database for consumers
