@@ -1,3 +1,4 @@
+
 "use client"
 
 import {
@@ -11,7 +12,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { MoreHorizontal, User } from "lucide-react"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
-import { getRecentIncidents, Incident } from "@/services/consumer-data"
+import { Incident } from "@/services/consumer-data"
 import { useEffect, useState } from "react"
 import { AlertDetailsDialog } from "../alerts/alert-details-dialog"
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel"
@@ -25,7 +26,8 @@ export function RecentIncidents() {
 
   useEffect(() => {
     async function fetchIncidents() {
-      const allIncidents = await getRecentIncidents(100) // Fetch all incidents
+      const response = await fetch('/api/incidents?limit=100');
+      const allIncidents = await response.json();
       setIncidents(allIncidents)
     }
     fetchIncidents()

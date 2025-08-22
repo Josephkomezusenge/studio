@@ -1,7 +1,8 @@
+
 "use client";
 
 import { useEffect, useState } from 'react';
-import { getRecentIncidents, Incident } from '@/services/consumer-data';
+import { Incident } from '@/services/consumer-data';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -29,7 +30,8 @@ export function AlertList({ defaultTab = 'all' }: AlertListProps) {
   useEffect(() => {
     async function fetchIncidents() {
       setLoading(true);
-      const allIncidents = await getRecentIncidents(20); 
+      const response = await fetch('/api/incidents?limit=20');
+      const allIncidents = await response.json(); 
       setIncidents(allIncidents);
       setLoading(false);
     }

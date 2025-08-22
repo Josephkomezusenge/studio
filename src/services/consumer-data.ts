@@ -1,5 +1,4 @@
 
-'use server';
 
 import { differenceInHours, format } from 'date-fns';
 import { collection, getDocs } from 'firebase/firestore';

@@ -9,7 +9,7 @@ import { RecentIncidents } from "./recent-incidents"
 import { TheftMap } from "./theft-map"
 import { CalendarDateRangePicker } from "./date-range-picker"
 import { useEffect, useState } from "react"
-import { getDashboardStats, DashboardStats, getRecentIncidents, Incident } from "@/services/consumer-data"
+import { DashboardStats, Incident } from "@/services/consumer-data"
 import { Skeleton } from "../ui/skeleton"
 import { format } from "date-fns"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../ui/dropdown-menu"
@@ -48,7 +48,8 @@ export function DashboardContent() {
     useEffect(() => {
         async function fetchData() {
             setLoading(true);
-            const data = await getDashboardStats();
+            const response = await fetch('/api/stats');
+            const data = await response.json();
             setStats(data);
             setLoading(false);
         }
@@ -57,7 +58,8 @@ export function DashboardContent() {
     
     const handleDownloadReport = async (formatType: 'csv' | 'pdf') => {
         setIsDownloading(true);
-        const incidents = await getRecentIncidents(1000); // Fetch all incidents
+        const response = await fetch('/api/incidents?limit=1000');
+        const incidents: Incident[] = await response.json();
 
         const headers = [
             "Case ID",

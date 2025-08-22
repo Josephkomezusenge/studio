@@ -53,7 +53,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion"
-import { getRecentIncidents, Incident } from '@/services/consumer-data';
+import { Incident } from '@/services/consumer-data';
 
 
 export function KwezaPowerDashboard({ children }: { children: React.ReactNode }) {
@@ -79,18 +79,8 @@ export function KwezaPowerDashboard({ children }: { children: React.ReactNode })
 
   useEffect(() => {
     async function fetchAndSetCounts() {
-        let allIncidents = await getRecentIncidents(100); // Fetch a larger number for accurate counts
-        const now = new Date();
-
-        allIncidents = allIncidents.map(incident => {
-            if (incident.resolutionDeadline && now > new Date(incident.resolutionDeadline) && incident.status !== 'Resolved') {
-                return { ...incident, status: 'To be rechecked' };
-            }
-            if (incident.status === 'In Progress' && !incident.assignedTechnician) {
-                return { ...incident, status: 'Pending' };
-            }
-            return incident;
-        });
+        const response = await fetch('/api/incidents?limit=100');
+        let allIncidents: Incident[] = await response.json();
 
         const pending = allIncidents.filter(i => i.status === 'Pending').length;
         const inProgress = allIncidents.filter(i => (i.status === 'In Progress' || i.status.startsWith('Technician Assigned')) && i.status !== 'Resolved').length;

@@ -5,7 +5,7 @@ import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip } from "recha
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart"
 import { useEffect, useState } from "react"
-import { getMonthlyConsumptionData, MonthlyConsumptionData, Consumer, getConsumersByLocation } from "@/services/consumer-data"
+import { MonthlyConsumptionData, Consumer } from "@/services/consumer-data"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { ScrollArea } from "../ui/scroll-area"
@@ -31,7 +31,8 @@ export function ConsumptionChart() {
   useEffect(() => {
     async function fetchData() {
       setLoading(true);
-      const monthlyData = await getMonthlyConsumptionData();
+      const response = await fetch('/api/consumption');
+      const monthlyData = await response.json();
       setData(monthlyData);
       setLoading(false);
     }
@@ -43,7 +44,8 @@ export function ConsumptionChart() {
     const locationData = data.activePayload[0].payload;
     setSelectedLocation(locationData);
     setIsDialogLoading(true);
-    const consumers = await getConsumersByLocation(locationData.location);
+    const response = await fetch(`/api/consumers?location=${locationData.location}`);
+    const consumers = await response.json();
     setConsumersInLocation(consumers);
     setIsDialogLoading(false);
   }

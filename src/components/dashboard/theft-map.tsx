@@ -4,7 +4,7 @@
 import Image from "next/image"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { ShieldAlert } from "lucide-react"
-import { getTheftHotspots, TheftHotspot } from "@/services/consumer-data"
+import { TheftHotspot } from "@/services/consumer-data"
 import { useEffect, useState } from "react"
 import { Skeleton } from "../ui/skeleton"
 
@@ -15,7 +15,8 @@ export function TheftMap() {
     useEffect(() => {
         async function fetchData() {
             setLoading(true);
-            const data = await getTheftHotspots();
+            const response = await fetch('/api/hotspots');
+            const data = await response.json();
             setHotspots(data);
             setLoading(false);
         }
