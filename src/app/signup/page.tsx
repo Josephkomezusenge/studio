@@ -7,11 +7,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Zap, User, Gauge, Phone, Lock, MapPin } from 'lucide-react';
+import { Zap, User, Gauge, Phone, Lock, MapPin, Shield } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { addConsumerToFirestore } from '@/services/firestore';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 export default function SignupPage() {
   const [username, setUsername] = useState('');
@@ -20,6 +21,7 @@ export default function SignupPage() {
   const [meterId, setMeterId] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [location, setLocation] = useState('');
+  const [role, setRole] = useState<'consumer' | 'dispatch' | 'admin'>('consumer');
   const [loading, setLoading] = useState(false);
   const router = useRouter();
   const { toast } = useToast();
@@ -47,7 +49,7 @@ export default function SignupPage() {
     if (firestoreResult.success) {
       // Also save user credentials to localStorage for login simulation
       const existingUsers = JSON.parse(localStorage.getItem('signed_up_users') || '[]');
-      const newUser = { username, password, meterId, phoneNumber, location, role: 'consumer' };
+      const newUser = { username, password, meterId, phoneNumber, location, role: role };
       existingUsers.push(newUser);
       localStorage.setItem('signed_up_users', JSON.stringify(existingUsers));
 
@@ -140,6 +142,22 @@ export default function SignupPage() {
                   className="pl-10"
                 />
               </div>
+            </div>
+            <div className="space-y-2">
+                <Label htmlFor="role">Role</Label>
+                 <div className="relative">
+                    <Shield className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Select onValueChange={(value: 'consumer' | 'dispatch' | 'admin') => setRole(value)} defaultValue={role}>
+                        <SelectTrigger className="pl-10">
+                            <SelectValue placeholder="Select a role" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="consumer">Consumer</SelectItem>
+                            <SelectItem value="dispatch">Dispatch</SelectItem>
+                            <SelectItem value="admin">Admin</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
             </div>
             <div className="space-y-2">
               <Label htmlFor="password">Password</Label>
