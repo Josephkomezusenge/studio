@@ -228,29 +228,36 @@ const mockDelay = (ms: number) => new Promise(res => setTimeout(res, ms));
 
 
 export async function getConsumers(): Promise<Consumer[]> {
-    const firestoreConsumersSnapshot = await getDocs(collection(db, "consumers"));
-    const firestoreConsumers: Consumer[] = firestoreConsumersSnapshot.docs.map(doc => {
-        const data = doc.data();
-        return {
-            id: data.meterId,
-            name: data.username,
-            location: data.location,
-            gpsData: 'N/A', // Placeholder
-            meterReadings: [], // Placeholder
-            normalConsumptionPattern: [], // Placeholder
-            incidents: [], // Placeholder
-            status: 'Active',
-        };
-    });
+    try {
+        const firestoreConsumersSnapshot = await getDocs(collection(db, "consumers"));
+        const firestoreConsumers: Consumer[] = firestoreConsumersSnapshot.docs.map(doc => {
+            const data = doc.data();
+            return {
+                id: data.meterId || doc.id,
+                name: data.username || 'N/A',
+                location: data.location || 'N/A',
+                gpsData: 'N/A', // Placeholder
+                meterReadings: [], // Placeholder
+                normalConsumptionPattern: [], // Placeholder
+                incidents: [], // Placeholder
+                status: 'Active',
+            };
+        });
 
-    const combinedConsumers = [...consumers];
-    firestoreConsumers.forEach(newConsumer => {
-        if (!combinedConsumers.some(c => c.id === newConsumer.id || c.name === newConsumer.name)) {
-            combinedConsumers.push(newConsumer);
-        }
-    });
+        // Combine seeded data with Firestore data, avoiding duplicates
+        const combinedConsumers = [...consumers];
+        firestoreConsumers.forEach(newConsumer => {
+            if (!combinedConsumers.some(c => c.id === newConsumer.id || c.name === newConsumer.name)) {
+                combinedConsumers.push(newConsumer);
+            }
+        });
 
-    return Promise.resolve(combinedConsumers);
+        return combinedConsumers;
+    } catch (error) {
+        console.error("Error fetching consumers from Firestore:", error);
+        // Fallback to only seeded data in case of an error
+        return consumers;
+    }
 }
 
 export async function getConsumerById(id: string): Promise<Consumer | undefined> {
@@ -548,3 +555,4 @@ export async function getConsumersByLocation(location: string): Promise<Consumer
     
 
     
+
