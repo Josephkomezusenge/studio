@@ -68,7 +68,7 @@ export default function SignupPage() {
     if (firestoreResult.success) {
       // Also save user credentials to localStorage for login simulation
       const existingUsers = JSON.parse(localStorage.getItem('signed_up_users') || '[]');
-      const newUser = { username, password, meterId, phoneNumber, location, role: role };
+      const newUser = { username, password, meterId, phoneNumber, location, role: 'consumer' };
       existingUsers.push(newUser);
       localStorage.setItem('signed_up_users', JSON.stringify(existingUsers));
 
