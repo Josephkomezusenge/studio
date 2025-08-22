@@ -3,7 +3,7 @@
 
 import { useEffect, useState } from 'react';
 import { db } from '@/lib/firebase';
-import { collection, onSnapshot, Timestamp, getDocs, query, orderBy } from 'firebase/firestore';
+import { collection, onSnapshot, Timestamp, query, orderBy } from 'firebase/firestore';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -12,26 +12,46 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import { Skeleton } from '../ui/skeleton';
 import { Avatar, AvatarFallback } from '../ui/avatar';
 import { format } from 'date-fns';
+import { getConsumers } from '@/services/consumer-data';
 
-interface FirestoreConsumer {
+interface DisplayConsumer {
   id: string;
   username: string;
   phoneNumber: string;
   location: string;
   meterId: string;
-  createdAt: Timestamp;
+  createdAt: Date | null;
+  status: 'Active' | 'Inactive' | 'Alert';
 }
 
 export function ConsumerList() {
-  const [consumers, setConsumers] = useState<FirestoreConsumer[]>([]);
+  const [consumers, setConsumers] = useState<DisplayConsumer[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    setLoading(true);
+
+    // Fetch initial seeded/static consumers
+    getConsumers().then(staticConsumers => {
+       const formattedStaticConsumers: DisplayConsumer[] = staticConsumers.map(c => ({
+            id: c.id,
+            username: c.name,
+            phoneNumber: 'N/A', // Not available in static data
+            location: c.location,
+            meterId: c.id,
+            createdAt: null, // Not available in static data
+            status: c.status
+       }));
+
+       // Set initial state with static consumers
+       setConsumers(formattedStaticConsumers);
+    });
+
     const consumersCollection = collection(db, "consumers");
     const q = query(consumersCollection, orderBy("createdAt", "desc"));
 
     const unsubscribe = onSnapshot(q, (snapshot) => {
-      const consumersData: FirestoreConsumer[] = snapshot.docs.map(doc => {
+      const firestoreConsumers: DisplayConsumer[] = snapshot.docs.map(doc => {
         const data = doc.data();
         return {
           id: doc.id,
@@ -39,10 +59,18 @@ export function ConsumerList() {
           phoneNumber: data.phoneNumber || 'N/A',
           location: data.location || 'N/A',
           meterId: data.meterId || 'N/A',
-          createdAt: data.createdAt || Timestamp.now(),
-        } as FirestoreConsumer;
+          createdAt: data.createdAt ? data.createdAt.toDate() : new Date(),
+          status: 'Active',
+        };
       });
-      setConsumers(consumersData);
+      
+      // Combine and deduplicate
+      setConsumers(prevConsumers => {
+         const combined = [...firestoreConsumers, ...prevConsumers.filter(p => !firestoreConsumers.some(f => f.meterId === p.meterId))];
+         const unique = Array.from(new Map(combined.map(item => [item.meterId, item])).values());
+         return unique;
+      });
+
       setLoading(false);
     }, (error) => {
         console.error("Error fetching consumers:", error);
@@ -128,10 +156,10 @@ export function ConsumerList() {
             <CardContent className="flex-grow space-y-2 text-sm text-muted-foreground">
                 <p className="flex items-center gap-2"><Gauge size={16} className="text-primary"/> <strong>Meter ID:</strong> {consumer.meterId}</p>
                 <p className="flex items-center gap-2"><Phone size={16} className="text-primary"/> <strong>Phone:</strong> {consumer.phoneNumber}</p>
-                <p className="flex items-center gap-2"><Calendar size={16} className="text-primary"/> <strong>Registered:</strong> {consumer.createdAt ? format(consumer.createdAt.toDate(), 'PP') : 'N/A'}</p>
+                {consumer.createdAt && <p className="flex items-center gap-2"><Calendar size={16} className="text-primary"/> <strong>Registered:</strong> {format(consumer.createdAt, 'PP')}</p>}
             </CardContent>
             <CardFooter>
-                <Badge variant='default'>Active</Badge>
+                <Badge variant={consumer.status === 'Active' ? 'default' : consumer.status === 'Alert' ? 'destructive' : 'secondary'}>{consumer.status}</Badge>
             </CardFooter>
           </Card>
         ))}
