@@ -27,6 +27,7 @@ export function BalanceCard({ onPurchaseSuccess, initialBalance, loading: initia
     const [isDialogOpen, setIsDialogOpen] = useState(false);
     const [purchaseStep, setPurchaseStep] = useState<PurchaseStep>('amount');
     const [purchaseAmount, setPurchaseAmount] = useState<string>('');
+    const [momoPin, setMomoPin] = useState<string>('');
     const { toast } = useToast();
     const [meterId, setMeterId] = useState('');
 
@@ -48,6 +49,7 @@ export function BalanceCard({ onPurchaseSuccess, initialBalance, loading: initia
         setIsDialogOpen(false);
         setPurchaseStep('amount');
         setPurchaseAmount('');
+        setMomoPin('');
         setIsBuying(false);
     }
 
@@ -156,7 +158,7 @@ export function BalanceCard({ onPurchaseSuccess, initialBalance, loading: initia
                         </DialogHeader>
                         <div className="space-y-2">
                             <Label htmlFor="pin">MoMo PIN</Label>
-                            <Input id="pin" type="password" placeholder="••••" />
+                            <Input id="pin" type="password" placeholder="••••" value={momoPin} onChange={(e) => setMomoPin(e.target.value)} />
                         </div>
                         <DialogFooter>
                              <Button variant="outline" onClick={() => setPurchaseStep('confirm')}>Back</Button>
