@@ -21,7 +21,7 @@ export default function SignupPage() {
   const [meterId, setMeterId] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [location, setLocation] = useState('');
-  const [role, setRole] = useState<'consumer' | 'dispatch' | 'admin'>('consumer');
+  const [role, setRole] = useState<'consumer'>('consumer');
   const [loading, setLoading] = useState(false);
   const router = useRouter();
   const { toast } = useToast();
@@ -147,14 +147,12 @@ export default function SignupPage() {
                 <Label htmlFor="role">Role</Label>
                  <div className="relative">
                     <Shield className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <Select onValueChange={(value: 'consumer' | 'dispatch' | 'admin') => setRole(value)} defaultValue={role}>
+                    <Select onValueChange={(value: 'consumer') => setRole(value)} defaultValue={role}>
                         <SelectTrigger className="pl-10">
                             <SelectValue placeholder="Select a role" />
                         </SelectTrigger>
                         <SelectContent>
                             <SelectItem value="consumer">Consumer</SelectItem>
-                            <SelectItem value="dispatch">Dispatch</SelectItem>
-                            <SelectItem value="admin">Admin</SelectItem>
                         </SelectContent>
                     </Select>
                 </div>
