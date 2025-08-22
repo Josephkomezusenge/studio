@@ -301,10 +301,10 @@ export async function getDashboardStats(): Promise<DashboardStats> {
     const recheckedCount = allIncidents.filter(i => i.status === 'To be rechecked').length;
     const allConsumers = await getConsumers();
     
-    const totalKwh = consumers.reduce((acc, consumer) => {
+    const totalKwh = allConsumers.reduce((acc, consumer) => {
         const lastReading = consumer.meterReadings[consumer.meterReadings.length - 1] || 0;
         return acc + lastReading;
-    }, 0)
+    }, 0);
     const totalMwh = (totalKwh / 1000).toFixed(1);
 
     // Assuming an average loss of 15,000 RWF per unresolved incident
@@ -555,4 +555,5 @@ export async function getConsumersByLocation(location: string): Promise<Consumer
     
 
     
+
 
