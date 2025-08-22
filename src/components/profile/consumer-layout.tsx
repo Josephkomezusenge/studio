@@ -47,7 +47,7 @@ import {
 } from '@/components/ui/sheet';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ThemeToggle } from '../theme-toggle';
-import { getConsumerDashboardData, markNotificationAsRead, getConsumerByName, Consumer } from '@/services/consumer-data';
+import type { Consumer } from '@/services/consumer-data';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { Separator } from '../ui/separator';
@@ -73,42 +73,43 @@ export function ConsumerDashboardLayout({ children }: { children: React.ReactNod
   
   useEffect(() => {
     async function loadData() {
-        const data = await getConsumerDashboardData();
-        setNotifications(data.notifications);
+      const userString = localStorage.getItem('user');
+      if (userString) {
+        const user = JSON.parse(userString);
+        setUsername(user.username);
         
-        const userString = localStorage.getItem('user');
-        if (userString) {
-            const user = JSON.parse(userString);
-            setUsername(user.username);
-            
-            const consumerData = await getConsumerByName(user.username);
+        try {
+          const response = await fetch(`/api/consumers?name=${encodeURIComponent(user.username)}`);
+          if (response.ok) {
+            const consumerData = await response.json();
             setConsumer(consumerData || null);
-            
-            // Set phone number and meter ID from the most reliable source
-            const signedUpUsers = JSON.parse(localStorage.getItem('signed_up_users') || '[]');
-            const currentUserData = signedUpUsers.find((u: any) => u.username === user.username);
+            setMeterId(consumerData?.id || user.meterId || 'N/A');
+          }
 
-            if (currentUserData && currentUserData.phoneNumber) {
-                 setPhoneNumber(currentUserData.phoneNumber);
-            } else if(consumerData) {
-                 // Fallback for seeded users, assuming a pattern
-                 setPhoneNumber('0788-XXX-XXX');
-            } else {
-                setPhoneNumber('N/A');
-            }
-            
-            if (consumerData) {
-                setMeterId(consumerData.id);
-            } else {
-                setMeterId(user.meterId || 'N/A');
-            }
+          const notifResponse = await fetch('/api/notifications');
+           if (notifResponse.ok) {
+            const notifData = await notifResponse.json();
+            setNotifications(notifData.notifications || []);
+           }
 
-        } else {
-            router.replace('/login');
+        } catch (error) {
+          console.error("Failed to load consumer data", error);
         }
+
+        const signedUpUsers = JSON.parse(localStorage.getItem('signed_up_users') || '[]');
+        const currentUserData = signedUpUsers.find((u: any) => u.username === user.username);
+        
+        if (currentUserData?.phoneNumber) {
+          setPhoneNumber(currentUserData.phoneNumber);
+        } else {
+          setPhoneNumber('0788-XXX-XXX'); // Fallback
+        }
+      } else {
+        router.replace('/login');
+      }
     }
     loadData();
-  }, [router, pathname]); // Re-run on path change to reflect updates from settings
+  }, [router, pathname]);
 
   const handleLogout = () => {
     localStorage.removeItem('user');
@@ -116,8 +117,8 @@ export function ConsumerDashboardLayout({ children }: { children: React.ReactNod
   };
 
   const handleMarkAsRead = async (notificationId: string) => {
+    // This would be a DELETE request to an API endpoint in a real app
     setNotifications(prev => prev.filter(n => n.id !== notificationId));
-    await markNotificationAsRead(notificationId);
     toast({
         title: "Notification Read",
         description: "The notification has been removed from your list.",

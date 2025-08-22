@@ -6,7 +6,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "../ui/skeleton";
-import { addBillingHistoryItem } from "@/services/consumer-data";
 import { useToast } from "@/hooks/use-toast";
 import { Bolt, PlusCircle } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "../ui/dialog";
@@ -67,21 +66,39 @@ export function BalanceCard({ onPurchaseSuccess, initialBalance, loading: initia
             setPurchaseStep('password');
         } else if (purchaseStep === 'password') {
             setIsBuying(true);
-            // Simulate API call and mobile money processing
-            setTimeout(async () => {
-                const amountInRwf = Number(purchaseAmount);
-                
-                const newBill = await addBillingHistoryItem({ amount: amountInRwf, status: 'Completed', meterId: meterId });
-
-                toast({
-                    title: "Purchase Successful!",
-                    description: `Token ${newBill.id} generated. ${newBill.units.toFixed(2)} kWh credited.`,
-                    duration: 9000,
+            
+            try {
+                const response = await fetch('/api/billing', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        amount: Number(purchaseAmount),
+                        status: 'Completed',
+                        meterId: meterId,
+                    }),
                 });
-                
-                onPurchaseSuccess(); // This will trigger the history and balance reload
-                resetPurchaseFlow();
-            }, 2000);
+
+                if (response.ok) {
+                    const newBill = await response.json();
+                     toast({
+                        title: "Purchase Successful!",
+                        description: `Token ${newBill.id} generated. ${newBill.units.toFixed(2)} kWh credited.`,
+                        duration: 9000,
+                    });
+                    onPurchaseSuccess();
+                    resetPurchaseFlow();
+                } else {
+                     throw new Error('Purchase failed');
+                }
+
+            } catch (error) {
+                 toast({
+                    title: "Purchase Failed",
+                    description: "Could not complete the purchase. Please try again.",
+                    variant: "destructive"
+                });
+                setIsBuying(false);
+            }
         }
     };
 

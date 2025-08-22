@@ -4,9 +4,8 @@
 import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { TrendingUp, Clock, Zap, Sigma, ArrowDown, ArrowUp, Minus, MapPin, User, ShieldCheck } from "lucide-react";
-import { getConsumerDashboardData, getConsumerByName, Consumer } from "@/services/consumer-data";
+import type { ConsumerDashboardData } from "@/services/consumer-data";
 import { Skeleton } from "../ui/skeleton";
-import { Badge } from "../ui/badge";
 
 export function UsageStatistics() {
     const [stats, setStats] = useState({ 
@@ -21,16 +20,24 @@ export function UsageStatistics() {
     useEffect(() => {
         async function loadData() {
             setLoading(true);
-            const data = await getConsumerDashboardData();
-            const usageData = data.dailyConsumption.map(d => d.usage);
-            setStats({
-                avgDailyUsage: data.avgDailyUsage,
-                estimatedDaysRemaining: data.estimatedDaysRemaining,
-                minUsage: Math.min(...usageData),
-                maxUsage: Math.max(...usageData),
-                totalUsage: usageData.reduce((sum, val) => sum + val, 0)
-            });
-            setLoading(false);
+            try {
+                const response = await fetch('/api/consumer-dashboard');
+                if (response.ok) {
+                    const data: ConsumerDashboardData = await response.json();
+                    const usageData = data.dailyConsumption.map(d => d.usage);
+                    setStats({
+                        avgDailyUsage: data.avgDailyUsage,
+                        estimatedDaysRemaining: data.estimatedDaysRemaining,
+                        minUsage: Math.min(...usageData),
+                        maxUsage: Math.max(...usageData),
+                        totalUsage: usageData.reduce((sum, val) => sum + val, 0)
+                    });
+                }
+            } catch (error) {
+                console.error("Failed to load dashboard data", error);
+            } finally {
+                setLoading(false);
+            }
         }
         loadData();
     }, []);

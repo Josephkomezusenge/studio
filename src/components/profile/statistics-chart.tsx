@@ -4,7 +4,7 @@
 import { Bar, BarChart, XAxis, YAxis, ResponsiveContainer, ReferenceLine, Label } from "recharts"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart"
-import { getConsumerDashboardData } from "@/services/consumer-data"
+import type { ConsumerDashboardData } from "@/services/consumer-data"
 import { useEffect, useState } from "react"
 import { Skeleton } from "../ui/skeleton";
 import { DateRange } from "react-day-picker"
@@ -24,10 +24,18 @@ export function StatisticsChart() {
     useEffect(() => {
         async function loadData() {
             setLoading(true);
-            const data = await getConsumerDashboardData();
-            setChartData(data.dailyConsumption);
-            setAvgUsage(data.avgDailyUsage);
-            setLoading(false);
+            try {
+                const response = await fetch('/api/consumer-dashboard');
+                if (response.ok) {
+                    const data: ConsumerDashboardData = await response.json();
+                    setChartData(data.dailyConsumption);
+                    setAvgUsage(data.avgDailyUsage);
+                }
+            } catch(error) {
+                console.error("Failed to load dashboard data", error);
+            } finally {
+                setLoading(false);
+            }
         }
         loadData();
     }, []);

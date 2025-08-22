@@ -4,7 +4,7 @@
 import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Bell, AlertTriangle, BatteryWarning, ZapOff, CheckCircle } from "lucide-react";
-import { getConsumerDashboardData } from "@/services/consumer-data";
+import type { ConsumerDashboardData } from "@/services/consumer-data";
 import { Skeleton } from "../ui/skeleton";
 import { format } from "date-fns";
 
@@ -37,9 +37,17 @@ export function RecentNotifications() {
     useEffect(() => {
         async function loadData() {
             setLoading(true);
-            const data = await getConsumerDashboardData();
-            setNotifications(data.notifications);
-            setLoading(false);
+            try {
+                const response = await fetch('/api/consumer-dashboard');
+                if (response.ok) {
+                    const data: ConsumerDashboardData = await response.json();
+                    setNotifications(data.notifications);
+                }
+            } catch(error) {
+                console.error("Failed to fetch notifications", error);
+            } finally {
+                 setLoading(false);
+            }
         }
         loadData();
     }, []);

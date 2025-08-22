@@ -5,7 +5,7 @@ import { RecentNotifications } from "./recent-notifications";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
 import { BalanceCard } from "./balance-card";
 import { BillingHistory } from "./billing-history";
-import { BillingHistoryItem } from "@/services/consumer-data";
+import type { BillingHistoryItem } from "@/services/consumer-data";
 import { UsageHistory } from "./usage-history";
 
 

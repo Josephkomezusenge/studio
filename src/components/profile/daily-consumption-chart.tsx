@@ -3,11 +3,9 @@
 
 import { useEffect, useState } from "react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, Label } from "recharts";
-import { getConsumerDashboardData } from "@/services/consumer-data";
 import { Skeleton } from "../ui/skeleton";
 import { DateRange } from "react-day-picker";
 import { format, eachDayOfInterval, startOfDay } from "date-fns";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "../ui/chart";
 
 interface DailyConsumptionChartProps {

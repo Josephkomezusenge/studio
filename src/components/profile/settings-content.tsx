@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { User, Phone, Lock, Zap, MapPin, ShieldCheck } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from '../ui/skeleton';
-import { getConsumerByName, Consumer } from '@/services/consumer-data';
+import type { Consumer } from '@/services/consumer-data';
 import { Badge } from '../ui/badge';
 import { Separator } from '../ui/separator';
 
@@ -33,8 +33,15 @@ export function SettingsContent() {
         const allUsers = JSON.parse(localStorage.getItem('signed_up_users') || '[]');
         const currentUserData = allUsers.find((u: any) => u.username === user.username);
         
-        const consumerData = await getConsumerByName(user.username);
-        setConsumer(consumerData || null);
+        try {
+            const response = await fetch(`/api/consumers?name=${encodeURIComponent(user.username)}`);
+            if(response.ok) {
+                const consumerData = await response.json();
+                setConsumer(consumerData || null);
+            }
+        } catch (error) {
+            console.error("Failed to fetch consumer data", error);
+        }
 
         if(currentUserData){
           setUsername(currentUserData.username);

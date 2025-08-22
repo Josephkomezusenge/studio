@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { ConsumerDashboardLayout } from '@/components/profile/consumer-layout';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ProfileContent } from '@/components/profile/profile-content';
-import { getBillingHistory, BillingHistoryItem, getConsumerDashboardData } from '@/services/consumer-data';
+import type { BillingHistoryItem, ConsumerDashboardData } from '@/services/consumer-data';
 
 export default function ProfilePage() {
   const router = useRouter();
@@ -18,11 +18,26 @@ export default function ProfilePage() {
 
   const fetchData = async () => {
     setLoading(true);
-    const historyData = await getBillingHistory();
-    const dashboardData = await getConsumerDashboardData();
-    setHistory(historyData);
-    setBalance(dashboardData.balance);
-    setLoading(false);
+    try {
+        const [historyResponse, dashboardResponse] = await Promise.all([
+            fetch('/api/billing'),
+            fetch('/api/consumer-dashboard')
+        ]);
+        
+        if(historyResponse.ok) {
+            const historyData = await historyResponse.json();
+            setHistory(historyData);
+        }
+
+        if (dashboardResponse.ok) {
+            const dashboardData: ConsumerDashboardData = await dashboardResponse.json();
+            setBalance(dashboardData.balance);
+        }
+    } catch(error) {
+        console.error("Failed to fetch profile data", error);
+    } finally {
+        setLoading(false);
+    }
   };
 
   useEffect(() => {

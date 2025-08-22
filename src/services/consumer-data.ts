@@ -228,8 +228,6 @@ const mockDelay = (ms: number) => new Promise(res => setTimeout(res, ms));
 
 
 export async function getConsumers(): Promise<Consumer[]> {
-  await mockDelay(500);
-
     const firestoreConsumersSnapshot = await getDocs(collection(db, "consumers"));
     const firestoreConsumers: Consumer[] = firestoreConsumersSnapshot.docs.map(doc => {
         const data = doc.data();
@@ -256,7 +254,6 @@ export async function getConsumers(): Promise<Consumer[]> {
 }
 
 export async function getConsumerById(id: string): Promise<Consumer | undefined> {
-  await mockDelay(500);
   const consumer = consumers.find(c => c.id === id);
   if (!consumer) return undefined;
 
@@ -268,7 +265,6 @@ export async function getConsumerById(id: string): Promise<Consumer | undefined>
 }
 
 export async function getConsumerByName(name: string): Promise<Consumer | undefined> {
-  await mockDelay(100);
   const allConsumers = await getConsumers();
   const consumer = allConsumers.find(c => c.name === name);
   if (!consumer) return undefined;
@@ -280,7 +276,6 @@ export async function getConsumerByName(name: string): Promise<Consumer | undefi
 }
 
 export async function getRecentIncidents(limit = 100): Promise<Incident[]> {
-  await mockDelay(800);
   const allConsumers = await getConsumers();
   const allIncidents = allConsumers.flatMap(c => 
     c.incidents.map(incident => ({
@@ -293,7 +288,6 @@ export async function getRecentIncidents(limit = 100): Promise<Incident[]> {
 }
 
 export async function getDashboardStats(): Promise<DashboardStats> {
-    await mockDelay(700);
     const allIncidents = await getRecentIncidents();
     const unresolvedIncidents = allIncidents.filter(i => i.status !== 'Resolved');
     const theftAlerts = unresolvedIncidents.length;
@@ -320,7 +314,6 @@ export async function getDashboardStats(): Promise<DashboardStats> {
 }
 
 export async function getMonthlyConsumptionData(): Promise<MonthlyConsumptionData[]> {
-    await mockDelay(1200);
     const allConsumers = await getConsumers();
 
     const consumptionByLocation: Record<string, { total: number; theft: number }> = {};
@@ -350,7 +343,6 @@ export async function getMonthlyConsumptionData(): Promise<MonthlyConsumptionDat
 }
 
 export async function getTheftHotspots(): Promise<TheftHotspot[]> {
-    await mockDelay(400);
     const allIncidents = await getRecentIncidents();
     const unresolvedIncidents = allIncidents.filter(incident => incident.status !== 'Resolved');
 
@@ -377,7 +369,6 @@ export async function getTheftHotspots(): Promise<TheftHotspot[]> {
 }
 
 export async function getTechnicianPerformance(): Promise<TechnicianPerformanceData[]> {
-    await mockDelay(1000);
     const allIncidents = await getRecentIncidents();
     
     const technicianMap: Record<string, { assigned: number; resolved: number; totalResolutionHours: number; overdue: number; resolvedCount: number; }> = {};
@@ -442,7 +433,6 @@ async function updateConsumerNotifications() {
 
 
 async function addTopUpNotification(bill: BillingHistoryItem) {
-    await mockDelay(100);
     const newNotification: Notification = {
         id: `notif-topup-${bill.id}`,
         type: 'Top-up',
@@ -455,7 +445,6 @@ async function addTopUpNotification(bill: BillingHistoryItem) {
 
 
 export async function getConsumerDashboardData(): Promise<ConsumerDashboardData> {
-    await mockDelay(1000);
     await updateConsumerNotifications(); // Always check balance on data fetch
 
     const dailyConsumption = [
@@ -482,7 +471,6 @@ export async function getConsumerDashboardData(): Promise<ConsumerDashboardData>
 }
 
 export async function addBillingHistoryItem(item: { amount: number; status: 'Completed' | 'Failed', meterId: string; }): Promise<BillingHistoryItem> {
-    await mockDelay(100);
     const newItem = {
         ...item,
         id: `TXN-${Math.random().toString(36).substring(2, 9).toUpperCase()}`,
@@ -513,7 +501,6 @@ export async function addBillingHistoryItem(item: { amount: number; status: 'Com
 }
 
 export async function getBillingHistory(): Promise<BillingHistoryItem[]> {
-    await mockDelay(600);
     const historyWithUnits = mockBillingHistory.map(item => {
         if (item.status === 'Failed') {
             return { ...item, units: 0 };
@@ -537,7 +524,6 @@ export async function getBillingHistory(): Promise<BillingHistoryItem[]> {
 }
 
 export async function deleteBillingHistoryItem(itemId: string): Promise<{ success: boolean }> {
-    await mockDelay(300);
     const initialLength = mockBillingHistory.length;
     mockBillingHistory = mockBillingHistory.filter(item => item.id !== itemId);
     if (mockBillingHistory.length < initialLength) {
@@ -547,7 +533,6 @@ export async function deleteBillingHistoryItem(itemId: string): Promise<{ succes
 }
 
 export async function markNotificationAsRead(notificationId: string): Promise<{ success: boolean }> {
-    await mockDelay(100);
     const initialLength = mockNotifications.length;
     mockNotifications = mockNotifications.filter(n => n.id !== notificationId);
     if (mockNotifications.length < initialLength) {
@@ -557,7 +542,6 @@ export async function markNotificationAsRead(notificationId: string): Promise<{ 
 }
 
 export async function getConsumersByLocation(location: string): Promise<Consumer[]> {
-    await mockDelay(300);
     const allConsumers = await getConsumers();
     return allConsumers.filter(c => c.location.startsWith(location));
 }
