@@ -120,7 +120,7 @@ export async function updateUser(userId: string, updates: Partial<Omit<User, 'id
     throw new Error("User not found");
 }
 
-export async function deleteUser(userId: string): Promise<{ success: boolean }> {
+export async function deleteUser(userId: string, username: string): Promise<{ success: boolean }> {
     await mockDelay(300);
     const initialLength = users.length;
     users = users.filter(u => u.id !== userId);

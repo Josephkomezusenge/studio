@@ -2,7 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { User, addUser, updateUser, deleteUser, addActivity, Activity, getUserActivityReport, UserActivityReport } from "@/services/user-data";
+import { User, addUser, updateUser, deleteUser, addActivity, Activity, getUserActivityReport, UserActivityReport, getUsers } from "@/services/user-data";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
 import { Button } from "../ui/button";
 import { MoreHorizontal, UserPlus, Trash, Edit, UserCog, Shield, User as UserIcon, Activity as ActivityIcon, Bell, UserCheck, LogIn, FileText, CheckCircle, PieChart, Target, Check } from "lucide-react";
@@ -130,7 +130,7 @@ export function DispatchManagement() {
     };
 
     const handleDeleteUser = async (userId: string, username: string) => {
-        await deleteUser(userId, username);
+        await deleteUser(userId);
         setUsers(users.filter(u => u.id !== userId));
         await addActivity({
             user: currentUser,
