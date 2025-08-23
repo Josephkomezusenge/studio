@@ -22,11 +22,11 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Skeleton } from "../ui/skeleton";
 import { Avatar, AvatarFallback } from "../ui/avatar";
 import { Separator } from "../ui/separator";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../ui/table";
 
 function getActivityIcon(action: string) {
     if (action.includes('Assigned')) return <UserCheck className="h-4 w-4 text-blue-500" />;
@@ -141,23 +141,28 @@ export function DispatchManagement() {
     };
     
     const renderSkeleton = () => (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[...Array(3)].map((_, i) => (
-                <Card key={i}>
-                    <CardHeader className="flex-row justify-between items-start">
-                        <div className="space-y-2">
-                           <Skeleton className="h-6 w-24" />
-                           <Skeleton className="h-4 w-16" />
-                        </div>
-                        <Skeleton className="h-8 w-8" />
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                       <Skeleton className="h-5 w-20" />
-                       <Skeleton className="h-5 w-32" />
-                    </CardContent>
-                </Card>
-            ))}
-        </div>
+        <Table>
+            <TableHeader>
+                <TableRow>
+                    <TableHead>User</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Role</TableHead>
+                    <TableHead>Last Login</TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+            </TableHeader>
+            <TableBody>
+                {[...Array(5)].map((_, i) => (
+                    <TableRow key={i}>
+                        <TableCell><Skeleton className="h-5 w-24" /></TableCell>
+                        <TableCell><Skeleton className="h-6 w-16" /></TableCell>
+                        <TableCell><Skeleton className="h-6 w-16" /></TableCell>
+                        <TableCell><Skeleton className="h-5 w-32" /></TableCell>
+                        <TableCell className="text-right"><Skeleton className="h-8 w-8 ml-auto" /></TableCell>
+                    </TableRow>
+                ))}
+            </TableBody>
+        </Table>
     )
 
     return (
@@ -175,84 +180,89 @@ export function DispatchManagement() {
                 </Button>
             </CardHeader>
             <CardContent>
-                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                        {loading ? (
-                            renderSkeleton()
-                        ) : (
-                            users.map(user => (
-                                <Card key={user.id} className="flex flex-col">
-                                    <CardHeader className="flex-row items-start justify-between gap-4">
-                                        <div className="flex items-center gap-4">
-                                            <Avatar>
-                                                <AvatarFallback>{user.username.charAt(0).toUpperCase()}</AvatarFallback>
-                                            </Avatar>
-                                            <div className="grid gap-1">
-                                                <CardTitle>{user.username}</CardTitle>
-                                                <CardDescription>
-                                                    <Badge variant={user.role === 'admin' ? 'destructive' : 'secondary'} className="flex items-center gap-1 w-fit">
-                                                        {user.role === 'admin' ? <Shield size={14} /> : <UserIcon size={14} />}
-                                                        {user.role.charAt(0).toUpperCase() + user.role.slice(1)}
-                                                    </Badge>
-                                                </CardDescription>
-                                            </div>
-                                        </div>
-
-                                        <DropdownMenu>
-                                            <DropdownMenuTrigger asChild>
-                                                <Button size="icon" variant="ghost">
-                                                    <MoreHorizontal />
-                                                </Button>
-                                            </DropdownMenuTrigger>
-                                            <DropdownMenuContent>
-                                                <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                                                <DropdownMenuItem onSelect={() => handleFormOpen(user)}>
-                                                    <Edit className="mr-2 h-4 w-4" />
-                                                    Edit User
-                                                </DropdownMenuItem>
-                                                 <DropdownMenuItem onSelect={() => handleActivityLogOpen(user)}>
-                                                    <ActivityIcon className="mr-2 h-4 w-4" />
-                                                    View Activity & Report
-                                                </DropdownMenuItem>
-                                                <AlertDialog>
-                                                    <AlertDialogTrigger asChild>
-                                                        <Button variant="ghost" className="w-full justify-start text-red-500 hover:text-red-500 px-2 py-1.5 text-sm h-auto relative flex cursor-default select-none items-center rounded-sm outline-none transition-colors focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50">
-                                                            <Trash className="mr-2 h-4 w-4" />
-                                                            Delete User
-                                                        </Button>
-                                                    </AlertDialogTrigger>
-                                                    <AlertDialogContent>
-                                                        <AlertDialogHeader>
-                                                            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                                                            <AlertDialogDescription>
-                                                                This action cannot be undone. This will permanently delete the REG Dispatch account.
-                                                            </AlertDialogDescription>
-                                                        </AlertDialogHeader>
-                                                        <AlertDialogFooter>
-                                                            <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                                            <AlertDialogAction onClick={() => handleDeleteUser(user.id, user.username)} className="bg-destructive hover:bg-destructive/90">
-                                                                Delete
-                                                            </AlertDialogAction>
-                                                        </AlertDialogFooter>
-                                                    </AlertDialogContent>
-                                                </AlertDialog>
-                                            </DropdownMenuContent>
-                                        </DropdownMenu>
-                                    </CardHeader>
-                                    <CardContent className="flex-grow space-y-2 text-sm">
-                                        <div>
-                                            <strong>Status:</strong>{' '}
-                                            <Badge variant={user.status === 'active' ? 'default' : 'outline'}>
-                                                {user.status.charAt(0).toUpperCase() + user.status.slice(1)}
-                                            </Badge>
-                                        </div>
-                                        <div>
-                                            <strong>Last Login:</strong> {user.lastLogin}
-                                        </div>
-                                    </CardContent>
-                                </Card>
-                            ))
-                        )}
-                    </div>
+                 {loading ? (
+                    renderSkeleton()
+                 ) : (
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>User</TableHead>
+                                <TableHead>Status</TableHead>
+                                <TableHead>Role</TableHead>
+                                <TableHead>Last Login</TableHead>
+                                <TableHead className="text-right">Actions</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                           {users.map(user => (
+                            <TableRow key={user.id}>
+                                <TableCell>
+                                    <div className="flex items-center gap-3">
+                                        <Avatar>
+                                            <AvatarFallback>{user.username.charAt(0).toUpperCase()}</AvatarFallback>
+                                        </Avatar>
+                                        <span className="font-medium">{user.username}</span>
+                                    </div>
+                                </TableCell>
+                                <TableCell>
+                                     <Badge variant={user.status === 'active' ? 'default' : 'outline'}>
+                                        {user.status.charAt(0).toUpperCase() + user.status.slice(1)}
+                                    </Badge>
+                                </TableCell>
+                                 <TableCell>
+                                     <Badge variant={user.role === 'admin' ? 'destructive' : 'secondary'} className="flex items-center gap-1 w-fit">
+                                        {user.role === 'admin' ? <Shield size={14} /> : <UserIcon size={14} />}
+                                        {user.role.charAt(0).toUpperCase() + user.role.slice(1)}
+                                    </Badge>
+                                </TableCell>
+                                <TableCell>{user.lastLogin}</TableCell>
+                                <TableCell className="text-right">
+                                     <DropdownMenu>
+                                        <DropdownMenuTrigger asChild>
+                                            <Button size="icon" variant="ghost">
+                                                <MoreHorizontal />
+                                            </Button>
+                                        </DropdownMenuTrigger>
+                                        <DropdownMenuContent>
+                                            <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                                            <DropdownMenuItem onSelect={() => handleFormOpen(user)}>
+                                                <Edit className="mr-2 h-4 w-4" />
+                                                Edit User
+                                            </DropdownMenuItem>
+                                             <DropdownMenuItem onSelect={() => handleActivityLogOpen(user)}>
+                                                <ActivityIcon className="mr-2 h-4 w-4" />
+                                                View Activity & Report
+                                            </DropdownMenuItem>
+                                            <AlertDialog>
+                                                <AlertDialogTrigger asChild>
+                                                    <Button variant="ghost" className="w-full justify-start text-red-500 hover:text-red-500 px-2 py-1.5 text-sm h-auto relative flex cursor-default select-none items-center rounded-sm outline-none transition-colors focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50">
+                                                        <Trash className="mr-2 h-4 w-4" />
+                                                        Delete User
+                                                    </Button>
+                                                </AlertDialogTrigger>
+                                                <AlertDialogContent>
+                                                    <AlertDialogHeader>
+                                                        <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                                        <AlertDialogDescription>
+                                                            This action cannot be undone. This will permanently delete the REG Dispatch account.
+                                                        </AlertDialogDescription>
+                                                    </AlertDialogHeader>
+                                                    <AlertDialogFooter>
+                                                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                        <AlertDialogAction onClick={() => handleDeleteUser(user.id, user.username)} className="bg-destructive hover:bg-destructive/90">
+                                                            Delete
+                                                        </AlertDialogAction>
+                                                    </AlertDialogFooter>
+                                                </AlertDialogContent>
+                                            </AlertDialog>
+                                        </DropdownMenuContent>
+                                    </DropdownMenu>
+                                </TableCell>
+                            </TableRow>
+                           ))}
+                        </TableBody>
+                    </Table>
+                 )}
                 <Dialog open={isFormOpen} onOpenChange={handleFormClose}>
                     <DialogContent>
                         <DialogHeader>
@@ -391,3 +401,5 @@ export function DispatchManagement() {
         </Card>
     );
 }
+
+    
