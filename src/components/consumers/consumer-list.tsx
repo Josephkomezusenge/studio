@@ -29,6 +29,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { ScrollArea } from '../ui/scroll-area';
 
 
 interface DisplayConsumer {
@@ -237,34 +238,36 @@ export function ConsumerList() {
           {loading ? (
              renderSkeleton()
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {consumers.map((consumer) => (
-                    <Link href={`/consumers/${consumer.id}`} key={consumer.id}>
-                      <Card className="flex flex-col h-full hover:shadow-lg transition-shadow duration-300">
-                        <CardHeader className="flex-row gap-4 items-center">
-                           <Avatar className="w-12 h-12 border">
-                             <AvatarFallback>{consumer.username.charAt(0).toUpperCase()}</AvatarFallback>
-                           </Avatar>
-                           <div className="flex-grow">
-                             <CardTitle className="text-xl">
-                                {consumer.username}
-                            </CardTitle>
-                            <CardDescription className="flex items-center gap-1.5"><MapPin size={14}/>{consumer.location}</CardDescription>
-                           </div>
-                        </CardHeader>
-                        <CardContent className="flex-grow space-y-2 text-sm text-muted-foreground">
-                            <p className="flex items-center gap-2"><Gauge size={16} className="text-primary"/> <strong>Meter ID:</strong> {consumer.meterId}</p>
-                            <p className="flex items-center gap-2"><Phone size={16} className="text-primary"/> <strong>Phone:</strong> {consumer.phoneNumber}</p>
-                             <p className="flex items-center gap-2"><Wallet size={16} className="text-primary"/> <strong>Balance:</strong> {consumer.balance.toFixed(2)} kWh</p>
-                            {consumer.createdAt && <p className="flex items-center gap-2"><Calendar size={16} className="text-primary"/> <strong>Registered:</strong> {format(consumer.createdAt, 'PP')}</p>}
-                        </CardContent>
-                        <CardFooter>
-                            <Badge variant={consumer.status === 'Active' ? 'default' : consumer.status === 'Alert' ? 'destructive' : 'secondary'}>{consumer.status}</Badge>
-                        </CardFooter>
-                      </Card>
-                    </Link>
-                ))}
-            </div>
+            <ScrollArea className="h-[75vh] w-full">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pr-4">
+                    {consumers.map((consumer) => (
+                        <Link href={`/consumers/${consumer.id}`} key={consumer.id}>
+                          <Card className="flex flex-col h-full hover:shadow-lg transition-shadow duration-300">
+                            <CardHeader className="flex-row gap-4 items-center">
+                               <Avatar className="w-12 h-12 border">
+                                 <AvatarFallback>{consumer.username.charAt(0).toUpperCase()}</AvatarFallback>
+                               </Avatar>
+                               <div className="flex-grow">
+                                 <CardTitle className="text-xl">
+                                    {consumer.username}
+                                </CardTitle>
+                                <CardDescription className="flex items-center gap-1.5"><MapPin size={14}/>{consumer.location}</CardDescription>
+                               </div>
+                            </CardHeader>
+                            <CardContent className="flex-grow space-y-2 text-sm text-muted-foreground">
+                                <p className="flex items-center gap-2"><Gauge size={16} className="text-primary"/> <strong>Meter ID:</strong> {consumer.meterId}</p>
+                                <p className="flex items-center gap-2"><Phone size={16} className="text-primary"/> <strong>Phone:</strong> {consumer.phoneNumber}</p>
+                                 <p className="flex items-center gap-2"><Wallet size={16} className="text-primary"/> <strong>Balance:</strong> {consumer.balance.toFixed(2)} kWh</p>
+                                {consumer.createdAt && <p className="flex items-center gap-2"><Calendar size={16} className="text-primary"/> <strong>Registered:</strong> {format(consumer.createdAt, 'PP')}</p>}
+                            </CardContent>
+                            <CardFooter>
+                                <Badge variant={consumer.status === 'Active' ? 'default' : consumer.status === 'Alert' ? 'destructive' : 'secondary'}>{consumer.status}</Badge>
+                            </CardFooter>
+                          </Card>
+                        </Link>
+                    ))}
+                </div>
+            </ScrollArea>
           )}
       </CardContent>
     </Card>
