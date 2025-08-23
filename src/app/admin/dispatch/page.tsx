@@ -42,9 +42,6 @@ export default function AdminDispatchPage() {
   return (
     <KwezaPowerDashboard>
         <div className="flex flex-col gap-6">
-            <h1 className="text-2xl font-bold tracking-tight md:text-3xl text-primary">
-                Manage Dispatch Users
-            </h1>
             <DispatchManagement />
         </div>
     </KwezaPowerDashboard>
