@@ -184,7 +184,7 @@ export function DispatchManagement() {
                             <Card key={user.id} className="flex flex-col">
                                 <CardHeader className="flex-row items-start justify-between gap-4">
                                      <div className="grid gap-1">
-                                        <CardTitle>{user.username}</CardTitle>
+                                        <div className="text-xl font-bold">{user.username}</div>
                                         <CardDescription>
                                              <Badge variant={user.role === 'admin' ? 'destructive' : 'secondary'} className="flex items-center gap-1 w-fit">
                                                 {user.role === 'admin' ? <Shield size={14} /> : <UserIcon size={14} />}
@@ -387,5 +387,7 @@ export function DispatchManagement() {
         </Card>
     );
 }
+
+    
 
     
