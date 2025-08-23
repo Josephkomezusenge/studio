@@ -7,7 +7,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui
 import { Bell, UserCheck, Trash2, LogIn, FileText, CheckCircle } from "lucide-react";
 import { Badge } from "../ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../ui/table";
-import { ScrollArea } from "../ui/scroll-area";
 import { Skeleton } from "../ui/skeleton";
 import { Button } from "../ui/button";
 import {
@@ -100,64 +99,62 @@ export function ActivityFeed() {
                 <CardDescription>A real-time log of all system activities.</CardDescription>
             </CardHeader>
             <CardContent>
-                <ScrollArea className="h-[400px] w-full">
-                    {loading ? (
-                        renderSkeleton()
-                    ) : (
-                        <Table style={{ minWidth: '650px' }}>
-                            <TableHeader>
-                                <TableRow>
-                                    <TableHead>User</TableHead>
-                                    <TableHead>Action</TableHead>
-                                    <TableHead>Details</TableHead>
-                                    <TableHead>Timestamp</TableHead>
-                                    <TableHead className="text-right">Actions</TableHead>
+                {loading ? (
+                    renderSkeleton()
+                ) : (
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>User</TableHead>
+                                <TableHead>Action</TableHead>
+                                <TableHead>Details</TableHead>
+                                <TableHead>Timestamp</TableHead>
+                                <TableHead className="text-right">Actions</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {activities.map(activity => (
+                                <TableRow key={activity.id}>
+                                    <TableCell className="font-medium">{activity.user}</TableCell>
+                                    <TableCell>
+                                        <Badge variant="secondary" className="flex items-center gap-1.5 w-fit">
+                                            {getActivityIcon(activity.action)}
+                                            {activity.action}
+                                        </Badge>
+                                    </TableCell>
+                                    <TableCell className="text-muted-foreground">{activity.details || 'N/A'}</TableCell>
+                                    <TableCell className="text-muted-foreground">{activity.timestamp}</TableCell>
+                                    <TableCell className="text-right">
+                                        <AlertDialog>
+                                            <AlertDialogTrigger asChild>
+                                                <Button variant="ghost" size="icon">
+                                                    <Trash2 className="h-4 w-4 text-destructive" />
+                                                </Button>
+                                            </AlertDialogTrigger>
+                                            <AlertDialogContent>
+                                                <AlertDialogHeader>
+                                                    <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                                    <AlertDialogDescription>
+                                                        This action cannot be undone. This will permanently delete this activity log.
+                                                    </AlertDialogDescription>
+                                                </AlertDialogHeader>
+                                                <AlertDialogFooter>
+                                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                    <AlertDialogAction
+                                                        onClick={() => handleDeleteActivity(activity.id)}
+                                                        className="bg-destructive hover:bg-destructive/90"
+                                                    >
+                                                        Delete
+                                                    </AlertDialogAction>
+                                                </AlertDialogFooter>
+                                            </AlertDialogContent>
+                                        </AlertDialog>
+                                    </TableCell>
                                 </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                                {activities.map(activity => (
-                                    <TableRow key={activity.id}>
-                                        <TableCell className="font-medium">{activity.user}</TableCell>
-                                        <TableCell>
-                                            <Badge variant="secondary" className="flex items-center gap-1.5 w-fit">
-                                                {getActivityIcon(activity.action)}
-                                                {activity.action}
-                                            </Badge>
-                                        </TableCell>
-                                        <TableCell className="text-muted-foreground">{activity.details || 'N/A'}</TableCell>
-                                        <TableCell className="text-muted-foreground">{activity.timestamp}</TableCell>
-                                        <TableCell className="text-right">
-                                            <AlertDialog>
-                                                <AlertDialogTrigger asChild>
-                                                    <Button variant="ghost" size="icon">
-                                                        <Trash2 className="h-4 w-4 text-destructive" />
-                                                    </Button>
-                                                </AlertDialogTrigger>
-                                                <AlertDialogContent>
-                                                    <AlertDialogHeader>
-                                                        <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                                                        <AlertDialogDescription>
-                                                            This action cannot be undone. This will permanently delete this activity log.
-                                                        </AlertDialogDescription>
-                                                    </AlertDialogHeader>
-                                                    <AlertDialogFooter>
-                                                        <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                                        <AlertDialogAction
-                                                            onClick={() => handleDeleteActivity(activity.id)}
-                                                            className="bg-destructive hover:bg-destructive/90"
-                                                        >
-                                                            Delete
-                                                        </AlertDialogAction>
-                                                    </AlertDialogFooter>
-                                                </AlertDialogContent>
-                                            </AlertDialog>
-                                        </TableCell>
-                                    </TableRow>
-                                ))}
-                            </TableBody>
-                        </Table>
-                    )}
-                </ScrollArea>
+                            ))}
+                        </TableBody>
+                    </Table>
+                )}
             </CardContent>
         </Card>
     );
