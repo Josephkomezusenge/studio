@@ -7,7 +7,7 @@ import { KwezaPowerDashboard } from '@/components/dashboard/layout';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, UserCog, Wrench } from 'lucide-react';
+import { ArrowRight, UserCog, Wrench, Users } from 'lucide-react';
 import Link from 'next/link';
 import { ActivityFeed } from '@/components/admin/activity-feed';
 import { MonthlySignupsChart } from '@/components/analytics/monthly-signups';
@@ -53,7 +53,7 @@ export default function AdminPage() {
             <p className="text-muted-foreground">
                 This is the central hub for managing your application. Use the links below or the sidebar to navigate to different management sections.
             </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <Card>
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2"><UserCog /> Dispatch Management</CardTitle>
@@ -76,6 +76,19 @@ export default function AdminPage() {
                         <Link href="/admin/technicians">
                             <Button className="w-full">
                                 View Technicians <ArrowRight className="ml-2 h-4 w-4" />
+                            </Button>
+                        </Link>
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-2"><Users /> Consumer Management</CardTitle>
+                        <CardDescription>View and manage all consumer accounts.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <Link href="/consumers">
+                            <Button className="w-full">
+                                View Consumers <ArrowRight className="ml-2 h-4 w-4" />
                             </Button>
                         </Link>
                     </CardContent>
