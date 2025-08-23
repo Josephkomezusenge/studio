@@ -7,8 +7,9 @@ import { KwezaPowerDashboard } from '@/components/dashboard/layout';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, UserCog, Wrench, Activity } from 'lucide-react';
+import { ArrowRight, UserCog, Wrench } from 'lucide-react';
 import Link from 'next/link';
+import { ActivityFeed } from '@/components/admin/activity-feed';
 
 export default function AdminPage() {
   const router = useRouter();
@@ -51,7 +52,7 @@ export default function AdminPage() {
             <p className="text-muted-foreground">
                 This is the central hub for managing your application. Use the links below or the sidebar to navigate to different management sections.
             </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <Card>
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2"><UserCog /> Dispatch Management</CardTitle>
@@ -78,15 +79,9 @@ export default function AdminPage() {
                         </Link>
                     </CardContent>
                 </Card>
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="flex items-center gap-2"><Activity /> Activity Feed</CardTitle>
-                        <CardDescription>A real-time log of all system activities.</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                         <p className="text-sm text-muted-foreground">The activity feed is available on the main dispatch dashboard or can be integrated here.</p>
-                    </CardContent>
-                </Card>
+            </div>
+            <div>
+                <ActivityFeed />
             </div>
         </div>
     </KwezaPowerDashboard>
