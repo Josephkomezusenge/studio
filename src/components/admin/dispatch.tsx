@@ -5,10 +5,9 @@ import { useEffect, useState } from "react";
 import { User, getUsers, addUser, updateUser, deleteUser, addActivity } from "@/services/user-data";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
 import { Button } from "../ui/button";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../ui/table";
-import { MoreHorizontal, PlusCircle, Trash, Edit, UserPlus, Shield, UserCog, User as UserIcon } from "lucide-react";
+import { MoreHorizontal, UserPlus, Trash, Edit, UserCog, Shield, User as UserIcon } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "../ui/dropdown-menu";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "../ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../ui/dialog";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
@@ -24,7 +23,9 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@/components/ui/alert-dialog"
+} from "@/components/ui/alert-dialog";
+import { Skeleton } from "../ui/skeleton";
+import { Avatar, AvatarFallback } from "../ui/avatar";
 
 export function DispatchManagement() {
     const [users, setUsers] = useState<User[]>([]);
@@ -109,6 +110,26 @@ export function DispatchManagement() {
         });
         toast({ title: "Dispatch User Deleted", description: "The REG Dispatch user has been removed from the system.", variant: "destructive" });
     };
+    
+    const renderSkeleton = () => (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[...Array(3)].map((_, i) => (
+                <Card key={i}>
+                    <CardHeader className="flex-row justify-between items-start">
+                        <div className="space-y-2">
+                           <Skeleton className="h-6 w-24" />
+                           <Skeleton className="h-4 w-16" />
+                        </div>
+                        <Skeleton className="h-8 w-8" />
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                       <Skeleton className="h-5 w-20" />
+                       <Skeleton className="h-5 w-32" />
+                    </CardContent>
+                </Card>
+            ))}
+        </div>
+    )
 
     return (
         <Card>
@@ -125,38 +146,28 @@ export function DispatchManagement() {
                 </Button>
             </CardHeader>
             <CardContent>
-                <Table>
-                    <TableHeader>
-                        <TableRow>
-                            <TableHead>Username</TableHead>
-                            <TableHead>Role</TableHead>
-                            <TableHead>Status</TableHead>
-                            <TableHead>Last Login</TableHead>
-                            <TableHead className="text-right">Actions</TableHead>
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
+                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                         {loading ? (
-                            <TableRow>
-                                <TableCell colSpan={5} className="text-center">Loading users...</TableCell>
-                            </TableRow>
+                            renderSkeleton()
                         ) : (
                             users.map(user => (
-                                <TableRow key={user.id}>
-                                    <TableCell className="font-medium">{user.username}</TableCell>
-                                    <TableCell>
-                                        <Badge variant={user.role === 'admin' ? 'destructive' : 'secondary'} className="flex items-center gap-1 w-fit">
-                                            {user.role === 'admin' ? <Shield size={14} /> : <UserIcon size={14} />}
-                                            {user.role.charAt(0).toUpperCase() + user.role.slice(1)}
-                                        </Badge>
-                                    </TableCell>
-                                    <TableCell>
-                                        <Badge variant={user.status === 'active' ? 'default' : 'outline'}>
-                                            {user.status.charAt(0).toUpperCase() + user.status.slice(1)}
-                                        </Badge>
-                                    </TableCell>
-                                    <TableCell>{user.lastLogin}</TableCell>
-                                    <TableCell className="text-right">
+                                <Card key={user.id} className="flex flex-col">
+                                    <CardHeader className="flex-row items-start justify-between gap-4">
+                                        <div className="flex items-center gap-4">
+                                            <Avatar>
+                                                <AvatarFallback>{user.username.charAt(0).toUpperCase()}</AvatarFallback>
+                                            </Avatar>
+                                            <div className="grid gap-1">
+                                                <CardTitle>{user.username}</CardTitle>
+                                                <CardDescription>
+                                                    <Badge variant={user.role === 'admin' ? 'destructive' : 'secondary'} className="flex items-center gap-1 w-fit">
+                                                        {user.role === 'admin' ? <Shield size={14} /> : <UserIcon size={14} />}
+                                                        {user.role.charAt(0).toUpperCase() + user.role.slice(1)}
+                                                    </Badge>
+                                                </CardDescription>
+                                            </div>
+                                        </div>
+
                                         <DropdownMenu>
                                             <DropdownMenuTrigger asChild>
                                                 <Button size="icon" variant="ghost">
@@ -193,13 +204,22 @@ export function DispatchManagement() {
                                                 </AlertDialog>
                                             </DropdownMenuContent>
                                         </DropdownMenu>
-                                    </TableCell>
-                                </TableRow>
+                                    </CardHeader>
+                                    <CardContent className="flex-grow space-y-2 text-sm">
+                                        <div>
+                                            <strong>Status:</strong>{' '}
+                                            <Badge variant={user.status === 'active' ? 'default' : 'outline'}>
+                                                {user.status.charAt(0).toUpperCase() + user.status.slice(1)}
+                                            </Badge>
+                                        </div>
+                                        <div>
+                                            <strong>Last Login:</strong> {user.lastLogin}
+                                        </div>
+                                    </CardContent>
+                                </Card>
                             ))
                         )}
-                    </TableBody>
-                </Table>
-
+                    </div>
                 <Dialog open={isFormOpen} onOpenChange={handleFormClose}>
                     <DialogContent>
                         <DialogHeader>
