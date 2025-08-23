@@ -28,6 +28,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { StatisticsChart } from "../profile/statistics-chart";
+import { ScrollArea } from "../ui/scroll-area";
 
 interface ConsumerDetailsProps {
     consumerId: string;
@@ -182,43 +183,45 @@ export function ConsumerDetails({ consumerId }: ConsumerDetailsProps) {
                         <DialogTitle>Edit Consumer</DialogTitle>
                         <DialogDescription>Update the details for {consumer?.name}.</DialogDescription>
                     </DialogHeader>
-                    <form onSubmit={handleFormSubmit} className="space-y-4">
-                         <div className="space-y-2">
-                            <Label htmlFor="username">Username</Label>
-                            <Input id="username" value={formData.username} onChange={(e) => setFormData({...formData, username: e.target.value})} />
-                        </div>
-                         <div className="space-y-2">
-                            <Label htmlFor="location">Location</Label>
-                            <Input id="location" value={formData.location} onChange={(e) => setFormData({...formData, location: e.target.value})} />
-                        </div>
-                        <div className="space-y-2">
-                            <Label htmlFor="phoneNumber">Phone Number</Label>
-                            <Input id="phoneNumber" value={formData.phoneNumber} onChange={(e) => setFormData({...formData, phoneNumber: e.target.value})} />
-                        </div>
-                        <Separator />
-                        <div>
-                            <p className="text-sm font-medium">Reset Password</p>
-                            <p className="text-xs text-muted-foreground">Leave fields blank to keep the current password.</p>
-                        </div>
-                        <div className="space-y-2">
-                            <Label htmlFor="password">New Password</Label>
-                            <div className="relative">
-                                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                                <Input id="password" type="password" value={formData.password} onChange={(e) => setFormData({...formData, password: e.target.value})} className="pl-10" />
+                    <ScrollArea className="max-h-[70vh] pr-6">
+                        <form onSubmit={handleFormSubmit} className="space-y-4">
+                             <div className="space-y-2">
+                                <Label htmlFor="username">Username</Label>
+                                <Input id="username" value={formData.username} onChange={(e) => setFormData({...formData, username: e.target.value})} />
                             </div>
-                        </div>
-                        <div className="space-y-2">
-                            <Label htmlFor="confirmPassword">Confirm New Password</Label>
-                             <div className="relative">
-                                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                                <Input id="confirmPassword" type="password" value={formData.confirmPassword} onChange={(e) => setFormData({...formData, confirmPassword: e.target.value})} className="pl-10" />
+                             <div className="space-y-2">
+                                <Label htmlFor="location">Location</Label>
+                                <Input id="location" value={formData.location} onChange={(e) => setFormData({...formData, location: e.target.value})} />
                             </div>
-                        </div>
-                        <DialogFooter>
-                            <Button type="button" variant="outline" onClick={handleFormClose}>Cancel</Button>
-                            <Button type="submit">Save Changes</Button>
-                        </DialogFooter>
-                    </form>
+                            <div className="space-y-2">
+                                <Label htmlFor="phoneNumber">Phone Number</Label>
+                                <Input id="phoneNumber" value={formData.phoneNumber} onChange={(e) => setFormData({...formData, phoneNumber: e.target.value})} />
+                            </div>
+                            <Separator />
+                            <div>
+                                <p className="text-sm font-medium">Reset Password</p>
+                                <p className="text-xs text-muted-foreground">Leave fields blank to keep the current password.</p>
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="password">New Password</Label>
+                                <div className="relative">
+                                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                    <Input id="password" type="password" value={formData.password} onChange={(e) => setFormData({...formData, password: e.target.value})} className="pl-10" />
+                                </div>
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="confirmPassword">Confirm New Password</Label>
+                                 <div className="relative">
+                                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                    <Input id="confirmPassword" type="password" value={formData.confirmPassword} onChange={(e) => setFormData({...formData, confirmPassword: e.target.value})} className="pl-10" />
+                                </div>
+                            </div>
+                            <DialogFooter>
+                                <Button type="button" variant="outline" onClick={handleFormClose}>Cancel</Button>
+                                <Button type="submit">Save Changes</Button>
+                            </DialogFooter>
+                        </form>
+                    </ScrollArea>
                 </DialogContent>
             </Dialog>
 
