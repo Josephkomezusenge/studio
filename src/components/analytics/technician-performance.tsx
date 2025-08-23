@@ -73,7 +73,7 @@ export function TechnicianPerformance() {
       </CardHeader>
       <CardContent>
         {loading ? renderSkeleton() : (
-            <Table>
+            <Table style={{ minWidth: '650px' }}>
               <TableHeader>
                 <TableRow>
                   <TableHead>Technician</TableHead>
