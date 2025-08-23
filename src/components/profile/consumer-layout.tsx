@@ -24,6 +24,7 @@ import {
   Phone,
   ShieldCheck,
   MessageSquare,
+  Languages,
 } from 'lucide-react';
 import {
   Card,
@@ -313,6 +314,19 @@ export function ConsumerDashboardLayout({ children }: { children: React.ReactNod
             </SheetContent>
           </Sheet>
           <div className="w-full flex-1" />
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="icon">
+                    <Languages className="h-[1.2rem] w-[1.2rem]" />
+                    <span className="sr-only">Change language</span>
+                </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+                <DropdownMenuItem>English</DropdownMenuItem>
+                <DropdownMenuItem>Français</DropdownMenuItem>
+                <DropdownMenuItem>Kinyarwanda</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
           <ThemeToggle />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
