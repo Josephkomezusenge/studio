@@ -11,6 +11,8 @@ import { ArrowRight, UserCog, Wrench, Users } from 'lucide-react';
 import Link from 'next/link';
 import { ActivityFeed } from '@/components/admin/activity-feed';
 import { MonthlySignupsChart } from '@/components/analytics/monthly-signups';
+import { DispatchManagement } from '@/components/admin/dispatch';
+import { TechnicianManagement } from '@/components/admin/technician-management';
 
 export default function AdminPage() {
   const router = useRouter();
@@ -48,51 +50,14 @@ export default function AdminPage() {
     <KwezaPowerDashboard>
         <div className="flex flex-col gap-6">
             <h1 className="text-2xl font-bold tracking-tight md:text-3xl text-primary">
-                Admin Overview
+                Admin Dashboard
             </h1>
             <p className="text-muted-foreground">
-                This is the central hub for managing your application. Use the links below or the sidebar to navigate to different management sections.
+                This is the central hub for managing your application, users, and system activities.
             </p>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="flex items-center gap-2"><UserCog /> Dispatch Management</CardTitle>
-                        <CardDescription>Manage all REG dispatch user accounts in the system.</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <Link href="/admin/dispatch">
-                            <Button className="w-full">
-                                View Dispatch List <ArrowRight className="ml-2 h-4 w-4" />
-                            </Button>
-                        </Link>
-                    </CardContent>
-                </Card>
-                 <Card>
-                    <CardHeader>
-                        <CardTitle className="flex items-center gap-2"><Wrench /> Technician Management</CardTitle>
-                        <CardDescription>Manage all field technicians in the system.</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <Link href="/admin/technicians">
-                            <Button className="w-full">
-                                View Technicians <ArrowRight className="ml-2 h-4 w-4" />
-                            </Button>
-                        </Link>
-                    </CardContent>
-                </Card>
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="flex items-center gap-2"><Users /> Consumer Management</CardTitle>
-                        <CardDescription>View and manage all consumer accounts.</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <Link href="/consumers">
-                            <Button className="w-full">
-                                View Consumers <ArrowRight className="ml-2 h-4 w-4" />
-                            </Button>
-                        </Link>
-                    </CardContent>
-                </Card>
+             <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+               <DispatchManagement />
+               <TechnicianManagement />
             </div>
              <div className="grid grid-cols-1 gap-6">
                <MonthlySignupsChart />
