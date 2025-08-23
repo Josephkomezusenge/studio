@@ -61,12 +61,114 @@ import { Incident } from '@/services/consumer-data';
 import { SupportDialog } from './support-dialog';
 import { useToast } from '@/hooks/use-toast';
 
+const translations = {
+  en: {
+    dashboard: "Dashboard",
+    theftAlerts: "Theft Alerts",
+    all: "All",
+    pending: "Pending",
+    inProgress: "In Progress",
+    rechecked: "Rechecked",
+    resolved: "Resolved",
+    consumers: "Consumers",
+    analytics: "Analytics",
+    admin: "Admin",
+    overview: "Overview",
+    dispatchList: "Dispatch List",
+    technicianList: "Technician List",
+    needHelp: "Need Help?",
+    helpDescription: "Contact our AI assistant for support with the dispatch system.",
+    aiSupport: "AI Support",
+    moreInfo: "More Information",
+    regOffice: "REG Head Office",
+    howToUse: "How to Use",
+    howToUseDescription: "Use the dashboard to monitor alerts and dispatch technicians.",
+    dispatchReport: "Dispatch Report",
+    dispatchReportDescription: "A summary of all dispatch activities and resolutions.",
+    searchPlaceholder: "Search consumers or alerts...",
+    notifications: "Notifications",
+    noNewNotifications: "No new notifications",
+    viewAllAlerts: "View all alerts",
+    myAccount: "My Account",
+    profile: "Profile",
+    settings: "Settings",
+    support: "Support",
+    logout: "Logout",
+  },
+  fr: {
+    dashboard: "Tableau de Bord",
+    theftAlerts: "Alertes de Vol",
+    all: "Toutes",
+    pending: "En Attente",
+    inProgress: "En Cours",
+    rechecked: "À Vérifier",
+    resolved: "Résolues",
+    consumers: "Consommateurs",
+    analytics: "Analytiques",
+    admin: "Admin",
+    overview: "Aperçu",
+    dispatchList: "Liste des Dispatchers",
+    technicianList: "Liste des Techniciens",
+    needHelp: "Besoin d'Aide ?",
+    helpDescription: "Contactez notre assistant IA pour obtenir de l'aide sur le système.",
+    aiSupport: "Support IA",
+    moreInfo: "Plus d'Informations",
+    regOffice: "Siège de REG",
+    howToUse: "Comment Utiliser",
+    howToUseDescription: "Utilisez le tableau de bord pour surveiller les alertes et dispatcher les techniciens.",
+    dispatchReport: "Rapport de Dispatch",
+    dispatchReportDescription: "Un résumé de toutes les activités et résolutions de dispatch.",
+    searchPlaceholder: "Rechercher des consommateurs ou des alertes...",
+    notifications: "Notifications",
+    noNewNotifications: "Aucune nouvelle notification",
+    viewAllAlerts: "Voir toutes les alertes",
+    myAccount: "Mon Compte",
+    profile: "Profil",
+    settings: "Paramètres",
+    support: "Support",
+    logout: "Déconnexion",
+  },
+  rw: {
+    dashboard: "Imbonerahamwe",
+    theftAlerts: "Impuruza z'Ubujura",
+    all: "Byose",
+    pending: "Bitegereje",
+    inProgress: "Biri gukorwa",
+    rechecked: "Byongeye kugenzurwa",
+    resolved: "Byakemuwe",
+    consumers: "Abafatabuguzi",
+    analytics: "Isesengura",
+    admin: "Ubuyobozi",
+    overview: "Incame",
+    dispatchList: "Urutonde rw'abohereza",
+    technicianList: "Urutonde rw'abatekinisiye",
+    needHelp: "Ukeneye ubufasha?",
+    helpDescription: "Vugana n'umufasha wacu wa AI kugirango ugobwe.",
+    aiSupport: "Ubufasha bwa AI",
+    moreInfo: "Amakuru y'inyongera",
+    regOffice: "Ibiro bikuru bya REG",
+    howToUse: "Uko bikoreshwa",
+    howToUseDescription: "Koresha imbonerahamwe mu kugenzura impuruza no kohereza abatekinisiye.",
+    dispatchReport: "Raporo y'ibyakozwe",
+    dispatchReportDescription: "Incame y'ibikorwa byose byakozwe n'ibyemezo byafashwe.",
+    searchPlaceholder: "Shakisha abafatabuguzi cyangwa impuruza...",
+    notifications: "Imenyesha",
+    noNewNotifications: "Nta menyesha mashya",
+    viewAllAlerts: "Reba impuruza zose",
+    myAccount: "Konti yanjye",
+    profile: "Porofayili",
+    settings: "Igenamiterere",
+    support: "Ubufasha",
+    logout: "Gusohoka",
+  },
+};
+
 interface KwezaPowerDashboardProps {
     children: React.ReactNode;
     onLanguageChange?: (language: 'en' | 'fr' | 'rw') => void;
 }
 
-export function KwezaPowerDashboard({ children, onLanguageChange }: KwezaPowerDashboardProps) {
+export function KwezaPowerDashboard({ children, onLanguageChange: onExternalLanguageChange }: KwezaPowerDashboardProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [incidentCounts, setIncidentCounts] = useState({
@@ -80,7 +182,17 @@ export function KwezaPowerDashboard({ children, onLanguageChange }: KwezaPowerDa
   const [userRole, setUserRole] = useState('');
   const [username, setUsername] = useState('User');
   const [isSupportDialogOpen, setIsSupportDialogOpen] = useState(false);
+  const [language, setLanguage] = useState<'en' | 'fr' | 'rw'>('en');
   const { toast } = useToast();
+
+  const t = translations[language];
+
+  const onLanguageChange = (lang: 'en' | 'fr' | 'rw') => {
+      setLanguage(lang);
+      if (onExternalLanguageChange) {
+          onExternalLanguageChange(lang);
+      }
+  }
 
    useEffect(() => {
     const userString = localStorage.getItem('user');
@@ -120,31 +232,31 @@ export function KwezaPowerDashboard({ children, onLanguageChange }: KwezaPowerDa
   }, [userRole]);
   
   const navLinks = [
-    { href: userRole === 'admin' ? "/admin" : "/", icon: Home, label: "Dashboard", roles: ['dispatch', 'admin'] },
+    { href: userRole === 'admin' ? "/admin" : "/", icon: Home, label: t.dashboard, roles: ['dispatch', 'admin'] },
     { 
-      label: "Theft Alerts",
+      label: t.theftAlerts,
       icon: ShieldAlert,
       href: "/alerts",
       roles: ['dispatch', 'admin'],
       subLinks: [
-        { href: "/alerts/all", label: "All", badge: incidentCounts.all },
-        { href: "/alerts/pending", label: "Pending", badge: incidentCounts.pending },
-        { href: "/alerts/in-progress", label: "In Progress", badge: incidentCounts.inProgress },
-        { href: "/alerts/rechecked", label: "Rechecked", badge: incidentCounts.rechecked },
-        { href: "/alerts/resolved", label: "Resolved", badge: incidentCounts.resolved },
+        { href: "/alerts/all", label: t.all, badge: incidentCounts.all },
+        { href: "/alerts/pending", label: t.pending, badge: incidentCounts.pending },
+        { href: "/alerts/in-progress", label: t.inProgress, badge: incidentCounts.inProgress },
+        { href: "/alerts/rechecked", label: t.rechecked, badge: incidentCounts.rechecked },
+        { href: "/alerts/resolved", label: t.resolved, badge: incidentCounts.resolved },
       ] 
     },
-    { href: "/consumers", icon: Users, label: "Consumers", roles: ['dispatch', 'admin'] },
-    { href: "/analytics", icon: LineChart, label: "Analytics", roles: ['dispatch', 'admin'] },
+    { href: "/consumers", icon: Users, label: t.consumers, roles: ['dispatch', 'admin'] },
+    { href: "/analytics", icon: LineChart, label: t.analytics, roles: ['dispatch', 'admin'] },
     { 
-      label: "Admin",
+      label: t.admin,
       icon: Settings,
       href: "/admin",
       roles: ['admin'],
       subLinks: [
-        { href: "/admin", label: "Overview" },
-        { href: "/admin/dispatch", label: "Dispatch List", icon: UserCog },
-        { href: "/admin/technicians", label: "Technician List", icon: Wrench },
+        { href: "/admin", label: t.overview },
+        { href: "/admin/dispatch", label: t.dispatchList, icon: UserCog },
+        { href: "/admin/technicians", label: t.technicianList, icon: Wrench },
       ]
     },
   ].filter(link => link.roles.includes(userRole));
@@ -158,15 +270,13 @@ export function KwezaPowerDashboard({ children, onLanguageChange }: KwezaPowerDa
   };
 
   const getActiveAccordion = () => {
-    if (isAlertsRouteActive) return "Theft Alerts";
-    if (isAdminRouteActive) return "Admin";
+    if (isAlertsRouteActive) return t.theftAlerts;
+    if (isAdminRouteActive) return t.admin;
     return "";
   }
   
   const handleLanguageChange = (lang: 'en' | 'fr' | 'rw', langName: string) => {
-    if (onLanguageChange) {
-        onLanguageChange(lang);
-    }
+    onLanguageChange(lang);
     toast({
         title: "Language Switched",
         description: `Language has been changed to ${langName}.`,
@@ -239,28 +349,28 @@ export function KwezaPowerDashboard({ children, onLanguageChange }: KwezaPowerDa
            <div className="mt-auto p-4 space-y-4">
             <Card>
               <CardHeader className="p-4">
-                <CardTitle>Need Help?</CardTitle>
+                <CardTitle>{t.needHelp}</CardTitle>
                 <CardDescription>
-                  Contact our AI assistant for support with the dispatch system.
+                  {t.helpDescription}
                 </CardDescription>
               </CardHeader>
               <CardContent className="p-4 pt-0">
                 <Button size="sm" className="w-full" onClick={() => setIsSupportDialogOpen(true)}>
                     <MessageSquare className="mr-2 h-4 w-4" />
-                    AI Support
+                    {t.aiSupport}
                 </Button>
               </CardContent>
             </Card>
             <Accordion type="single" collapsible className="w-full">
               <AccordionItem value="info" className="border-none">
                 <AccordionTrigger className="p-0 hover:no-underline justify-center text-xs text-muted-foreground">
-                    More Information
+                    {t.moreInfo}
                 </AccordionTrigger>
                 <AccordionContent className="text-sm text-muted-foreground space-y-3 pt-4">
                   <div className="flex items-start gap-3">
                     <MapPin className="h-4 w-4 mt-1 flex-shrink-0 text-primary" />
                     <div>
-                        <h4 className="font-semibold text-foreground mb-1">REG Head Office</h4>
+                        <h4 className="font-semibold text-foreground mb-1">{t.regOffice}</h4>
                         <p>KN 82 ST, Kigali, Rwanda</p>
                         <p>Phone: +250 788 385 171</p>
                     </div>
@@ -268,15 +378,15 @@ export function KwezaPowerDashboard({ children, onLanguageChange }: KwezaPowerDa
                    <div className="flex items-start gap-3">
                     <BookOpen className="h-4 w-4 mt-1 flex-shrink-0 text-primary" />
                     <div>
-                        <h4 className="font-semibold text-foreground mb-1">How to Use</h4>
-                        <p>Use the dashboard to monitor alerts and dispatch technicians.</p>
+                        <h4 className="font-semibold text-foreground mb-1">{t.howToUse}</h4>
+                        <p>{t.howToUseDescription}</p>
                     </div>
                   </div>
                    <div className="flex items-start gap-3">
                     <FileText className="h-4 w-4 mt-1 flex-shrink-0 text-primary" />
                     <div>
-                        <h4 className="font-semibold text-foreground mb-1">Dispatch Report</h4>
-                        <p>A summary of all dispatch activities and resolutions.</p>
+                        <h4 className="font-semibold text-foreground mb-1">{t.dispatchReport}</h4>
+                        <p>{t.dispatchReportDescription}</p>
                     </div>
                   </div>
                 </AccordionContent>
@@ -359,15 +469,15 @@ export function KwezaPowerDashboard({ children, onLanguageChange }: KwezaPowerDa
               <div className="mt-auto">
                 <Card>
                   <CardHeader>
-                    <CardTitle>Need Help?</CardTitle>
+                    <CardTitle>{t.needHelp}</CardTitle>
                     <CardDescription>
-                     Contact our AI assistant for support with the dispatch system.
+                     {t.helpDescription}
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
                     <Button size="sm" className="w-full" onClick={() => setIsSupportDialogOpen(true)}>
                         <MessageSquare className="mr-2 h-4 w-4" />
-                        AI Support
+                        {t.aiSupport}
                     </Button>
                   </CardContent>
                 </Card>
@@ -380,7 +490,7 @@ export function KwezaPowerDashboard({ children, onLanguageChange }: KwezaPowerDa
                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                 <Input
                   type="search"
-                  placeholder="Search consumers or alerts..."
+                  placeholder={t.searchPlaceholder}
                   className="w-full appearance-none bg-background pl-8 shadow-none md:w-2/3 lg:w-1/3"
                 />
               </div>
@@ -412,7 +522,7 @@ export function KwezaPowerDashboard({ children, onLanguageChange }: KwezaPowerDa
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-80">
-                <DropdownMenuLabel>Notifications</DropdownMenuLabel>
+                <DropdownMenuLabel>{t.notifications}</DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 {notifications.length > 0 ? (
                     notifications.map(n => (
@@ -423,11 +533,11 @@ export function KwezaPowerDashboard({ children, onLanguageChange }: KwezaPowerDa
                         </DropdownMenuItem>
                     ))
                 ) : (
-                     <DropdownMenuItem>No new notifications</DropdownMenuItem>
+                     <DropdownMenuItem>{t.noNewNotifications}</DropdownMenuItem>
                 )}
                  <DropdownMenuSeparator />
                  <DropdownMenuItem className="justify-center">
-                    <Link href="/alerts" className="text-sm font-medium text-primary">View all alerts</Link>
+                    <Link href="/alerts" className="text-sm font-medium text-primary">{t.viewAllAlerts}</Link>
                  </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -442,13 +552,13 @@ export function KwezaPowerDashboard({ children, onLanguageChange }: KwezaPowerDa
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuLabel>{username}</DropdownMenuLabel>
+              <DropdownMenuLabel>{t.myAccount}</DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onSelect={() => router.push('/profile')}>Profile</DropdownMenuItem>
-              <DropdownMenuItem>Settings</DropdownMenuItem>
-              <DropdownMenuItem>Support</DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => router.push('/profile')}>{t.profile}</DropdownMenuItem>
+              <DropdownMenuItem>{t.settings}</DropdownMenuItem>
+              <DropdownMenuItem>{t.support}</DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onSelect={handleLogout}>Logout</DropdownMenuItem>
+              <DropdownMenuItem onSelect={handleLogout}>{t.logout}</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </header>
