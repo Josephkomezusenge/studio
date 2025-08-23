@@ -154,19 +154,14 @@ export function TechnicianManagement() {
                             technicians.map(tech => (
                                 <Card key={tech.id} className="flex flex-col">
                                     <CardHeader className="flex-row items-start justify-between gap-4">
-                                        <div className="flex items-center gap-4">
-                                            <Avatar>
-                                                <AvatarFallback>{tech.name.charAt(0).toUpperCase()}</AvatarFallback>
-                                            </Avatar>
-                                            <div className="grid gap-1">
-                                                <CardTitle>{tech.name}</CardTitle>
-                                                <CardDescription>
-                                                    <Badge variant={'outline'} className="flex items-center gap-1 w-fit">
-                                                        <Wrench size={14} />
-                                                        {tech.specialization}
-                                                    </Badge>
-                                                </CardDescription>
-                                            </div>
+                                        <div className="grid gap-1">
+                                            <div className="text-xl font-bold">{tech.name}</div>
+                                            <CardDescription>
+                                                <Badge variant={'outline'} className="flex items-center gap-1 w-fit">
+                                                    <Wrench size={14} />
+                                                    {tech.specialization}
+                                                </Badge>
+                                            </CardDescription>
                                         </div>
 
                                         <DropdownMenu>
