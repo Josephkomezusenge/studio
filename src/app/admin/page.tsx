@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { ArrowRight, UserCog, Wrench } from 'lucide-react';
 import Link from 'next/link';
 import { ActivityFeed } from '@/components/admin/activity-feed';
+import { MonthlySignupsChart } from '@/components/analytics/monthly-signups';
 
 export default function AdminPage() {
   const router = useRouter();
@@ -79,6 +80,9 @@ export default function AdminPage() {
                         </Link>
                     </CardContent>
                 </Card>
+            </div>
+             <div className="grid grid-cols-1 gap-6">
+               <MonthlySignupsChart />
             </div>
             <div>
                 <ActivityFeed />

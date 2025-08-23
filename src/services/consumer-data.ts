@@ -1,6 +1,6 @@
 
 
-import { differenceInHours, format } from 'date-fns';
+import { differenceInHours, format, subMonths } from 'date-fns';
 import { collection, getDocs, doc, updateDoc, deleteDoc, query, where, writeBatch, getDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { deleteUser } from './user-data';
@@ -38,6 +38,7 @@ export interface Consumer {
   status: 'Active' | 'Inactive' | 'Alert';
   balance: number;
   phoneNumber?: string;
+  createdAt?: Date;
 }
 
 export interface DashboardStats {
@@ -104,6 +105,7 @@ let consumers: Consumer[] = [
         status: "Active",
         balance: 45.7,
         phoneNumber: "0788111222",
+        createdAt: subMonths(new Date(), 2),
         incidents: [
             {
                 id: "CASE-87654",
@@ -125,6 +127,7 @@ let consumers: Consumer[] = [
         status: "Active",
         balance: 120.1,
         phoneNumber: "0788222333",
+        createdAt: subMonths(new Date(), 3),
         incidents: [
             {
                 id: "CASE-87653",
@@ -155,6 +158,7 @@ let consumers: Consumer[] = [
         status: "Active",
         balance: 8.2,
         phoneNumber: "0788333444",
+        createdAt: subMonths(new Date(), 1),
         incidents: [
              {
                 id: "CASE-87652",
@@ -180,6 +184,7 @@ let consumers: Consumer[] = [
         status: "Active",
         balance: 75.0,
         phoneNumber: "0788444555",
+        createdAt: subMonths(new Date(), 4),
         incidents: [
             {
                 id: "CASE-87651",
@@ -210,6 +215,7 @@ let consumers: Consumer[] = [
         status: "Active",
         balance: 15.5,
         phoneNumber: "0788555666",
+        createdAt: subMonths(new Date(), 1),
         incidents: [
              {
                 id: "CASE-87650",
@@ -249,11 +255,13 @@ export async function getConsumers(): Promise<Consumer[]> {
         const firestoreConsumersSnapshot = await getDocs(collection(db, "consumers"));
         const firestoreConsumers: Consumer[] = firestoreConsumersSnapshot.docs.map(doc => {
             const data = doc.data();
+            const createdAt = data.createdAt ? data.createdAt.toDate() : new Date();
             return {
                 id: data.meterId || doc.id,
                 name: data.username || 'N/A',
                 location: data.location || 'N/A',
                 phoneNumber: data.phoneNumber || 'N/A',
+                createdAt: createdAt,
                 gpsData: 'N/A', // Placeholder
                 meterReadings: [], // Placeholder
                 normalConsumptionPattern: [], // Placeholder
@@ -311,6 +319,7 @@ export async function getConsumerById(id: string): Promise<Consumer | null> {
             name: data.username,
             location: data.location,
             phoneNumber: data.phoneNumber,
+            createdAt: data.createdAt ? data.createdAt.toDate() : new Date(),
             balance: Math.floor(Math.random() * 200),
             status: 'Active',
             gpsData: 'N/A',
