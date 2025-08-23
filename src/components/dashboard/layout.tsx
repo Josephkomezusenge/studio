@@ -59,9 +59,14 @@ import {
 } from "@/components/ui/accordion"
 import { Incident } from '@/services/consumer-data';
 import { SupportDialog } from './support-dialog';
+import { useToast } from '@/hooks/use-toast';
 
+interface KwezaPowerDashboardProps {
+    children: React.ReactNode;
+    onLanguageChange?: (language: 'en' | 'fr' | 'rw') => void;
+}
 
-export function KwezaPowerDashboard({ children }: { children: React.ReactNode }) {
+export function KwezaPowerDashboard({ children, onLanguageChange }: KwezaPowerDashboardProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [incidentCounts, setIncidentCounts] = useState({
@@ -75,6 +80,7 @@ export function KwezaPowerDashboard({ children }: { children: React.ReactNode })
   const [userRole, setUserRole] = useState('');
   const [username, setUsername] = useState('User');
   const [isSupportDialogOpen, setIsSupportDialogOpen] = useState(false);
+  const { toast } = useToast();
 
    useEffect(() => {
     const userString = localStorage.getItem('user');
@@ -155,6 +161,16 @@ export function KwezaPowerDashboard({ children }: { children: React.ReactNode })
     if (isAlertsRouteActive) return "Theft Alerts";
     if (isAdminRouteActive) return "Admin";
     return "";
+  }
+  
+  const handleLanguageChange = (lang: 'en' | 'fr' | 'rw', langName: string) => {
+    if (onLanguageChange) {
+        onLanguageChange(lang);
+    }
+    toast({
+        title: "Language Switched",
+        description: `Language has been changed to ${langName}.`,
+    });
   }
 
   return (
@@ -378,9 +394,9 @@ export function KwezaPowerDashboard({ children }: { children: React.ReactNode })
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-                <DropdownMenuItem>English</DropdownMenuItem>
-                <DropdownMenuItem>Français</DropdownMenuItem>
-                <DropdownMenuItem>Kinyarwanda</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => handleLanguageChange('en', 'English')}>English</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => handleLanguageChange('fr', 'Français')}>Français</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => handleLanguageChange('rw', 'Kinyarwanda')}>Kinyarwanda</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
           <ThemeToggle />

@@ -7,23 +7,76 @@ import { KwezaPowerDashboard } from '@/components/dashboard/layout';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, UserCog, Wrench, Users, ShieldAlert, Package, Banknote, ChevronDown } from 'lucide-react';
+import { ArrowRight, UserCog, Wrench, Users, ShieldAlert, Package, Banknote } from 'lucide-react';
 import Link from 'next/link';
 import { ActivityFeed } from '@/components/admin/activity-feed';
 import { MonthlySignupsChart } from '@/components/analytics/monthly-signups';
-import type { DashboardStats, Incident } from '@/services/consumer-data';
+import type { DashboardStats } from '@/services/consumer-data';
 import { StatCard } from '@/components/admin/stat-card';
-import { CalendarDateRangePicker } from '@/components/dashboard/date-range-picker';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import jsPDF from 'jspdf';
-import 'jspdf-autotable';
-import { format } from 'date-fns';
+
+const translations = {
+    en: {
+        title: 'Admin Dashboard',
+        description: 'This is the central hub for managing your application, users, and system activities.',
+        totalConsumers: 'Total Consumers',
+        theftAlerts: 'Theft Alerts',
+        energyDistributed: 'Energy Distributed',
+        potentialRevenueLoss: 'Potential Revenue Loss',
+        dispatchUsers: 'Dispatch Users',
+        dispatchDescription: 'Manage REG dispatch accounts, view their activity, and update their permissions.',
+        manageDispatchers: 'Manage Dispatchers',
+        fieldTechnicians: 'Field Technicians',
+        techniciansDescription: 'Add, edit, or remove field technicians from the system and assign their specializations.',
+        manageTechnicians: 'Manage Technicians',
+        allConsumers: 'All Consumers',
+        consumersDescription: 'View a list of all registered consumers, inspect their details, and manage their accounts.',
+        viewConsumers: 'View Consumers',
+    },
+    fr: {
+        title: 'Tableau de Bord Administrateur',
+        description: 'Ceci est le hub central pour gérer votre application, vos utilisateurs et les activités du système.',
+        totalConsumers: 'Total des Consommateurs',
+        theftAlerts: 'Alertes de Vol',
+        energyDistributed: 'Énergie Distribuée',
+        potentialRevenueLoss: 'Perte de Revenus Potentielle',
+        dispatchUsers: 'Utilisateurs Dispatch',
+        dispatchDescription: 'Gérez les comptes de dispatch REG, consultez leur activité et mettez à jour leurs autorisations.',
+        manageDispatchers: 'Gérer les Dispatchers',
+        fieldTechnicians: 'Techniciens de Terrain',
+        techniciansDescription: 'Ajoutez, modifiez ou supprimez des techniciens de terrain du système et attribuez leurs spécialisations.',
+        manageTechnicians: 'Gérer les Techniciens',
+        allConsumers: 'Tous les Consommateurs',
+        consumersDescription: 'Consultez la liste de tous les consommateurs enregistrés, inspectez leurs détails et gérez leurs comptes.',
+        viewConsumers: 'Voir les Consommateurs',
+    },
+    rw: {
+        title: 'Admin Dashboard',
+        description: 'Aha niho urebera, ukanagenzura porogaramu yawe, abayikoresha, nibikorwa bya sisitemu.',
+        totalConsumers: 'Abafatabuguzi Bose',
+        theftAlerts: 'Impuruza z\'Ubujura',
+        energyDistributed: 'Ingufu Zatanzwe',
+        potentialRevenueLoss: 'Igihombo gishoboka',
+        dispatchUsers: 'Abakoresha bohereza',
+        dispatchDescription: 'Genzura konti zohereza za REG, reba ibikorwa byabo, kandi uvugurure uruhushya rwabo.',
+        manageDispatchers: 'Genzura abohereza',
+        fieldTechnicians: 'Abatekinisiye bo mukibanza',
+        techniciansDescription: 'Ongeramo, hindura, cyangwa ukureho abatekinisiye bo mu murima muri sisitemu hanyuma ubahe ubuhanga bwihariye.',
+        manageTechnicians: 'Genzura Abatekinisiye',
+        allConsumers: 'Abaguzi bose',
+        consumersDescription: 'Reba urutonde rwabaguzi bose biyandikishije, ugenzure amakuru yabo, kandi ucunge konti zabo.',
+        viewConsumers: 'Reba Abaguzi',
+    },
+};
+
 
 export default function AdminPage() {
   const router = useRouter();
   const [isAuthorized, setIsAuthorized] = useState(false);
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [loading, setLoading] = useState(true);
+  const [language, setLanguage] = useState<'en' | 'fr' | 'rw'>('en');
+
+  const t = translations[language];
   
   useEffect(() => {
     async function fetchData() {
@@ -63,43 +116,43 @@ export default function AdminPage() {
   }
 
   return (
-    <KwezaPowerDashboard>
+    <KwezaPowerDashboard onLanguageChange={setLanguage}>
         <div className="flex flex-col gap-6">
              <div className="flex items-center justify-between">
                 <div>
                     <h1 className="text-2xl font-bold tracking-tight md:text-3xl text-primary">
-                        Admin Dashboard
+                        {t.title}
                     </h1>
                     <p className="text-muted-foreground">
-                        This is the central hub for managing your application, users, and system activities.
+                        {t.description}
                     </p>
                 </div>
             </div>
             
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                 <StatCard 
-                    title="Total Consumers"
+                    title={t.totalConsumers}
                     value={stats?.totalConsumers.value.toLocaleString() ?? ''}
                     change={stats?.totalConsumers.change ?? ''}
                     icon={<Users className="h-4 w-4 text-muted-foreground" />}
                     loading={loading}
                 />
                 <StatCard 
-                    title="Theft Alerts"
+                    title={t.theftAlerts}
                     value={stats?.theftAlerts.value.toString() ?? ''}
                     change={stats?.theftAlerts.change ?? ''}
                     icon={<ShieldAlert className="h-4 w-4 text-muted-foreground" />}
                     loading={loading}
                 />
                 <StatCard 
-                    title="Energy Distributed"
+                    title={t.energyDistributed}
                     value={stats?.energyDistributed.value ?? ''}
                     change={stats?.energyDistributed.change ?? ''}
                     icon={<Package className="h-4 w-4 text-muted-foreground" />}
                     loading={loading}
                 />
                 <StatCard 
-                    title="Potential Revenue Loss"
+                    title={t.potentialRevenueLoss}
                     value={`RWF ${stats?.potentialRevenueLoss.value.toLocaleString() ?? ''}`}
                     change={stats?.potentialRevenueLoss.change ?? ''}
                     icon={<Banknote className="h-4 w-4 text-muted-foreground" />}
@@ -110,39 +163,39 @@ export default function AdminPage() {
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
                  <Card>
                     <CardHeader>
-                        <CardTitle className="flex items-center gap-2"><UserCog /> Dispatch Users</CardTitle>
+                        <CardTitle className="flex items-center gap-2"><UserCog /> {t.dispatchUsers}</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <CardDescription>Manage REG dispatch accounts, view their activity, and update their permissions.</CardDescription>
+                        <CardDescription>{t.dispatchDescription}</CardDescription>
                         <Button asChild className="mt-4">
                             <Link href="/admin/dispatch">
-                                Manage Dispatchers <ArrowRight className="ml-2 h-4 w-4"/>
+                                {t.manageDispatchers} <ArrowRight className="ml-2 h-4 w-4"/>
                             </Link>
                         </Button>
                     </CardContent>
                 </Card>
                  <Card>
                     <CardHeader>
-                        <CardTitle className="flex items-center gap-2"><Wrench /> Field Technicians</CardTitle>
+                        <CardTitle className="flex items-center gap-2"><Wrench /> {t.fieldTechnicians}</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <CardDescription>Add, edit, or remove field technicians from the system and assign their specializations.</CardDescription>
+                        <CardDescription>{t.techniciansDescription}</CardDescription>
                         <Button asChild className="mt-4">
                             <Link href="/admin/technicians">
-                                Manage Technicians <ArrowRight className="ml-2 h-4 w-4"/>
+                                {t.manageTechnicians} <ArrowRight className="ml-2 h-4 w-4"/>
                             </Link>
                         </Button>
                     </CardContent>
                 </Card>
                  <Card>
                     <CardHeader>
-                        <CardTitle className="flex items-center gap-2"><Users /> All Consumers</CardTitle>
+                        <CardTitle className="flex items-center gap-2"><Users /> {t.allConsumers}</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <CardDescription>View a list of all registered consumers, inspect their details, and manage their accounts.</CardDescription>
+                        <CardDescription>{t.consumersDescription}</CardDescription>
                         <Button asChild className="mt-4">
                             <Link href="/consumers">
-                                View Consumers <ArrowRight className="ml-2 h-4 w-4"/>
+                                {t.viewConsumers} <ArrowRight className="ml-2 h-4 w-4"/>
                             </Link>
                         </Button>
                     </CardContent>
