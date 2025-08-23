@@ -58,7 +58,7 @@ export function DispatchManagement() {
         async function loadUsers() {
             setLoading(true);
             const userList = await getUsers();
-            setUsers(userList);
+            setUsers(userList.filter(u => u.role === 'dispatch'));
             setLoading(false);
         }
         loadUsers();
@@ -130,7 +130,7 @@ export function DispatchManagement() {
     };
 
     const handleDeleteUser = async (userId: string, username: string) => {
-        await deleteUser(userId);
+        await deleteUser(userId, username);
         setUsers(users.filter(u => u.id !== userId));
         await addActivity({
             user: currentUser,
