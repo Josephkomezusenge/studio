@@ -616,7 +616,11 @@ export async function getConsumersByLocation(location: string): Promise<Consumer
     return allConsumers.filter(c => c.location.startsWith(location));
 }
 
-export async function updateConsumer(consumerId: string, updates: { username: string; location: string; phoneNumber: string; }): Promise<void> {
+export async function updateConsumer(
+    consumerId: string, 
+    originalUsername: string,
+    updates: { username: string; location: string; phoneNumber: string; password?: string }
+): Promise<void> {
     const consumerInMock = consumers.find(c => c.id === consumerId);
 
     if (consumerInMock) {
@@ -626,6 +630,22 @@ export async function updateConsumer(consumerId: string, updates: { username: st
         // This is a Firestore consumer, update the database
         const consumerRef = doc(db, "consumers", consumerId);
         await updateDoc(consumerRef, { username: updates.username, location: updates.location, phoneNumber: updates.phoneNumber });
+    }
+    
+    // Also update the associated login from localStorage simulation
+    if (typeof window !== 'undefined' && window.localStorage) {
+        const signedUpUsers = JSON.parse(localStorage.getItem('signed_up_users') || '[]');
+        const userIndex = signedUpUsers.findIndex((u: any) => u.username === originalUsername);
+
+        if (userIndex !== -1) {
+            signedUpUsers[userIndex].username = updates.username;
+            signedUpUsers[userIndex].location = updates.location;
+            signedUpUsers[userIndex].phoneNumber = updates.phoneNumber;
+            if (updates.password) {
+                 signedUpUsers[userIndex].password = updates.password;
+            }
+        }
+        localStorage.setItem('signed_up_users', JSON.stringify(signedUpUsers));
     }
 }
 

@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -12,7 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Badge } from "../ui/badge";
 import { Skeleton } from "../ui/skeleton";
 import { Avatar, AvatarFallback } from "../ui/avatar";
-import { User, MapPin, Gauge, ShieldCheck, Wallet, Edit, Trash2, Phone, BarChart } from "lucide-react";
+import { User, MapPin, Gauge, ShieldCheck, Wallet, Edit, Trash2, Phone, BarChart, Lock } from "lucide-react";
 import { Separator } from "../ui/separator";
 import { BillingHistory } from "../profile/billing-history";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../ui/dialog";
@@ -38,7 +39,7 @@ export function ConsumerDetails({ consumerId }: ConsumerDetailsProps) {
     const [loading, setLoading] = useState(true);
     const [isFormOpen, setIsFormOpen] = useState(false);
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
-    const [formData, setFormData] = useState({ username: '', location: '', phoneNumber: '' });
+    const [formData, setFormData] = useState({ username: '', location: '', phoneNumber: '', password: '', confirmPassword: '' });
     const { toast } = useToast();
     const router = useRouter();
 
@@ -51,7 +52,7 @@ export function ConsumerDetails({ consumerId }: ConsumerDetailsProps) {
 
         if (consumerData) {
             setConsumer(consumerData);
-            setFormData({ username: consumerData.name, location: consumerData.location, phoneNumber: consumerData.phoneNumber || '' });
+            setFormData({ username: consumerData.name, location: consumerData.location, phoneNumber: consumerData.phoneNumber || '', password: '', confirmPassword: '' });
         } else {
             toast({ title: "Error", description: "Consumer not found.", variant: 'destructive' });
             router.push('/consumers');
@@ -67,7 +68,7 @@ export function ConsumerDetails({ consumerId }: ConsumerDetailsProps) {
 
     const handleFormOpen = () => {
         if (!consumer) return;
-        setFormData({ username: consumer.name, location: consumer.location, phoneNumber: consumer.phoneNumber || '' });
+        setFormData({ username: consumer.name, location: consumer.location, phoneNumber: consumer.phoneNumber || '', password: '', confirmPassword: '' });
         setIsFormOpen(true);
     };
 
@@ -78,8 +79,22 @@ export function ConsumerDetails({ consumerId }: ConsumerDetailsProps) {
     const handleFormSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!consumer) return;
+        
+        if (formData.password && formData.password !== formData.confirmPassword) {
+            toast({
+                title: "Update Failed",
+                description: "Passwords do not match.",
+                variant: "destructive",
+            });
+            return;
+        }
 
-        await updateConsumer(consumer.id, formData);
+        await updateConsumer(consumer.id, consumer.name, {
+            username: formData.username,
+            location: formData.location,
+            phoneNumber: formData.phoneNumber,
+            password: formData.password,
+        });
         setConsumer({ ...consumer, name: formData.username, location: formData.location, phoneNumber: formData.phoneNumber });
         toast({ title: "Consumer Updated", description: "The consumer's details have been updated." });
         handleFormClose();
@@ -179,6 +194,25 @@ export function ConsumerDetails({ consumerId }: ConsumerDetailsProps) {
                         <div className="space-y-2">
                             <Label htmlFor="phoneNumber">Phone Number</Label>
                             <Input id="phoneNumber" value={formData.phoneNumber} onChange={(e) => setFormData({...formData, phoneNumber: e.target.value})} />
+                        </div>
+                        <Separator />
+                        <div>
+                            <p className="text-sm font-medium">Reset Password</p>
+                            <p className="text-xs text-muted-foreground">Leave fields blank to keep the current password.</p>
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="password">New Password</Label>
+                            <div className="relative">
+                                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                <Input id="password" type="password" value={formData.password} onChange={(e) => setFormData({...formData, password: e.target.value})} className="pl-10" />
+                            </div>
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="confirmPassword">Confirm New Password</Label>
+                             <div className="relative">
+                                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                <Input id="confirmPassword" type="password" value={formData.confirmPassword} onChange={(e) => setFormData({...formData, confirmPassword: e.target.value})} className="pl-10" />
+                            </div>
                         </div>
                         <DialogFooter>
                             <Button type="button" variant="outline" onClick={handleFormClose}>Cancel</Button>
