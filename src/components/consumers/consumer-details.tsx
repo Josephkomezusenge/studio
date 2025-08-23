@@ -12,7 +12,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Badge } from "../ui/badge";
 import { Skeleton } from "../ui/skeleton";
 import { Avatar, AvatarFallback } from "../ui/avatar";
-import { User, MapPin, Gauge, ShieldCheck, Wallet, Edit, Trash2, Phone } from "lucide-react";
+import { User, MapPin, Gauge, ShieldCheck, Wallet, Edit, Trash2, Phone, BarChart } from "lucide-react";
 import { Separator } from "../ui/separator";
 import { BillingHistory } from "../profile/billing-history";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../ui/dialog";
@@ -26,6 +26,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { StatisticsChart } from "../profile/statistics-chart";
 
 interface ConsumerDetailsProps {
     consumerId: string;
@@ -140,6 +141,19 @@ export function ConsumerDetails({ consumerId }: ConsumerDetailsProps) {
                              <Button onClick={handleFormOpen}><Edit className="mr-2 h-4 w-4"/> Edit</Button>
                              <Button variant="destructive" onClick={() => setIsDeleteDialogOpen(true)}><Trash2 className="mr-2 h-4 w-4"/> Delete</Button>
                         </CardFooter>
+                    </Card>
+                    <Card>
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-2">
+                                <BarChart /> Daily Usage Analysis
+                            </CardTitle>
+                            <CardDescription>
+                                Consumption over the last 7 days.
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            <StatisticsChart />
+                        </CardContent>
                     </Card>
                 </div>
                 <div className="lg:col-span-2">
