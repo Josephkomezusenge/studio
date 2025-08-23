@@ -6,6 +6,9 @@ import { getRecentActivities, Activity } from "@/services/user-data";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
 import { Bell, UserCheck, Trash2, LogIn, FileText, CheckCircle } from "lucide-react";
 import { Badge } from "../ui/badge";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../ui/table";
+import { ScrollArea } from "../ui/scroll-area";
+import { Skeleton } from "../ui/skeleton";
 
 function getActivityIcon(action: string) {
     if (action.includes('Assigned')) return <UserCheck className="h-4 w-4 text-blue-500" />;
@@ -29,6 +32,29 @@ export function ActivityFeed() {
         }
         loadActivities();
     }, []);
+    
+    const renderSkeleton = () => (
+        <Table>
+            <TableHeader>
+                <TableRow>
+                    <TableHead>User</TableHead>
+                    <TableHead>Action</TableHead>
+                    <TableHead>Details</TableHead>
+                    <TableHead>Timestamp</TableHead>
+                </TableRow>
+            </TableHeader>
+            <TableBody>
+                {[...Array(5)].map((_, i) => (
+                    <TableRow key={i}>
+                        <TableCell><Skeleton className="h-5 w-24" /></TableCell>
+                        <TableCell><Skeleton className="h-5 w-32" /></TableCell>
+                        <TableCell><Skeleton className="h-5 w-48" /></TableCell>
+                        <TableCell><Skeleton className="h-5 w-28" /></TableCell>
+                    </TableRow>
+                ))}
+            </TableBody>
+        </Table>
+    )
 
     return (
         <Card>
@@ -40,25 +66,35 @@ export function ActivityFeed() {
             </CardHeader>
             <CardContent>
                 {loading ? (
-                    <p>Loading activities...</p>
+                    renderSkeleton()
                 ) : (
-                    <ul className="space-y-4">
-                        {activities.map(activity => (
-                            <li key={activity.id} className="flex items-start gap-4">
-                                <div className="flex-shrink-0 mt-1">
-                                    {getActivityIcon(activity.action)}
-                                </div>
-                                <div className="flex-grow">
-                                    <div className="font-medium text-sm">
-                                        {activity.user}
-                                     <Badge variant="secondary" className="ml-2">{activity.action}</Badge>
-                                    </div>
-                                    {activity.details && <p className="text-xs text-muted-foreground">{activity.details}</p>}
-                                    <p className="text-xs text-muted-foreground">{activity.timestamp}</p>
-                                </div>
-                            </li>
-                        ))}
-                    </ul>
+                    <ScrollArea className="h-[400px]">
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>User</TableHead>
+                                    <TableHead>Action</TableHead>
+                                    <TableHead>Details</TableHead>
+                                    <TableHead>Timestamp</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {activities.map(activity => (
+                                    <TableRow key={activity.id}>
+                                        <TableCell className="font-medium">{activity.user}</TableCell>
+                                        <TableCell>
+                                            <Badge variant="secondary" className="flex items-center gap-1.5 w-fit">
+                                                {getActivityIcon(activity.action)}
+                                                {activity.action}
+                                            </Badge>
+                                        </TableCell>
+                                        <TableCell className="text-muted-foreground">{activity.details || 'N/A'}</TableCell>
+                                        <TableCell className="text-muted-foreground">{activity.timestamp}</TableCell>
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
+                    </ScrollArea>
                 )}
             </CardContent>
         </Card>
