@@ -142,28 +142,23 @@ export function DispatchManagement() {
     };
     
     const renderSkeleton = () => (
-        <Table>
-            <TableHeader>
-                <TableRow>
-                    <TableHead>User</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Role</TableHead>
-                    <TableHead>Last Login</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
-                </TableRow>
-            </TableHeader>
-            <TableBody>
-                {[...Array(5)].map((_, i) => (
-                    <TableRow key={i}>
-                        <TableCell><Skeleton className="h-5 w-24" /></TableCell>
-                        <TableCell><Skeleton className="h-6 w-16" /></TableCell>
-                        <TableCell><Skeleton className="h-6 w-16" /></TableCell>
-                        <TableCell><Skeleton className="h-5 w-32" /></TableCell>
-                        <TableCell className="text-right"><Skeleton className="h-8 w-8 ml-auto" /></TableCell>
-                    </TableRow>
-                ))}
-            </TableBody>
-        </Table>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[...Array(3)].map((_, i) => (
+                <Card key={i}>
+                    <CardHeader className="flex-row justify-between items-start">
+                        <div className="space-y-2">
+                           <Skeleton className="h-6 w-24" />
+                           <Skeleton className="h-4 w-16" />
+                        </div>
+                        <Skeleton className="h-8 w-8" />
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                       <Skeleton className="h-5 w-20" />
+                       <Skeleton className="h-5 w-32" />
+                    </CardContent>
+                </Card>
+            ))}
+        </div>
     )
 
     return (
@@ -181,44 +176,28 @@ export function DispatchManagement() {
                 </Button>
             </CardHeader>
             <CardContent>
-                 {loading ? (
-                    renderSkeleton()
-                 ) : (
-                    <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead>User</TableHead>
-                                <TableHead>Status</TableHead>
-                                <TableHead>Role</TableHead>
-                                <TableHead>Last Login</TableHead>
-                                <TableHead className="text-right">Actions</TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                           {users.map(user => (
-                            <TableRow key={user.id}>
-                                <TableCell>
-                                    <div className="flex items-center gap-3">
+                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {loading ? (
+                        renderSkeleton()
+                    ) : (
+                        users.map(user => (
+                            <Card key={user.id} className="flex flex-col">
+                                <CardHeader className="flex-row items-start justify-between gap-4">
+                                     <div className="flex items-center gap-4">
                                         <Avatar>
                                             <AvatarFallback>{user.username.charAt(0).toUpperCase()}</AvatarFallback>
                                         </Avatar>
-                                        <span className="font-medium">{user.username}</span>
+                                        <div className="grid gap-1">
+                                            <CardTitle>{user.username}</CardTitle>
+                                            <CardDescription>
+                                                 <Badge variant={user.role === 'admin' ? 'destructive' : 'secondary'} className="flex items-center gap-1 w-fit">
+                                                    {user.role === 'admin' ? <Shield size={14} /> : <UserIcon size={14} />}
+                                                    {user.role.charAt(0).toUpperCase() + user.role.slice(1)}
+                                                </Badge>
+                                            </CardDescription>
+                                        </div>
                                     </div>
-                                </TableCell>
-                                <TableCell>
-                                     <Badge variant={user.status === 'active' ? 'default' : 'outline'}>
-                                        {user.status.charAt(0).toUpperCase() + user.status.slice(1)}
-                                    </Badge>
-                                </TableCell>
-                                 <TableCell>
-                                     <Badge variant={user.role === 'admin' ? 'destructive' : 'secondary'} className="flex items-center gap-1 w-fit">
-                                        {user.role === 'admin' ? <Shield size={14} /> : <UserIcon size={14} />}
-                                        {user.role.charAt(0).toUpperCase() + user.role.slice(1)}
-                                    </Badge>
-                                </TableCell>
-                                <TableCell>{user.lastLogin}</TableCell>
-                                <TableCell className="text-right">
-                                     <DropdownMenu>
+                                    <DropdownMenu>
                                         <DropdownMenuTrigger asChild>
                                             <Button size="icon" variant="ghost">
                                                 <MoreHorizontal />
@@ -230,7 +209,7 @@ export function DispatchManagement() {
                                                 <Edit className="mr-2 h-4 w-4" />
                                                 Edit User
                                             </DropdownMenuItem>
-                                             <DropdownMenuItem onSelect={() => handleActivityLogOpen(user)}>
+                                            <DropdownMenuItem onSelect={() => handleActivityLogOpen(user)}>
                                                 <ActivityIcon className="mr-2 h-4 w-4" />
                                                 View Activity & Report
                                             </DropdownMenuItem>
@@ -258,12 +237,23 @@ export function DispatchManagement() {
                                             </AlertDialog>
                                         </DropdownMenuContent>
                                     </DropdownMenu>
-                                </TableCell>
-                            </TableRow>
-                           ))}
-                        </TableBody>
-                    </Table>
-                 )}
+                                </CardHeader>
+                                <CardContent className="flex-grow space-y-2 text-sm">
+                                    <div>
+                                        <strong>Status:</strong>{' '}
+                                        <Badge variant={user.status === 'active' ? 'default' : 'outline'}>
+                                            {user.status.charAt(0).toUpperCase() + user.status.slice(1)}
+                                        </Badge>
+                                    </div>
+                                     <div>
+                                        <strong>Last Login:</strong>{' '}
+                                        <span className="text-muted-foreground">{user.lastLogin}</span>
+                                    </div>
+                                </CardContent>
+                            </Card>
+                        ))
+                    )}
+                </div>
                 <Dialog open={isFormOpen} onOpenChange={handleFormClose}>
                     <DialogContent>
                         <DialogHeader>
@@ -402,5 +392,3 @@ export function DispatchManagement() {
         </Card>
     );
 }
-
-    
