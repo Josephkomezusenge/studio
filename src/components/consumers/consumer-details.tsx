@@ -133,9 +133,6 @@ export function ConsumerDetails({ consumerId }: ConsumerDetailsProps) {
                     <Card>
                         <CardHeader>
                             <div className="flex items-center gap-4">
-                                <Avatar className="h-16 w-16 border-2 border-primary">
-                                    <AvatarFallback className="text-2xl">{consumer.name.charAt(0).toUpperCase()}</AvatarFallback>
-                                </Avatar>
                                 <div>
                                     <CardTitle className="text-2xl">{consumer.name}</CardTitle>
                                     <CardDescription>Consumer Profile</CardDescription>
@@ -244,3 +241,5 @@ export function ConsumerDetails({ consumerId }: ConsumerDetailsProps) {
         </>
     );
 }
+
+    

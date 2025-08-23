@@ -295,10 +295,7 @@ export function ConsumerList() {
                     {filteredConsumers.map((consumer) => (
                         <Link href={`/consumers/${consumer.id}`} key={consumer.id}>
                           <Card className="flex flex-col h-full hover:shadow-lg transition-shadow duration-300">
-                            <CardHeader className="flex-row gap-4 items-center">
-                               <Avatar className="w-12 h-12 border">
-                                 <AvatarFallback>{consumer.username.charAt(0).toUpperCase()}</AvatarFallback>
-                               </Avatar>
+                            <CardHeader>
                                <div className="flex-grow">
                                  <CardTitle className="text-xl">
                                     {consumer.username}
@@ -326,3 +323,5 @@ export function ConsumerList() {
     </>
   );
 }
+
+    
