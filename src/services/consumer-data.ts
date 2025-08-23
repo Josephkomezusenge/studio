@@ -35,6 +35,7 @@ export interface Consumer {
   normalConsumptionPattern: number[];
   incidents: Incident[];
   status: 'Active' | 'Inactive' | 'Alert';
+  balance: number;
 }
 
 export interface DashboardStats {
@@ -99,6 +100,7 @@ let consumers: Consumer[] = [
         meterReadings: [120, 125, 130, 132, 138, 145, 150],
         normalConsumptionPattern: [5, 5, 2, 6, 7, 5, 5],
         status: "Active",
+        balance: 45.7,
         incidents: [
             {
                 id: "CASE-87654",
@@ -118,6 +120,7 @@ let consumers: Consumer[] = [
         meterReadings: [200, 210, 220, 235, 250, 260, 275],
         normalConsumptionPattern: [10, 10, 15, 15, 10, 15, 15],
         status: "Active",
+        balance: 120.1,
         incidents: [
             {
                 id: "CASE-87653",
@@ -146,6 +149,7 @@ let consumers: Consumer[] = [
         meterReadings: [50, 55, 58, 60, 62, 65, 70],
         normalConsumptionPattern: [5, 3, 2, 2, 3, 5, 5],
         status: "Active",
+        balance: 8.2,
         incidents: [
              {
                 id: "CASE-87652",
@@ -169,6 +173,7 @@ let consumers: Consumer[] = [
         meterReadings: [300, 310, 320, 325, 330, 340, 350],
         normalConsumptionPattern: [10, 10, 5, 5, 10, 10, 10],
         status: "Active",
+        balance: 75.0,
         incidents: [
             {
                 id: "CASE-87651",
@@ -197,6 +202,7 @@ let consumers: Consumer[] = [
         meterReadings: [150, 155, 160, 162, 165, 170, 175],
         normalConsumptionPattern: [5, 5, 2, 3, 5, 5, 5],
         status: "Active",
+        balance: 15.5,
         incidents: [
              {
                 id: "CASE-87650",
@@ -241,6 +247,7 @@ export async function getConsumers(): Promise<Consumer[]> {
                 normalConsumptionPattern: [], // Placeholder
                 incidents: [], // Placeholder
                 status: 'Active',
+                balance: Math.floor(Math.random() * 200), // Random balance
             };
         });
 
@@ -555,5 +562,6 @@ export async function getConsumersByLocation(location: string): Promise<Consumer
     
 
     
+
 
 

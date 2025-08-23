@@ -7,7 +7,7 @@ import { collection, onSnapshot, Timestamp, query, orderBy } from 'firebase/fire
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { MoreHorizontal, User, Phone, MapPin, Calendar, Gauge } from 'lucide-react';
+import { MoreHorizontal, User, Phone, MapPin, Calendar, Gauge, Wallet } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Skeleton } from '../ui/skeleton';
 import { Avatar, AvatarFallback } from '../ui/avatar';
@@ -22,6 +22,7 @@ interface DisplayConsumer {
   meterId: string;
   createdAt: Date | null;
   status: 'Active' | 'Inactive' | 'Alert';
+  balance: number;
 }
 
 export function ConsumerList() {
@@ -40,7 +41,8 @@ export function ConsumerList() {
             location: c.location,
             meterId: c.id,
             createdAt: null, // Not available in static data
-            status: c.status
+            status: c.status,
+            balance: c.balance,
        }));
 
        // Set initial state with static consumers
@@ -61,6 +63,7 @@ export function ConsumerList() {
           meterId: data.meterId || 'N/A',
           createdAt: data.createdAt ? data.createdAt.toDate() : new Date(),
           status: 'Active',
+          balance: Math.floor(Math.random() * 200), // Assign random balance for new signups
         };
       });
       
@@ -156,6 +159,7 @@ export function ConsumerList() {
             <CardContent className="flex-grow space-y-2 text-sm text-muted-foreground">
                 <p className="flex items-center gap-2"><Gauge size={16} className="text-primary"/> <strong>Meter ID:</strong> {consumer.meterId}</p>
                 <p className="flex items-center gap-2"><Phone size={16} className="text-primary"/> <strong>Phone:</strong> {consumer.phoneNumber}</p>
+                 <p className="flex items-center gap-2"><Wallet size={16} className="text-primary"/> <strong>Balance:</strong> {consumer.balance.toFixed(2)} kWh</p>
                 {consumer.createdAt && <p className="flex items-center gap-2"><Calendar size={16} className="text-primary"/> <strong>Registered:</strong> {format(consumer.createdAt, 'PP')}</p>}
             </CardContent>
             <CardFooter>
