@@ -20,6 +20,14 @@ export interface Activity {
     details?: string;
 }
 
+export interface UserActivityReport {
+    totalActivities: number;
+    incidentsHandled: number;
+    techniciansAssigned: number;
+    casesResolved: number;
+    activities: Activity[];
+}
+
 // Mock user data - in a real application, this would come from a secure database
 let users: User[] = [
     { id: 'usr_001', username: 'dispatch@123', role: 'dispatch', status: 'active', lastLogin: '2024-07-25 10:00 AM' },
@@ -35,6 +43,9 @@ let activities: Activity[] = [
     { id: 'act_004', user: 'dispatch@123', action: 'Viewed Report', details: 'Viewed details for CASE-87650', timestamp: '2024-07-24 04:30 PM'},
     { id: 'act_005', user: 'admin23', action: 'Deleted Dispatch User', details: 'Removed user "old_dispatch"', timestamp: '2024-07-23 02:00 PM' },
     { id: 'act_006', user: 'admin23', action: 'User Login', timestamp: '2024-07-25 11:30 AM' },
+    { id: 'act_007', user: 'dispatch@123', action: 'Assigned Technician', details: 'Assigned Mary N. to CASE-87652', timestamp: '2024-07-26 11:00 AM'},
+    { id: 'act_008', user: 'dispatch@123', action: 'Resolved Incident', details: 'Case CASE-87653 marked as resolved.', timestamp: '2024-07-26 11:05 AM'},
+
 ];
 
 const mockDelay = (ms: number) => new Promise(res => setTimeout(res, ms));
@@ -54,10 +65,19 @@ export async function getRecentActivities(): Promise<Activity[]> {
     return Promise.resolve(activities.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()));
 }
 
-export async function getActivitiesByUser(username: string): Promise<Activity[]> {
+export async function getUserActivityReport(username: string): Promise<UserActivityReport> {
     await mockDelay(400);
     const userActivities = activities.filter(act => act.user === username);
-    return Promise.resolve(userActivities.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()));
+
+    const report: UserActivityReport = {
+        totalActivities: userActivities.length,
+        incidentsHandled: userActivities.filter(a => a.action.includes('Incident') || a.action.includes('Status') || a.action.includes('Assigned')).length,
+        techniciansAssigned: userActivities.filter(a => a.action === 'Assigned Technician').length,
+        casesResolved: userActivities.filter(a => a.action === 'Resolved Incident').length,
+        activities: userActivities.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()),
+    };
+    
+    return Promise.resolve(report);
 }
 
 

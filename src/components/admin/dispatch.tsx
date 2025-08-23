@@ -2,10 +2,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { User, getUsers, addUser, updateUser, deleteUser, addActivity, Activity, getActivitiesByUser } from "@/services/user-data";
+import { User, addUser, updateUser, deleteUser, addActivity, Activity, getUserActivityReport, UserActivityReport } from "@/services/user-data";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
 import { Button } from "../ui/button";
-import { MoreHorizontal, UserPlus, Trash, Edit, UserCog, Shield, User as UserIcon, Activity as ActivityIcon, Bell, UserCheck, LogIn, FileText, CheckCircle } from "lucide-react";
+import { MoreHorizontal, UserPlus, Trash, Edit, UserCog, Shield, User as UserIcon, Activity as ActivityIcon, Bell, UserCheck, LogIn, FileText, CheckCircle, PieChart, Target, Check } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "../ui/dropdown-menu";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../ui/dialog";
 import { Input } from "../ui/input";
@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Skeleton } from "../ui/skeleton";
 import { Avatar, AvatarFallback } from "../ui/avatar";
+import { Separator } from "../ui/separator";
 
 function getActivityIcon(action: string) {
     if (action.includes('Assigned')) return <UserCheck className="h-4 w-4 text-blue-500" />;
@@ -42,7 +43,7 @@ export function DispatchManagement() {
     const [isFormOpen, setIsFormOpen] = useState(false);
     const [isActivityLogOpen, setIsActivityLogOpen] = useState(false);
     const [selectedUserForActivity, setSelectedUserForActivity] = useState<User | null>(null);
-    const [userActivities, setUserActivities] = useState<Activity[]>([]);
+    const [userActivityReport, setUserActivityReport] = useState<UserActivityReport | null>(null);
     const [activityLoading, setActivityLoading] = useState(false);
     const [editingUser, setEditingUser] = useState<User | null>(null);
     const [formData, setFormData] = useState({ id: '', username: '', password: '', role: 'dispatch' as 'dispatch' | 'admin', status: 'active' as 'active' | 'inactive' });
@@ -83,15 +84,15 @@ export function DispatchManagement() {
         setSelectedUserForActivity(user);
         setIsActivityLogOpen(true);
         setActivityLoading(true);
-        const activities = await getActivitiesByUser(user.username);
-        setUserActivities(activities);
+        const report = await getUserActivityReport(user.username);
+        setUserActivityReport(report);
         setActivityLoading(false);
     }
     
     const handleActivityLogClose = () => {
         setIsActivityLogOpen(false);
         setSelectedUserForActivity(null);
-        setUserActivities([]);
+        setUserActivityReport(null);
     }
 
     const handleFormChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -129,7 +130,7 @@ export function DispatchManagement() {
     };
 
     const handleDeleteUser = async (userId: string, username: string) => {
-        await deleteUser(userId);
+        await deleteUser(userId, username);
         setUsers(users.filter(u => u.id !== userId));
         await addActivity({
             user: currentUser,
@@ -210,7 +211,7 @@ export function DispatchManagement() {
                                                 </DropdownMenuItem>
                                                  <DropdownMenuItem onSelect={() => handleActivityLogOpen(user)}>
                                                     <ActivityIcon className="mr-2 h-4 w-4" />
-                                                    View Activity
+                                                    View Activity & Report
                                                 </DropdownMenuItem>
                                                 <AlertDialog>
                                                     <AlertDialogTrigger asChild>
@@ -304,40 +305,83 @@ export function DispatchManagement() {
                 </Dialog>
                 
                 <Dialog open={isActivityLogOpen} onOpenChange={handleActivityLogClose}>
-                    <DialogContent className="max-w-2xl">
+                    <DialogContent className="max-w-4xl">
                         <DialogHeader>
-                            <DialogTitle>Activity Log for {selectedUserForActivity?.username}</DialogTitle>
+                            <DialogTitle>Activity Report for {selectedUserForActivity?.username}</DialogTitle>
                             <DialogDescription>
-                                Recent actions performed by this user.
+                                A summary of this user's key activities and a detailed log of their recent actions.
                             </DialogDescription>
                         </DialogHeader>
-                        <div className="max-h-[60vh] overflow-y-auto pr-4">
-                            {activityLoading ? (
-                                <p>Loading activities...</p>
-                            ) : (
-                                <ul className="space-y-4">
-                                    {userActivities.length > 0 ? (
-                                        userActivities.map(activity => (
-                                            <li key={activity.id} className="flex items-start gap-4">
-                                                <div className="flex-shrink-0 mt-1">
-                                                    {getActivityIcon(activity.action)}
-                                                </div>
-                                                <div className="flex-grow">
-                                                    <div>
-                                                        <span className="font-medium text-sm">{activity.user}</span>
-                                                        <Badge variant="secondary" className="ml-2">{activity.action}</Badge>
-                                                    </div>
-                                                    {activity.details && <p className="text-xs text-muted-foreground">{activity.details}</p>}
-                                                    <p className="text-xs text-muted-foreground">{activity.timestamp}</p>
-                                                </div>
-                                            </li>
-                                        ))
-                                    ) : (
-                                      <p className="text-sm text-muted-foreground text-center py-8">No activities found for this user.</p>
-                                    )}
-                                </ul>
-                            )}
-                        </div>
+                        {activityLoading || !userActivityReport ? (
+                            <div className="flex items-center justify-center h-64">
+                                <p>Loading report...</p>
+                            </div>
+                        ) : (
+                             <div className="grid grid-cols-1 md:grid-cols-[1fr_2fr] gap-6">
+                                <div>
+                                    <h3 className="font-semibold mb-4 text-lg">Reporting</h3>
+                                    <div className="space-y-4 rounded-lg border p-4">
+                                        <div className="flex items-center gap-4">
+                                            <PieChart className="h-6 w-6 text-primary" />
+                                            <div>
+                                                <p className="text-sm text-muted-foreground">Total Activities</p>
+                                                <p className="text-2xl font-bold">{userActivityReport.totalActivities}</p>
+                                            </div>
+                                        </div>
+                                         <Separator />
+                                         <div className="flex items-center gap-4">
+                                            <Target className="h-6 w-6 text-primary" />
+                                            <div>
+                                                <p className="text-sm text-muted-foreground">Incidents Handled</p>
+                                                <p className="text-2xl font-bold">{userActivityReport.incidentsHandled}</p>
+                                            </div>
+                                        </div>
+                                        <Separator />
+                                        <div className="flex items-center gap-4">
+                                            <UserCheck className="h-6 w-6 text-primary" />
+                                            <div>
+                                                <p className="text-sm text-muted-foreground">Technicians Assigned</p>
+                                                <p className="text-2xl font-bold">{userActivityReport.techniciansAssigned}</p>
+                                            </div>
+                                        </div>
+                                         <Separator />
+                                        <div className="flex items-center gap-4">
+                                            <Check className="h-6 w-6 text-primary" />
+                                            <div>
+                                                <p className="text-sm text-muted-foreground">Cases Resolved</p>
+                                                <p className="text-2xl font-bold">{userActivityReport.casesResolved}</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <h3 className="font-semibold mb-4 text-lg">Detailed Log</h3>
+                                    <div className="max-h-[60vh] overflow-y-auto pr-4 border rounded-lg p-4">
+                                        <ul className="space-y-4">
+                                            {userActivityReport.activities.length > 0 ? (
+                                                userActivityReport.activities.map(activity => (
+                                                    <li key={activity.id} className="flex items-start gap-4">
+                                                        <div className="flex-shrink-0 mt-1">
+                                                            {getActivityIcon(activity.action)}
+                                                        </div>
+                                                        <div className="flex-grow">
+                                                            <div>
+                                                                <span className="font-medium text-sm">{activity.user}</span>
+                                                                <Badge variant="secondary" className="ml-2">{activity.action}</Badge>
+                                                            </div>
+                                                            {activity.details && <p className="text-xs text-muted-foreground">{activity.details}</p>}
+                                                            <p className="text-xs text-muted-foreground">{activity.timestamp}</p>
+                                                        </div>
+                                                    </li>
+                                                ))
+                                            ) : (
+                                              <p className="text-sm text-muted-foreground text-center py-8">No activities found for this user.</p>
+                                            )}
+                                        </ul>
+                                    </div>
+                                </div>
+                             </div>
+                        )}
                          <DialogFooter>
                             <Button type="button" variant="outline" onClick={handleActivityLogClose}>Close</Button>
                         </DialogFooter>
