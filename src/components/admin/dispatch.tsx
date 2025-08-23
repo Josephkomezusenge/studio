@@ -183,19 +183,14 @@ export function DispatchManagement() {
                         users.map(user => (
                             <Card key={user.id} className="flex flex-col">
                                 <CardHeader className="flex-row items-start justify-between gap-4">
-                                     <div className="flex items-center gap-4">
-                                        <Avatar>
-                                            <AvatarFallback><UserIcon /></AvatarFallback>
-                                        </Avatar>
-                                        <div className="grid gap-1">
-                                            <CardTitle>{user.username}</CardTitle>
-                                            <CardDescription>
-                                                 <Badge variant={user.role === 'admin' ? 'destructive' : 'secondary'} className="flex items-center gap-1 w-fit">
-                                                    {user.role === 'admin' ? <Shield size={14} /> : <UserIcon size={14} />}
-                                                    {user.role.charAt(0).toUpperCase() + user.role.slice(1)}
-                                                </Badge>
-                                            </CardDescription>
-                                        </div>
+                                     <div className="grid gap-1">
+                                        <CardTitle>{user.username}</CardTitle>
+                                        <CardDescription>
+                                             <Badge variant={user.role === 'admin' ? 'destructive' : 'secondary'} className="flex items-center gap-1 w-fit">
+                                                {user.role === 'admin' ? <Shield size={14} /> : <UserIcon size={14} />}
+                                                {user.role.charAt(0).toUpperCase() + user.role.slice(1)}
+                                            </Badge>
+                                        </CardDescription>
                                     </div>
                                     <DropdownMenu>
                                         <DropdownMenuTrigger asChild>
@@ -392,3 +387,5 @@ export function DispatchManagement() {
         </Card>
     );
 }
+
+    
