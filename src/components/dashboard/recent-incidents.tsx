@@ -63,7 +63,7 @@ export function RecentIncidents() {
         <CardDescription>A slideshow of all theft alerts in the system.</CardDescription>
       </CardHeader>
       <CardContent className="flex items-center justify-center h-full">
-        <Carousel className="w-full max-w-md" opts={{ loop: true }}>
+        <Carousel className="w-full max-w-sm" opts={{ loop: true }}>
           <CarouselContent>
             {incidents.map((incident) => (
                <CarouselItem key={incident.id}>
