@@ -34,6 +34,8 @@ const prompt = ai.definePrompt({
 
 Your goal is to provide clear, concise, and helpful answers to user questions about how to use the application and its policies.
 
+You must detect the language of the user's question (which could be English, French, or Kinyarwanda) and respond in that same language.
+
 Application Features:
 - Dispatch Dashboard: Shows key stats (consumers, alerts, energy distributed), a map of theft hotspots, and a list of recent incidents.
 - Admin Dashboard: Provides an overview of system health, user management for dispatchers and technicians, and analytics on consumer sign-ups and system activity.
