@@ -3,19 +3,34 @@
 
 import { useEffect, useState } from 'react';
 import { db } from '@/lib/firebase';
-import { collection, onSnapshot, Timestamp, query, orderBy } from 'firebase/firestore';
+import { collection, onSnapshot, Timestamp, query, orderBy, doc, updateDoc, deleteDoc, getDocs, writeBatch } from 'firebase/firestore';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { MoreHorizontal, User, Phone, MapPin, Calendar, Gauge, Wallet } from 'lucide-react';
+import { MoreHorizontal, User, Phone, MapPin, Calendar, Gauge, Wallet, Edit, Trash2 } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Skeleton } from '../ui/skeleton';
 import { Avatar, AvatarFallback } from '../ui/avatar';
 import { format } from 'date-fns';
-import { getConsumers } from '@/services/consumer-data';
+import { getConsumers, updateConsumer, deleteConsumer as deleteConsumerFromService } from '@/services/consumer-data';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '../ui/dialog';
+import { Input } from '../ui/input';
+import { Label } from '../ui/label';
+import { useToast } from '@/hooks/use-toast';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+
 
 interface DisplayConsumer {
-  id: string;
+  id: string; // This will be the Firestore document ID for new users, or the meterId for seeded data
   username: string;
   phoneNumber: string;
   location: string;
@@ -28,24 +43,27 @@ interface DisplayConsumer {
 export function ConsumerList() {
   const [consumers, setConsumers] = useState<DisplayConsumer[]>([]);
   const [loading, setLoading] = useState(true);
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [editingConsumer, setEditingConsumer] = useState<DisplayConsumer | null>(null);
+  const [formData, setFormData] = useState({ username: '', phoneNumber: '', location: '' });
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [consumerToDelete, setConsumerToDelete] = useState<DisplayConsumer | null>(null);
+  const { toast } = useToast();
 
   useEffect(() => {
     setLoading(true);
 
-    // Fetch initial seeded/static consumers
     getConsumers().then(staticConsumers => {
        const formattedStaticConsumers: DisplayConsumer[] = staticConsumers.map(c => ({
             id: c.id,
             username: c.name,
-            phoneNumber: 'N/A', // Not available in static data
+            phoneNumber: 'N/A', 
             location: c.location,
             meterId: c.id,
-            createdAt: null, // Not available in static data
+            createdAt: null,
             status: c.status,
             balance: c.balance,
        }));
-
-       // Set initial state with static consumers
        setConsumers(formattedStaticConsumers);
     });
 
@@ -63,11 +81,10 @@ export function ConsumerList() {
           meterId: data.meterId || 'N/A',
           createdAt: data.createdAt ? data.createdAt.toDate() : new Date(),
           status: 'Active',
-          balance: Math.floor(Math.random() * 200), // Assign random balance for new signups
+          balance: Math.floor(Math.random() * 200),
         };
       });
       
-      // Combine and deduplicate
       setConsumers(prevConsumers => {
          const combined = [...firestoreConsumers, ...prevConsumers.filter(p => !firestoreConsumers.some(f => f.meterId === p.meterId))];
          const unique = Array.from(new Map(combined.map(item => [item.meterId, item])).values());
@@ -80,9 +97,48 @@ export function ConsumerList() {
         setLoading(false);
     });
 
-    // Cleanup subscription on unmount
     return () => unsubscribe();
   }, []);
+  
+  const handleFormOpen = (consumer: DisplayConsumer) => {
+    setEditingConsumer(consumer);
+    setFormData({ username: consumer.username, phoneNumber: consumer.phoneNumber, location: consumer.location });
+    setIsFormOpen(true);
+  }
+
+  const handleFormClose = () => {
+    setIsFormOpen(false);
+    setEditingConsumer(null);
+  }
+
+  const handleFormSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingConsumer) return;
+
+    await updateConsumer(editingConsumer.id, formData);
+    
+    // Optimistically update UI
+    setConsumers(consumers.map(c => c.id === editingConsumer.id ? { ...c, ...formData } : c));
+    toast({ title: "Consumer Updated", description: "The consumer's details have been updated." });
+    handleFormClose();
+  }
+  
+  const openDeleteDialog = (consumer: DisplayConsumer) => {
+    setConsumerToDelete(consumer);
+    setIsDeleteDialogOpen(true);
+  };
+  
+  const handleDeleteConsumer = async () => {
+    if (!consumerToDelete) return;
+    
+    await deleteConsumerFromService(consumerToDelete.id, consumerToDelete.username);
+
+    // Optimistically update UI
+    setConsumers(consumers.filter(c => c.id !== consumerToDelete.id));
+    toast({ title: "Consumer Deleted", description: `${consumerToDelete.username} has been removed.`, variant: 'destructive' });
+    setIsDeleteDialogOpen(false);
+    setConsumerToDelete(null);
+  }
 
   const renderSkeleton = () => (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -123,6 +179,7 @@ export function ConsumerList() {
   }
 
   return (
+    <>
     <Card>
       <CardHeader>
         <CardTitle>All Consumers</CardTitle>
@@ -150,9 +207,12 @@ export function ConsumerList() {
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                         <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                        <DropdownMenuItem>View Details</DropdownMenuItem>
-                        <DropdownMenuItem>Check Consumption</DropdownMenuItem>
-                        <DropdownMenuItem className="text-destructive">Disconnect Meter</DropdownMenuItem>
+                        <DropdownMenuItem onSelect={() => handleFormOpen(consumer)}>
+                            <Edit className="mr-2 h-4 w-4" /> Edit Consumer
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onSelect={() => openDeleteDialog(consumer)} className="text-red-500 focus:text-red-500">
+                             <Trash2 className="mr-2 h-4 w-4" /> Delete Consumer
+                        </DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>
             </CardHeader>
@@ -169,5 +229,52 @@ export function ConsumerList() {
         ))}
       </CardContent>
     </Card>
+    
+    <Dialog open={isFormOpen} onOpenChange={handleFormClose}>
+        <DialogContent>
+            <DialogHeader>
+                <DialogTitle>Edit Consumer</DialogTitle>
+                <DialogDescription>
+                   Update the details for {editingConsumer?.username}.
+                </DialogDescription>
+            </DialogHeader>
+            <form onSubmit={handleFormSubmit} className="space-y-4">
+                 <div className="space-y-2">
+                    <Label htmlFor="username">Username</Label>
+                    <Input id="username" value={formData.username} onChange={(e) => setFormData({...formData, username: e.target.value})} />
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="phoneNumber">Phone Number</Label>
+                    <Input id="phoneNumber" value={formData.phoneNumber} onChange={(e) => setFormData({...formData, phoneNumber: e.target.value})} />
+                </div>
+                 <div className="space-y-2">
+                    <Label htmlFor="location">Location</Label>
+                    <Input id="location" value={formData.location} onChange={(e) => setFormData({...formData, location: e.target.value})} />
+                </div>
+                <DialogFooter>
+                    <Button type="button" variant="outline" onClick={handleFormClose}>Cancel</Button>
+                    <Button type="submit">Save Changes</Button>
+                </DialogFooter>
+            </form>
+        </DialogContent>
+    </Dialog>
+    
+    <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+          <AlertDialogDescription>
+            This action cannot be undone. This will permanently delete the consumer's account and all associated data.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel onClick={() => setConsumerToDelete(null)}>Cancel</AlertDialogCancel>
+          <AlertDialogAction onClick={handleDeleteConsumer} className="bg-destructive hover:bg-destructive/90">
+            Delete
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+    </>
   );
 }

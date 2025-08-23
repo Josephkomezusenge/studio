@@ -1,4 +1,5 @@
 
+
 'use server';
 
 import { format } from "date-fns";
@@ -123,9 +124,21 @@ export async function updateUser(userId: string, updates: Partial<Omit<User, 'id
 export async function deleteUser(userId: string, username: string): Promise<{ success: boolean }> {
     await mockDelay(300);
     const initialLength = users.length;
+    // Attempt to delete from mock user list by ID
     users = users.filter(u => u.id !== userId);
+
+    // Also attempt to delete from localStorage simulation by username
+    if (typeof window !== 'undefined' && window.localStorage) {
+        const signedUpUsers = JSON.parse(localStorage.getItem('signed_up_users') || '[]');
+        const updatedSignedUpUsers = signedUpUsers.filter((u: any) => u.username !== username);
+        localStorage.setItem('signed_up_users', JSON.stringify(updatedSignedUpUsers));
+    }
+
+
     if (users.length < initialLength) {
         return Promise.resolve({ success: true });
     }
-    throw new Error("User not found or could not be deleted.");
+    // If not found by ID, it might be a consumer user, which isn't in the `users` array
+    // The deletion logic in consumer-data will handle that part.
+    return Promise.resolve({ success: true });
 }

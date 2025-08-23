@@ -1,8 +1,9 @@
 
 
 import { differenceInHours, format } from 'date-fns';
-import { collection, getDocs } from 'firebase/firestore';
+import { collection, getDocs, doc, updateDoc, deleteDoc, query, where, writeBatch } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
+import { deleteUser } from './user-data';
 
 export interface IncidentResolution {
   details: string;
@@ -399,7 +400,7 @@ export async function getTechnicianPerformance(): Promise<TechnicianPerformanceD
             if (incident.status === 'Resolved') {
                 technicianMap[techName].resolved++;
                 if (incident.assignmentDate && incident.resolutionDate) {
-                    const resolutionHours = differenceInHours(new Date(incident.resolutionDate), new Date(incident.assignmentDate));
+                    const resolutionHours = differenceInHours(new Date(incident.resolutionDate), new Date(new Date(incident.assignmentDate)));
                     technicianMap[techName].totalResolutionHours += resolutionHours;
                     technicianMap[techName].resolvedCount++;
                 }
@@ -559,9 +560,50 @@ export async function getConsumersByLocation(location: string): Promise<Consumer
     const allConsumers = await getConsumers();
     return allConsumers.filter(c => c.location.startsWith(location));
 }
+
+export async function updateConsumer(consumerId: string, updates: { username: string, phoneNumber: string, location: string }): Promise<void> {
+    const consumerInMock = consumers.find(c => c.id === consumerId);
+
+    if (consumerInMock) {
+        // This is a seeded consumer, update the mock array
+        consumers = consumers.map(c => c.id === consumerId ? { ...c, name: updates.username, location: updates.location } : c);
+    } else {
+        // This is a Firestore consumer, update the database
+        const consumerRef = doc(db, "consumers", consumerId);
+        await updateDoc(consumerRef, updates);
+    }
+}
+
+export async function deleteConsumer(consumerId: string, username: string): Promise<void> {
+    // Delete from mock data if exists
+    const initialMockLength = consumers.length;
+    consumers = consumers.filter(c => c.id !== consumerId);
+    
+    // If it wasn't in mock data, or to be safe, try deleting from Firestore
+    if(initialMockLength === consumers.length) {
+        try {
+            const consumerRef = doc(db, "consumers", consumerId);
+            await deleteDoc(consumerRef);
+        } catch (error) {
+            // It might not exist in firestore if it was a seeded user.
+            // Check if there's any user with that meterId to be sure.
+            const q = query(collection(db, "consumers"), where("username", "==", username));
+            const querySnapshot = await getDocs(q);
+            const batch = writeBatch(db);
+            querySnapshot.forEach((doc) => {
+                batch.delete(doc.ref);
+            });
+            await batch.commit();
+        }
+    }
+
+    // Also delete the associated login from localStorage simulation
+    deleteUser(consumerId, username);
+}
     
 
     
+
 
 
 
