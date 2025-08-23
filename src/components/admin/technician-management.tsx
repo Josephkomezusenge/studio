@@ -1,0 +1,272 @@
+
+"use client";
+
+import { useEffect, useState } from "react";
+import { Technician, getTechnicians, addTechnician, updateTechnician, deleteTechnician } from "@/services/technician-data";
+import { addActivity } from "@/services/user-data";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
+import { Button } from "../ui/button";
+import { MoreHorizontal, UserPlus, Trash, Edit, Wrench, Shield, User as UserIcon } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "../ui/dropdown-menu";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../ui/dialog";
+import { Input } from "../ui/input";
+import { Label } from "../ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
+import { useToast } from "@/hooks/use-toast";
+import { Badge } from "../ui/badge";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { Skeleton } from "../ui/skeleton";
+import { Avatar, AvatarFallback } from "../ui/avatar";
+
+export function TechnicianManagement() {
+    const [technicians, setTechnicians] = useState<Technician[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [isFormOpen, setIsFormOpen] = useState(false);
+    const [editingTechnician, setEditingTechnician] = useState<Technician | null>(null);
+    const [formData, setFormData] = useState({ id: '', name: '', specialization: 'General', status: 'active' as 'active' | 'inactive' });
+    const { toast } = useToast();
+    const [currentUser, setCurrentUser] = useState('');
+    
+    useEffect(() => {
+        const userString = localStorage.getItem('user');
+        if (userString) {
+            setCurrentUser(JSON.parse(userString).username);
+        }
+        async function loadTechnicians() {
+            setLoading(true);
+            const technicianList = await getTechnicians();
+            setTechnicians(technicianList);
+            setLoading(false);
+        }
+        loadTechnicians();
+    }, []);
+
+    const handleFormOpen = (technician: Technician | null) => {
+        setEditingTechnician(technician);
+        if (technician) {
+            setFormData({ id: technician.id, name: technician.name, specialization: technician.specialization, status: technician.status });
+        } else {
+            setFormData({ id: '', name: '', specialization: 'General', status: 'active' });
+        }
+        setIsFormOpen(true);
+    };
+
+    const handleFormClose = () => {
+        setIsFormOpen(false);
+        setEditingTechnician(null);
+        setFormData({ id: '', name: '', specialization: 'General', status: 'active' });
+    };
+
+    const handleFormChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+        const { name, value } = e.target;
+        setFormData(prev => ({ ...prev, [name]: value }));
+    };
+
+    const handleSelectChange = (name: 'specialization' | 'status', value: string) => {
+        setFormData(prev => ({ ...prev, [name]: value }));
+    };
+
+    const handleFormSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        
+        if (editingTechnician) {
+            const updatedTechnician = await updateTechnician(editingTechnician.id, formData);
+            setTechnicians(technicians.map(t => (t.id === editingTechnician.id ? updatedTechnician : t)));
+            await addActivity({
+                user: currentUser,
+                action: 'Updated Technician',
+                details: `Updated details for technician ${formData.name}`
+            });
+            toast({ title: "Technician Updated", description: "The technician's details have been updated successfully." });
+        } else {
+            const newTechnician = await addTechnician(formData);
+            setTechnicians([...technicians, newTechnician]);
+            await addActivity({
+                user: currentUser,
+                action: 'Added Technician',
+                details: `Created new technician ${formData.name}`
+            });
+            toast({ title: "Technician Added", description: "The new technician has been created." });
+        }
+        handleFormClose();
+    };
+
+    const handleDeleteTechnician = async (technicianId: string, name: string) => {
+        await deleteTechnician(technicianId);
+        setTechnicians(technicians.filter(t => t.id !== technicianId));
+        await addActivity({
+            user: currentUser,
+            action: 'Deleted Technician',
+            details: `Removed technician ${name}`
+        });
+        toast({ title: "Technician Deleted", description: "The technician has been removed from the system.", variant: "destructive" });
+    };
+    
+    const renderSkeleton = () => (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[...Array(3)].map((_, i) => (
+                <Card key={i}>
+                    <CardHeader className="flex-row justify-between items-start">
+                        <div className="space-y-2">
+                           <Skeleton className="h-6 w-24" />
+                           <Skeleton className="h-4 w-16" />
+                        </div>
+                        <Skeleton className="h-8 w-8" />
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                       <Skeleton className="h-5 w-20" />
+                       <Skeleton className="h-5 w-32" />
+                    </CardContent>
+                </Card>
+            ))}
+        </div>
+    )
+
+    return (
+        <Card>
+            <CardHeader className="flex flex-row items-center justify-between">
+                <div>
+                    <CardTitle className="text-primary flex items-center gap-2">
+                        <Wrench /> Technician Management
+                    </CardTitle>
+                    <CardDescription>Manage all field technicians in the system.</CardDescription>
+                </div>
+                <Button onClick={() => handleFormOpen(null)} className="flex items-center gap-2">
+                    <UserPlus />
+                    Add Technician
+                </Button>
+            </CardHeader>
+            <CardContent>
+                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {loading ? (
+                            renderSkeleton()
+                        ) : (
+                            technicians.map(tech => (
+                                <Card key={tech.id} className="flex flex-col">
+                                    <CardHeader className="flex-row items-start justify-between gap-4">
+                                        <div className="flex items-center gap-4">
+                                            <Avatar>
+                                                <AvatarFallback>{tech.name.charAt(0).toUpperCase()}</AvatarFallback>
+                                            </Avatar>
+                                            <div className="grid gap-1">
+                                                <CardTitle>{tech.name}</CardTitle>
+                                                <CardDescription>
+                                                    <Badge variant={'outline'} className="flex items-center gap-1 w-fit">
+                                                        <Wrench size={14} />
+                                                        {tech.specialization}
+                                                    </Badge>
+                                                </CardDescription>
+                                            </div>
+                                        </div>
+
+                                        <DropdownMenu>
+                                            <DropdownMenuTrigger asChild>
+                                                <Button size="icon" variant="ghost">
+                                                    <MoreHorizontal />
+                                                </Button>
+                                            </DropdownMenuTrigger>
+                                            <DropdownMenuContent>
+                                                <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                                                <DropdownMenuItem onSelect={() => handleFormOpen(tech)}>
+                                                    <Edit className="mr-2 h-4 w-4" />
+                                                    Edit Technician
+                                                </DropdownMenuItem>
+                                                <AlertDialog>
+                                                    <AlertDialogTrigger asChild>
+                                                        <Button variant="ghost" className="w-full justify-start text-red-500 hover:text-red-500 px-2 py-1.5 text-sm h-auto relative flex cursor-default select-none items-center rounded-sm outline-none transition-colors focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50">
+                                                            <Trash className="mr-2 h-4 w-4" />
+                                                            Delete Technician
+                                                        </Button>
+                                                    </AlertDialogTrigger>
+                                                    <AlertDialogContent>
+                                                        <AlertDialogHeader>
+                                                            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                                            <AlertDialogDescription>
+                                                                This action cannot be undone. This will permanently delete the technician's record.
+                                                            </AlertDialogDescription>
+                                                        </AlertDialogHeader>
+                                                        <AlertDialogFooter>
+                                                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                            <AlertDialogAction onClick={() => handleDeleteTechnician(tech.id, tech.name)} className="bg-destructive hover:bg-destructive/90">
+                                                                Delete
+                                                            </AlertDialogAction>
+                                                        </AlertDialogFooter>
+                                                    </AlertDialogContent>
+                                                </AlertDialog>
+                                            </DropdownMenuContent>
+                                        </DropdownMenu>
+                                    </CardHeader>
+                                    <CardContent className="flex-grow space-y-2 text-sm">
+                                        <div>
+                                            <strong>Status:</strong>{' '}
+                                            <Badge variant={tech.status === 'active' ? 'default' : 'outline'}>
+                                                {tech.status.charAt(0).toUpperCase() + tech.status.slice(1)}
+                                            </Badge>
+                                        </div>
+                                    </CardContent>
+                                </Card>
+                            ))
+                        )}
+                    </div>
+                <Dialog open={isFormOpen} onOpenChange={handleFormClose}>
+                    <DialogContent>
+                        <DialogHeader>
+                            <DialogTitle>{editingTechnician ? 'Edit Technician' : 'Add New Technician'}</DialogTitle>
+                            <DialogDescription>
+                                {editingTechnician ? 'Update the details for this technician.' : 'Fill in the form to create a new technician.'}
+                            </DialogDescription>
+                        </DialogHeader>
+                        <form onSubmit={handleFormSubmit} className="space-y-4">
+                            <div className="space-y-2">
+                                <Label htmlFor="name">Full Name</Label>
+                                <Input id="name" name="name" value={formData.name} onChange={handleFormChange} required />
+                            </div>
+                             <div className="grid grid-cols-2 gap-4">
+                                <div className="space-y-2">
+                                    <Label htmlFor="specialization">Specialization</Label>
+                                    <Select name="specialization" value={formData.specialization} onValueChange={(value) => handleSelectChange('specialization', value)}>
+                                        <SelectTrigger>
+                                            <SelectValue placeholder="Select a specialization" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="General">General</SelectItem>
+                                            <SelectItem value="Metering">Metering</SelectItem>
+                                            <SelectItem value="Network">Network</SelectItem>
+                                            <SelectItem value="High-Voltage">High-Voltage</SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="status">Status</Label>
+                                    <Select name="status" value={formData.status} onValueChange={(value) => handleSelectChange('status', value)}>
+                                        <SelectTrigger>
+                                            <SelectValue placeholder="Select a status" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="active">Active</SelectItem>
+                                            <SelectItem value="inactive">Inactive</SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+                            </div>
+                            <DialogFooter>
+                                <Button type="button" variant="outline" onClick={handleFormClose}>Cancel</Button>
+                                <Button type="submit">{editingTechnician ? 'Save Changes' : 'Create Technician'}</Button>
+                            </DialogFooter>
+                        </form>
+                    </DialogContent>
+                </Dialog>
+            </CardContent>
+        </Card>
+    );
+}

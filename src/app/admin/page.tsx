@@ -7,6 +7,7 @@ import { KwezaPowerDashboard } from '@/components/dashboard/layout';
 import { Skeleton } from '@/components/ui/skeleton';
 import { DispatchManagement } from '@/components/admin/dispatch';
 import { ActivityFeed } from '@/components/admin/activity-feed';
+import { TechnicianManagement } from '@/components/admin/technician-management';
 
 
 export default function AdminPage() {
@@ -46,6 +47,7 @@ export default function AdminPage() {
     <KwezaPowerDashboard>
         <div className="flex flex-col gap-6">
             <DispatchManagement />
+            <TechnicianManagement />
             <ActivityFeed />
         </div>
     </KwezaPowerDashboard>

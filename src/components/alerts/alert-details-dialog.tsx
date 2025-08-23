@@ -22,6 +22,7 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { Incident } from '@/services/consumer-data';
+import { Technician, getTechnicians } from '@/services/technician-data';
 import { CheckCircle, Lightbulb, UserCheck, Wrench, FileText, UserPlus, CalendarDays, Pencil, BrainCircuit, RefreshCw, BadgeCheck, CalendarIcon } from 'lucide-react';
 import { format, addDays } from 'date-fns';
 import { RadioGroup, RadioGroupItem } from '../ui/radio-group';
@@ -43,6 +44,7 @@ interface AlertDetailsDialogProps {
 
 export function AlertDetailsDialog({ incident, isOpen, onClose, onUpdateIncident }: AlertDetailsDialogProps) {
   const [technician, setTechnician] = useState('');
+  const [technicians, setTechnicians] = useState<Technician[]>([]);
   const [isAssigning, setIsAssigning] = useState(false);
   const [activeView, setActiveView] = useState<'details' | 'assign' | 'status' | 'ai'>('details');
   const [newStatus, setNewStatus] = useState<Incident['status'] | ''>('');
@@ -53,6 +55,12 @@ export function AlertDetailsDialog({ incident, isOpen, onClose, onUpdateIncident
   const [currentUser, setCurrentUser] = useState('');
 
   useEffect(() => {
+    async function loadTechnicians() {
+        const availableTechnicians = await getTechnicians();
+        setTechnicians(availableTechnicians.filter(t => t.status === 'active'));
+    }
+    loadTechnicians();
+
     const userString = localStorage.getItem('user');
     if (userString) {
       setCurrentUser(JSON.parse(userString).username);
@@ -318,9 +326,9 @@ export function AlertDetailsDialog({ incident, isOpen, onClose, onUpdateIncident
                                         <SelectValue placeholder="Select a technician" />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        <SelectItem value="John K.">John K.</SelectItem>
-                                        <SelectItem value="Mary N.">Mary N.</SelectItem>
-                                        <SelectItem value="Peter M.">Peter M.</SelectItem>
+                                        {technicians.map(tech => (
+                                            <SelectItem key={tech.id} value={tech.name}>{tech.name}</SelectItem>
+                                        ))}
                                     </SelectContent>
                                 </Select>
                               </div>
