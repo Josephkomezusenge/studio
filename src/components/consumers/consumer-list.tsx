@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { db } from '@/lib/firebase';
 import { collection, onSnapshot, Timestamp, query, orderBy, doc, updateDoc, deleteDoc, getDocs, writeBatch } from 'firebase/firestore';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
@@ -43,12 +44,6 @@ interface DisplayConsumer {
 export function ConsumerList() {
   const [consumers, setConsumers] = useState<DisplayConsumer[]>([]);
   const [loading, setLoading] = useState(true);
-  const [isFormOpen, setIsFormOpen] = useState(false);
-  const [editingConsumer, setEditingConsumer] = useState<DisplayConsumer | null>(null);
-  const [formData, setFormData] = useState({ username: '', phoneNumber: '', location: '' });
-  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
-  const [consumerToDelete, setConsumerToDelete] = useState<DisplayConsumer | null>(null);
-  const { toast } = useToast();
 
   useEffect(() => {
     setLoading(true);
@@ -100,46 +95,6 @@ export function ConsumerList() {
     return () => unsubscribe();
   }, []);
   
-  const handleFormOpen = (consumer: DisplayConsumer) => {
-    setEditingConsumer(consumer);
-    setFormData({ username: consumer.username, phoneNumber: consumer.phoneNumber, location: consumer.location });
-    setIsFormOpen(true);
-  }
-
-  const handleFormClose = () => {
-    setIsFormOpen(false);
-    setEditingConsumer(null);
-  }
-
-  const handleFormSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!editingConsumer) return;
-
-    await updateConsumer(editingConsumer.id, formData);
-    
-    // Optimistically update UI
-    setConsumers(consumers.map(c => c.id === editingConsumer.id ? { ...c, ...formData } : c));
-    toast({ title: "Consumer Updated", description: "The consumer's details have been updated." });
-    handleFormClose();
-  }
-  
-  const openDeleteDialog = (consumer: DisplayConsumer) => {
-    setConsumerToDelete(consumer);
-    setIsDeleteDialogOpen(true);
-  };
-  
-  const handleDeleteConsumer = async () => {
-    if (!consumerToDelete) return;
-    
-    await deleteConsumerFromService(consumerToDelete.id, consumerToDelete.username);
-
-    // Optimistically update UI
-    setConsumers(consumers.filter(c => c.id !== consumerToDelete.id));
-    toast({ title: "Consumer Deleted", description: `${consumerToDelete.username} has been removed.`, variant: 'destructive' });
-    setIsDeleteDialogOpen(false);
-    setConsumerToDelete(null);
-  }
-
   const renderSkeleton = () => (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {[...Array(6)].map((_, i) => (
@@ -187,94 +142,33 @@ export function ConsumerList() {
       </CardHeader>
       <CardContent className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {consumers.map((consumer) => (
-          <Card key={consumer.id} className="flex flex-col">
-            <CardHeader className="flex-row gap-4 items-center">
-               <Avatar className="w-12 h-12 border">
-                 <AvatarFallback>{consumer.username.charAt(0).toUpperCase()}</AvatarFallback>
-               </Avatar>
-               <div className="flex-grow">
-                 <CardTitle className="text-xl">
-                    {consumer.username}
-                </CardTitle>
-                <CardDescription className="flex items-center gap-1.5"><MapPin size={14}/>{consumer.location}</CardDescription>
-               </div>
-                <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                    <Button aria-haspopup="true" size="icon" variant="ghost">
-                        <MoreHorizontal className="h-4 w-4" />
-                        <span className="sr-only">Toggle menu</span>
-                    </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                        <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                        <DropdownMenuItem onSelect={() => handleFormOpen(consumer)}>
-                            <Edit className="mr-2 h-4 w-4" /> Edit Consumer
-                        </DropdownMenuItem>
-                        <DropdownMenuItem onSelect={() => openDeleteDialog(consumer)} className="text-red-500 focus:text-red-500">
-                             <Trash2 className="mr-2 h-4 w-4" /> Delete Consumer
-                        </DropdownMenuItem>
-                    </DropdownMenuContent>
-                </DropdownMenu>
-            </CardHeader>
-            <CardContent className="flex-grow space-y-2 text-sm text-muted-foreground">
-                <p className="flex items-center gap-2"><Gauge size={16} className="text-primary"/> <strong>Meter ID:</strong> {consumer.meterId}</p>
-                <p className="flex items-center gap-2"><Phone size={16} className="text-primary"/> <strong>Phone:</strong> {consumer.phoneNumber}</p>
-                 <p className="flex items-center gap-2"><Wallet size={16} className="text-primary"/> <strong>Balance:</strong> {consumer.balance.toFixed(2)} kWh</p>
-                {consumer.createdAt && <p className="flex items-center gap-2"><Calendar size={16} className="text-primary"/> <strong>Registered:</strong> {format(consumer.createdAt, 'PP')}</p>}
-            </CardContent>
-            <CardFooter>
-                <Badge variant={consumer.status === 'Active' ? 'default' : consumer.status === 'Alert' ? 'destructive' : 'secondary'}>{consumer.status}</Badge>
-            </CardFooter>
-          </Card>
+            <Link href={`/consumers/${consumer.id}`} key={consumer.id}>
+              <Card className="flex flex-col h-full hover:shadow-lg transition-shadow duration-300">
+                <CardHeader className="flex-row gap-4 items-center">
+                   <Avatar className="w-12 h-12 border">
+                     <AvatarFallback>{consumer.username.charAt(0).toUpperCase()}</AvatarFallback>
+                   </Avatar>
+                   <div className="flex-grow">
+                     <CardTitle className="text-xl">
+                        {consumer.username}
+                    </CardTitle>
+                    <CardDescription className="flex items-center gap-1.5"><MapPin size={14}/>{consumer.location}</CardDescription>
+                   </div>
+                </CardHeader>
+                <CardContent className="flex-grow space-y-2 text-sm text-muted-foreground">
+                    <p className="flex items-center gap-2"><Gauge size={16} className="text-primary"/> <strong>Meter ID:</strong> {consumer.meterId}</p>
+                    <p className="flex items-center gap-2"><Phone size={16} className="text-primary"/> <strong>Phone:</strong> {consumer.phoneNumber}</p>
+                     <p className="flex items-center gap-2"><Wallet size={16} className="text-primary"/> <strong>Balance:</strong> {consumer.balance.toFixed(2)} kWh</p>
+                    {consumer.createdAt && <p className="flex items-center gap-2"><Calendar size={16} className="text-primary"/> <strong>Registered:</strong> {format(consumer.createdAt, 'PP')}</p>}
+                </CardContent>
+                <CardFooter>
+                    <Badge variant={consumer.status === 'Active' ? 'default' : consumer.status === 'Alert' ? 'destructive' : 'secondary'}>{consumer.status}</Badge>
+                </CardFooter>
+              </Card>
+            </Link>
         ))}
       </CardContent>
     </Card>
-    
-    <Dialog open={isFormOpen} onOpenChange={handleFormClose}>
-        <DialogContent>
-            <DialogHeader>
-                <DialogTitle>Edit Consumer</DialogTitle>
-                <DialogDescription>
-                   Update the details for {editingConsumer?.username}.
-                </DialogDescription>
-            </DialogHeader>
-            <form onSubmit={handleFormSubmit} className="space-y-4">
-                 <div className="space-y-2">
-                    <Label htmlFor="username">Username</Label>
-                    <Input id="username" value={formData.username} onChange={(e) => setFormData({...formData, username: e.target.value})} />
-                </div>
-                <div className="space-y-2">
-                    <Label htmlFor="phoneNumber">Phone Number</Label>
-                    <Input id="phoneNumber" value={formData.phoneNumber} onChange={(e) => setFormData({...formData, phoneNumber: e.target.value})} />
-                </div>
-                 <div className="space-y-2">
-                    <Label htmlFor="location">Location</Label>
-                    <Input id="location" value={formData.location} onChange={(e) => setFormData({...formData, location: e.target.value})} />
-                </div>
-                <DialogFooter>
-                    <Button type="button" variant="outline" onClick={handleFormClose}>Cancel</Button>
-                    <Button type="submit">Save Changes</Button>
-                </DialogFooter>
-            </form>
-        </DialogContent>
-    </Dialog>
-    
-    <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
-          <AlertDialogDescription>
-            This action cannot be undone. This will permanently delete the consumer's account and all associated data.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel onClick={() => setConsumerToDelete(null)}>Cancel</AlertDialogCancel>
-          <AlertDialogAction onClick={handleDeleteConsumer} className="bg-destructive hover:bg-destructive/90">
-            Delete
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
     </>
   );
 }

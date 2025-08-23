@@ -1,7 +1,7 @@
 
 
 import { differenceInHours, format } from 'date-fns';
-import { collection, getDocs, doc, updateDoc, deleteDoc, query, where, writeBatch } from 'firebase/firestore';
+import { collection, getDocs, doc, updateDoc, deleteDoc, query, where, writeBatch, getDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { deleteUser } from './user-data';
 
@@ -220,7 +220,11 @@ let consumers: Consumer[] = [
     },
 ];
 
-let mockBillingHistory: Omit<BillingHistoryItem, 'units'>[] = [];
+let mockBillingHistory: Omit<BillingHistoryItem, 'units'>[] = [
+    { id: 'TXN-ABC123', date: '2024-07-20T10:00:00Z', amount: 5000, status: 'Completed', meterId: 'METER-001' },
+    { id: 'TXN-DEF456', date: '2024-07-15T14:30:00Z', amount: 10000, status: 'Completed', meterId: 'METER-002' },
+    { id: 'TXN-GHI789', date: '2024-07-22T09:00:00Z', amount: 2000, status: 'Failed', meterId: 'METER-003' },
+];
 
 let mockNotifications: Notification[] = [
     { id: 'notif-2', type: 'Theft Alert', message: 'Unusual activity detected on your meter. An investigation is underway.', date: '2024-07-20T00:00:00Z' },
@@ -268,16 +272,62 @@ export async function getConsumers(): Promise<Consumer[]> {
     }
 }
 
-export async function getConsumerById(id: string): Promise<Consumer | undefined> {
-  const consumer = consumers.find(c => c.id === id);
-  if (!consumer) return undefined;
+export async function getConsumerById(id: string): Promise<Consumer | null> {
+    // First, check mock data
+    const mockConsumer = consumers.find(c => c.id === id);
+    if (mockConsumer) {
+        const hasUnresolvedIncident = mockConsumer.incidents.some(incident => incident.status !== 'Resolved');
+        return {
+            ...mockConsumer,
+            status: hasUnresolvedIncident ? 'Alert' : 'Active',
+        };
+    }
 
-  const hasUnresolvedIncident = consumer.incidents.some(incident => incident.status !== 'Resolved');
-  return Promise.resolve({
-    ...consumer,
-    status: hasUnresolvedIncident ? 'Alert' : 'Active',
-  });
+    // If not in mock, check Firestore
+    try {
+        const docRef = doc(db, "consumers", id);
+        const docSnap = await getDoc(docRef);
+
+        if (docSnap.exists()) {
+            const data = docSnap.data();
+            return {
+                id: docSnap.id,
+                name: data.username,
+                location: data.location,
+                balance: Math.floor(Math.random() * 200),
+                status: 'Active',
+                gpsData: 'N/A',
+                meterReadings: [],
+                normalConsumptionPattern: [],
+                incidents: [],
+            };
+        } else {
+            // Check if the ID matches a meterId in Firestore as a fallback
+             const q = query(collection(db, "consumers"), where("meterId", "==", id));
+             const querySnapshot = await getDocs(q);
+             if(!querySnapshot.empty) {
+                const docSnap = querySnapshot.docs[0];
+                 const data = docSnap.data();
+                 return {
+                    id: docSnap.id,
+                    name: data.username,
+                    location: data.location,
+                    balance: Math.floor(Math.random() * 200),
+                    status: 'Active',
+                    gpsData: 'N/A',
+                    meterReadings: [],
+                    normalConsumptionPattern: [],
+                    incidents: [],
+                };
+             }
+            return null;
+        }
+    } catch (error) {
+        console.error("Error fetching consumer from Firestore:", error);
+        return null;
+    }
 }
+
 
 export async function getConsumerByName(name: string): Promise<Consumer | undefined> {
   const allConsumers = await getConsumers();
@@ -538,6 +588,14 @@ export async function getBillingHistory(): Promise<BillingHistoryItem[]> {
     return Promise.resolve(historyWithUnits.sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime()));
 }
 
+export async function getBillingHistoryForConsumer(consumerId: string): Promise<BillingHistoryItem[]> {
+    const allHistory = await getBillingHistory();
+    // In a real app, you would filter by consumerId. Here we simulate it.
+    // For seeded data, we match by meterId. For new users, it would be a proper user ID.
+    return allHistory.filter(item => item.meterId === consumerId || item.meterId === `METER-00${parseInt(consumerId.slice(-1)) + 1}`);
+}
+
+
 export async function deleteBillingHistoryItem(itemId: string): Promise<{ success: boolean }> {
     const initialLength = mockBillingHistory.length;
     mockBillingHistory = mockBillingHistory.filter(item => item.id !== itemId);
@@ -561,7 +619,7 @@ export async function getConsumersByLocation(location: string): Promise<Consumer
     return allConsumers.filter(c => c.location.startsWith(location));
 }
 
-export async function updateConsumer(consumerId: string, updates: { username: string, phoneNumber: string, location: string }): Promise<void> {
+export async function updateConsumer(consumerId: string, updates: { username: string; location: string; phoneNumber: string; }): Promise<void> {
     const consumerInMock = consumers.find(c => c.id === consumerId);
 
     if (consumerInMock) {
@@ -570,7 +628,7 @@ export async function updateConsumer(consumerId: string, updates: { username: st
     } else {
         // This is a Firestore consumer, update the database
         const consumerRef = doc(db, "consumers", consumerId);
-        await updateDoc(consumerRef, updates);
+        await updateDoc(consumerRef, { username: updates.username, location: updates.location, phoneNumber: updates.phoneNumber });
     }
 }
 
@@ -600,10 +658,3 @@ export async function deleteConsumer(consumerId: string, username: string): Prom
     // Also delete the associated login from localStorage simulation
     deleteUser(consumerId, username);
 }
-    
-
-    
-
-
-
-
