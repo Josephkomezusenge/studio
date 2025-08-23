@@ -66,6 +66,16 @@ export async function getRecentActivities(): Promise<Activity[]> {
     return Promise.resolve(activities.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()));
 }
 
+export async function deleteActivity(activityId: string): Promise<{ success: boolean }> {
+    await mockDelay(300);
+    const initialLength = activities.length;
+    activities = activities.filter(a => a.id !== activityId);
+    if (activities.length < initialLength) {
+        return Promise.resolve({ success: true });
+    }
+    return Promise.resolve({ success: false });
+}
+
 export async function getUserActivityReport(username: string): Promise<UserActivityReport> {
     await mockDelay(400);
     const userActivities = activities.filter(act => act.user === username);
