@@ -24,7 +24,6 @@ export default function AdminPage() {
   const [isAuthorized, setIsAuthorized] = useState(false);
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [loading, setLoading] = useState(true);
-  const [isDownloading, setIsDownloading] = useState(false);
   
   useEffect(() => {
     async function fetchData() {
@@ -48,77 +47,6 @@ export default function AdminPage() {
     }
     fetchData();
   }, [router]);
-
-  const handleDownloadReport = async (formatType: 'csv' | 'pdf') => {
-    setIsDownloading(true);
-    const response = await fetch('/api/incidents?limit=1000');
-    const incidents: Incident[] = await response.json();
-
-    const headers = [
-        "Case ID",
-        "Consumer Name",
-        "Meter ID",
-        "Location",
-        "Date Reported",
-        "Status",
-        "Assigned Technician",
-        "Assignment Date",
-        "Resolution Deadline",
-        "Resolution Date",
-        "Report"
-    ];
-    
-    const rows = incidents.map(incident => [
-        incident.id,
-        incident.consumerName || '',
-        incident.meterId,
-        incident.location,
-        incident.date,
-        incident.status,
-        incident.assignedTechnician || 'N/A',
-        incident.assignmentDate ? format(new Date(incident.assignmentDate), 'PPpp') : 'N/A',
-        incident.resolutionDeadline ? format(new Date(incident.resolutionDeadline), 'PPpp') : 'N/A',
-        incident.resolutionDate ? format(new Date(incident.resolutionDate), 'PPpp') : 'N/A',
-        // Clean up the report string for CSV and PDF
-        incident.report.replace(/"/g, '""').replace(/\n/g, ' ')
-    ]);
-    
-    const fileName = `KwezaPower_Incidents_Report_${new Date().toISOString().split('T')[0]}`;
-
-    if (formatType === 'csv') {
-        const csvContent = [
-            headers.join(','),
-            ...rows.map(row => row.map(field => `"${field}"`).join(','))
-        ].join('\n');
-
-        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-        const link = document.createElement("a");
-        const url = URL.createObjectURL(blob);
-        link.setAttribute("href", url);
-        link.setAttribute("download", `${fileName}.csv`);
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(url);
-    } else if (formatType === 'pdf') {
-        const doc = new jsPDF({ orientation: "landscape" });
-        
-        doc.text("Kweza Power Incidents Report", 14, 16);
-        
-        (doc as any).autoTable({
-            head: [headers],
-            body: rows,
-            startY: 20,
-            styles: { fontSize: 8 },
-            headStyles: { fillColor: [22, 163, 74] },
-            margin: { top: 10 }
-        });
-
-        doc.save(`${fileName}.pdf`);
-    }
-    
-    setIsDownloading(false);
-  };
 
   if (!isAuthorized) {
     return (
@@ -145,25 +73,6 @@ export default function AdminPage() {
                     <p className="text-muted-foreground">
                         This is the central hub for managing your application, users, and system activities.
                     </p>
-                </div>
-                <div className="flex items-center space-x-2">
-                    <CalendarDateRangePicker />
-                     <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                            <Button disabled={isDownloading}>
-                                {isDownloading ? 'Downloading...' : 'Download Report'}
-                                <ChevronDown className="ml-2 h-4 w-4" />
-                            </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent>
-                            <DropdownMenuItem onSelect={() => handleDownloadReport('csv')}>
-                                Download as CSV
-                            </DropdownMenuItem>
-                            <DropdownMenuItem onSelect={() => handleDownloadReport('pdf')}>
-                                Download as PDF
-                            </DropdownMenuItem>
-                        </DropdownMenuContent>
-                    </DropdownMenu>
                 </div>
             </div>
             
