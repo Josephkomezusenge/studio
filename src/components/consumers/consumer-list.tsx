@@ -8,7 +8,7 @@ import { collection, onSnapshot, Timestamp, query, orderBy, doc, updateDoc, dele
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { MoreHorizontal, User, Phone, MapPin, Calendar, Gauge, Wallet, Edit, Trash2, UserPlus, Lock } from 'lucide-react';
+import { MoreHorizontal, User, Phone, MapPin, Calendar, Gauge, Wallet, Edit, Trash2, UserPlus, Lock, Search, Filter } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Skeleton } from '../ui/skeleton';
 import { Avatar, AvatarFallback } from '../ui/avatar';
@@ -30,6 +30,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { ScrollArea } from '../ui/scroll-area';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 
 
 interface DisplayConsumer {
@@ -44,7 +45,8 @@ interface DisplayConsumer {
 }
 
 export function ConsumerList() {
-  const [consumers, setConsumers] = useState<DisplayConsumer[]>([]);
+  const [allConsumers, setAllConsumers] = useState<DisplayConsumer[]>([]);
+  const [filteredConsumers, setFilteredConsumers] = useState<DisplayConsumer[]>([]);
   const [loading, setLoading] = useState(true);
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [newConsumer, setNewConsumer] = useState({
@@ -56,6 +58,11 @@ export function ConsumerList() {
   });
   const [isCreating, setIsCreating] = useState(false);
   const { toast } = useToast();
+  const [filters, setFilters] = useState({
+    name: '',
+    location: '',
+    status: 'all',
+  });
 
   const fetchConsumers = async () => {
     setLoading(true);
@@ -72,7 +79,7 @@ export function ConsumerList() {
         balance: c.balance,
     }));
     
-    setConsumers(formattedStaticConsumers);
+    setAllConsumers(formattedStaticConsumers);
 
     const consumersCollection = collection(db, "consumers");
     const q = query(consumersCollection, orderBy("createdAt", "desc"));
@@ -92,7 +99,7 @@ export function ConsumerList() {
         };
       });
       
-      setConsumers(prevConsumers => {
+      setAllConsumers(prevConsumers => {
          const combined = [...firestoreConsumers, ...prevConsumers.filter(p => !firestoreConsumers.some(f => f.meterId === p.meterId))];
          const unique = Array.from(new Map(combined.map(item => [item.meterId, item])).values());
          return unique;
@@ -114,9 +121,27 @@ export function ConsumerList() {
     };
   }, []);
 
+  useEffect(() => {
+    let consumers = allConsumers;
+    if(filters.name) {
+        consumers = consumers.filter(c => c.username.toLowerCase().includes(filters.name.toLowerCase()));
+    }
+    if(filters.location) {
+        consumers = consumers.filter(c => c.location.toLowerCase().includes(filters.location.toLowerCase()));
+    }
+    if(filters.status !== 'all') {
+        consumers = consumers.filter(c => c.status === filters.status);
+    }
+    setFilteredConsumers(consumers);
+  }, [filters, allConsumers]);
+
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setNewConsumer(prev => ({...prev, [name]: value}));
+  }
+  
+  const handleFilterChange = (type: 'name' | 'location' | 'status', value: string) => {
+    setFilters(prev => ({ ...prev, [type]: value }));
   }
 
   const handleCreateConsumer = async (e: React.FormEvent) => {
@@ -188,59 +213,86 @@ export function ConsumerList() {
   return (
     <>
     <Card>
-      <CardHeader className="flex flex-row items-center justify-between">
-        <div>
-            <CardTitle>All Consumers</CardTitle>
-            <CardDescription>A list of all consumers in the system, updated in real-time.</CardDescription>
+      <CardHeader>
+        <div className="flex flex-row items-center justify-between">
+            <div>
+                <CardTitle>All Consumers</CardTitle>
+                <CardDescription>A list of all consumers in the system, updated in real-time.</CardDescription>
+            </div>
+            <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
+                <DialogTrigger asChild>
+                    <Button>
+                        <UserPlus className="mr-2 h-4 w-4"/>
+                        Create Consumer
+                    </Button>
+                </DialogTrigger>
+                <DialogContent>
+                     <DialogHeader>
+                        <DialogTitle>Create New Consumer</DialogTitle>
+                        <DialogDescription>Fill out the form to add a new consumer account to the system.</DialogDescription>
+                    </DialogHeader>
+                    <form onSubmit={handleCreateConsumer} className="space-y-4">
+                        <div className="space-y-2">
+                            <Label htmlFor="username">Username</Label>
+                            <Input id="username" name="username" value={newConsumer.username} onChange={handleInputChange} required />
+                        </div>
+                         <div className="space-y-2">
+                            <Label htmlFor="meterId">Meter ID</Label>
+                            <Input id="meterId" name="meterId" value={newConsumer.meterId} onChange={handleInputChange} required />
+                        </div>
+                         <div className="space-y-2">
+                            <Label htmlFor="location">Location</Label>
+                            <Input id="location" name="location" value={newConsumer.location} onChange={handleInputChange} required />
+                        </div>
+                         <div className="space-y-2">
+                            <Label htmlFor="phoneNumber">Phone Number</Label>
+                            <Input id="phoneNumber" name="phoneNumber" type="tel" value={newConsumer.phoneNumber} onChange={handleInputChange} required />
+                        </div>
+                         <div className="space-y-2">
+                            <Label htmlFor="password">Password</Label>
+                            <Input id="password" name="password" type="password" value={newConsumer.password} onChange={handleInputChange} required />
+                        </div>
+                        <DialogFooter>
+                            <Button type="button" variant="outline" onClick={() => setIsCreateDialogOpen(false)}>Cancel</Button>
+                            <Button type="submit" disabled={isCreating}>{isCreating ? 'Creating...' : 'Create Consumer'}</Button>
+                        </DialogFooter>
+                    </form>
+                </DialogContent>
+            </Dialog>
         </div>
-        <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
-            <DialogTrigger asChild>
-                <Button>
-                    <UserPlus className="mr-2 h-4 w-4"/>
-                    Create Consumer
-                </Button>
-            </DialogTrigger>
-            <DialogContent>
-                 <DialogHeader>
-                    <DialogTitle>Create New Consumer</DialogTitle>
-                    <DialogDescription>Fill out the form to add a new consumer account to the system.</DialogDescription>
-                </DialogHeader>
-                <form onSubmit={handleCreateConsumer} className="space-y-4">
-                    <div className="space-y-2">
-                        <Label htmlFor="username">Username</Label>
-                        <Input id="username" name="username" value={newConsumer.username} onChange={handleInputChange} required />
-                    </div>
-                     <div className="space-y-2">
-                        <Label htmlFor="meterId">Meter ID</Label>
-                        <Input id="meterId" name="meterId" value={newConsumer.meterId} onChange={handleInputChange} required />
-                    </div>
-                     <div className="space-y-2">
-                        <Label htmlFor="location">Location</Label>
-                        <Input id="location" name="location" value={newConsumer.location} onChange={handleInputChange} required />
-                    </div>
-                     <div className="space-y-2">
-                        <Label htmlFor="phoneNumber">Phone Number</Label>
-                        <Input id="phoneNumber" name="phoneNumber" type="tel" value={newConsumer.phoneNumber} onChange={handleInputChange} required />
-                    </div>
-                     <div className="space-y-2">
-                        <Label htmlFor="password">Password</Label>
-                        <Input id="password" name="password" type="password" value={newConsumer.password} onChange={handleInputChange} required />
-                    </div>
-                    <DialogFooter>
-                        <Button type="button" variant="outline" onClick={() => setIsCreateDialogOpen(false)}>Cancel</Button>
-                        <Button type="submit" disabled={isCreating}>{isCreating ? 'Creating...' : 'Create Consumer'}</Button>
-                    </DialogFooter>
-                </form>
-            </DialogContent>
-        </Dialog>
+        <div className="mt-4 pt-4 border-t flex items-center gap-4">
+            <Input 
+                placeholder="Filter by name..." 
+                value={filters.name}
+                onChange={(e) => handleFilterChange('name', e.target.value)}
+                className="max-w-sm"
+            />
+            <Input 
+                placeholder="Filter by location..." 
+                value={filters.location}
+                onChange={(e) => handleFilterChange('location', e.target.value)}
+                className="max-w-sm"
+            />
+             <Select value={filters.status} onValueChange={(value) => handleFilterChange('status', value)}>
+                <SelectTrigger className="w-[180px]">
+                    <SelectValue placeholder="Filter by status" />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="all">All Statuses</SelectItem>
+                    <SelectItem value="Active">Active</SelectItem>
+                    <SelectItem value="Inactive">Inactive</SelectItem>
+                    <SelectItem value="Alert">Alert</SelectItem>
+                </SelectContent>
+            </Select>
+        </div>
       </CardHeader>
       <CardContent>
           {loading ? (
              renderSkeleton()
           ) : (
-            <ScrollArea className="h-[75vh] w-full">
+            <ScrollArea className="h-[70vh] w-full">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pr-4">
-                    {consumers.map((consumer) => (
+                    {filteredConsumers.map((consumer) => (
                         <Link href={`/consumers/${consumer.id}`} key={consumer.id}>
                           <Card className="flex flex-col h-full hover:shadow-lg transition-shadow duration-300">
                             <CardHeader className="flex-row gap-4 items-center">

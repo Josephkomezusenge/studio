@@ -6,7 +6,7 @@ import { Incident } from '@/services/consumer-data';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { MoreHorizontal, User } from 'lucide-react';
+import { MoreHorizontal, User, Search } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from '../ui/skeleton';
@@ -14,31 +14,66 @@ import { AlertDetailsDialog } from './alert-details-dialog';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import { Avatar, AvatarFallback } from '../ui/avatar';
+import { Input } from '../ui/input';
 
 type AlertListProps = {
   defaultTab?: 'all' | 'pending' | 'in-progress' | 'rechecked' | 'resolved';
 }
 
 export function AlertList({ defaultTab = 'all' }: AlertListProps) {
-  const [incidents, setIncidents] = useState<Incident[]>([]);
+  const [allIncidents, setAllIncidents] = useState<Incident[]>([]);
+  const [filteredIncidents, setFilteredIncidents] = useState<Incident[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedIncident, setSelectedIncident] = useState<Incident | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState(defaultTab);
+  const [searchTerm, setSearchTerm] = useState('');
   const { toast } = useToast();
   const router = useRouter();
 
   useEffect(() => {
     async function fetchIncidents() {
       setLoading(true);
-      const response = await fetch('/api/incidents?limit=20');
-      const allIncidents = await response.json(); 
-      setIncidents(allIncidents);
+      const response = await fetch('/api/incidents?limit=100');
+      const incidentsData = await response.json(); 
+      setAllIncidents(incidentsData);
       setLoading(false);
     }
     fetchIncidents();
   }, []);
+
+  useEffect(() => {
+    const filterByStatus = (incidents: Incident[]) => {
+        const statusMap = {
+          'all': 'All',
+          'pending': 'Pending',
+          'in-progress': 'In Progress',
+          'resolved': 'Resolved',
+          'rechecked': 'To be rechecked'
+        }
+        const mappedStatus = statusMap[activeTab];
+        if (mappedStatus === 'All') return incidents;
+        if (mappedStatus === 'Resolved') return incidents.filter(incident => incident.status === 'Resolved');
+        if (mappedStatus === 'In Progress') return incidents.filter(incident => (incident.status === 'In Progress' || incident.status.startsWith('Technician Assigned')) && incident.status !== 'Resolved');
+        if (mappedStatus === 'To be rechecked') return incidents.filter(incident => incident.status === 'To be rechecked');
+        return incidents.filter(incident => incident.status === mappedStatus);
+    }
+    
+    let incidents = filterByStatus(allIncidents);
+    
+    if (searchTerm) {
+        incidents = incidents.filter(incident => 
+            incident.consumerName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            incident.location.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            incident.id.toLowerCase().includes(searchTerm.toLowerCase())
+        );
+    }
+
+    setFilteredIncidents(incidents);
+  }, [searchTerm, activeTab, allIncidents]);
   
-  const handleTabChange = (value: string) => {
+  const handleTabChange = (value: 'all' | 'pending' | 'in-progress' | 'rechecked' | 'resolved') => {
+    setActiveTab(value);
     router.push(value === 'all' ? '/alerts' : `/alerts/${value}`);
   }
 
@@ -53,15 +88,15 @@ export function AlertList({ defaultTab = 'all' }: AlertListProps) {
   };
   
   const handleUpdateIncident = (updatedIncident: Incident) => {
-    setIncidents(prevIncidents => 
+    setAllIncidents(prevIncidents => 
       prevIncidents.map(inc => 
         inc.id === updatedIncident.id ? updatedIncident : inc
       )
     );
   };
-
-  const filteredIncidents = (status: 'all' | 'pending' | 'in-progress' | 'resolved' | 'rechecked') => {
-    const statusMap = {
+  
+  const getCount = (status: 'all' | 'pending' | 'in-progress' | 'resolved' | 'rechecked') => {
+     const statusMap = {
       'all': 'All',
       'pending': 'Pending',
       'in-progress': 'In Progress',
@@ -69,15 +104,11 @@ export function AlertList({ defaultTab = 'all' }: AlertListProps) {
       'rechecked': 'To be rechecked'
     }
     const mappedStatus = statusMap[status]
-    if (mappedStatus === 'All') return incidents;
-    if (mappedStatus === 'Resolved') return incidents.filter(incident => incident.status === 'Resolved');
-    if (mappedStatus === 'In Progress') return incidents.filter(incident => (incident.status === 'In Progress' || incident.status.startsWith('Technician Assigned')) && incident.status !== 'Resolved');
-    if (mappedStatus === 'To be rechecked') return incidents.filter(incident => incident.status === 'To be rechecked');
-    return incidents.filter(incident => incident.status === mappedStatus);
-  }
-  
-  const getCount = (status: 'all' | 'pending' | 'in-progress' | 'resolved' | 'rechecked') => {
-    return filteredIncidents(status).length;
+    if (mappedStatus === 'All') return allIncidents.length;
+    if (mappedStatus === 'Resolved') return allIncidents.filter(incident => incident.status === 'Resolved').length;
+    if (mappedStatus === 'In Progress') return allIncidents.filter(incident => (incident.status === 'In Progress' || incident.status.startsWith('Technician Assigned')) && incident.status !== 'Resolved').length;
+    if (mappedStatus === 'To be rechecked') return allIncidents.filter(incident => incident.status === 'To be rechecked').length;
+    return allIncidents.filter(incident => incident.status === mappedStatus).length;
   }
 
   const isOverdue = (incident: Incident) => {
@@ -151,20 +182,6 @@ export function AlertList({ defaultTab = 'all' }: AlertListProps) {
     </div>
   )
 
-  if(loading) {
-    return (
-      <Card>
-        <CardHeader>
-            <CardTitle>Theft Alerts</CardTitle>
-            <CardDescription>A list of all theft alerts in the system.</CardDescription>
-        </CardHeader>
-        <CardContent>
-            {renderSkeleton()}
-        </CardContent>
-      </Card>
-    )
-  }
-
   return (
     <>
     <Card>
@@ -172,9 +189,19 @@ export function AlertList({ defaultTab = 'all' }: AlertListProps) {
         <CardTitle>Theft Alerts</CardTitle>
         <CardDescription>A list of all theft alerts in the system.
         </CardDescription>
+        <div className="relative mt-4">
+            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+            <Input
+              type="search"
+              placeholder="Filter by name, location, or case ID..."
+              className="w-full pl-8"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+        </div>
       </CardHeader>
       <CardContent>
-         <Tabs defaultValue={defaultTab} onValueChange={handleTabChange}>
+         <Tabs defaultValue={defaultTab} onValueChange={(value) => handleTabChange(value as any)}>
             <TabsList className="grid w-full grid-cols-5 mb-4">
               <TabsTrigger value="all">All <Badge variant="secondary" className="ml-2">{getCount('all')}</Badge></TabsTrigger>
               <TabsTrigger value="pending">Pending <Badge variant="secondary" className="ml-2">{getCount('pending')}</Badge></TabsTrigger>
@@ -182,21 +209,21 @@ export function AlertList({ defaultTab = 'all' }: AlertListProps) {
               <TabsTrigger value="rechecked">Rechecked <Badge variant="secondary" className="ml-2">{getCount('rechecked')}</Badge></TabsTrigger>
               <TabsTrigger value="resolved">Resolved <Badge variant="secondary" className="ml-2">{getCount('resolved')}</Badge></TabsTrigger>
             </TabsList>
-          <TabsContent value="all">
-            {renderIncidentCards(filteredIncidents('all'))}
-          </TabsContent>
-          <TabsContent value="pending">
-             {renderIncidentCards(filteredIncidents('pending'))}
-          </TabsContent>
-          <TabsContent value="in-progress">
-             {renderIncidentCards(filteredIncidents('in-progress'))}
-          </TabsContent>
-          <TabsContent value="rechecked">
-            {renderIncidentCards(filteredIncidents('rechecked'))}
-          </TabsContent>
-          <TabsContent value="resolved">
-            {renderIncidentCards(filteredIncidents('resolved'))}
-          </TabsContent>
+            <TabsContent value="all">
+              {loading ? renderSkeleton() : renderIncidentCards(filteredIncidents)}
+            </TabsContent>
+            <TabsContent value="pending">
+              {loading ? renderSkeleton() : renderIncidentCards(filteredIncidents)}
+            </TabsContent>
+            <TabsContent value="in-progress">
+              {loading ? renderSkeleton() : renderIncidentCards(filteredIncidents)}
+            </TabsContent>
+            <TabsContent value="rechecked">
+              {loading ? renderSkeleton() : renderIncidentCards(filteredIncidents)}
+            </TabsContent>
+            <TabsContent value="resolved">
+              {loading ? renderSkeleton() : renderIncidentCards(filteredIncidents)}
+            </TabsContent>
         </Tabs>
       </CardContent>
     </Card>

@@ -23,33 +23,54 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Skeleton } from "../ui/skeleton";
 import { Avatar, AvatarFallback } from "../ui/avatar";
 
 export function TechnicianManagement() {
-    const [technicians, setTechnicians] = useState<Technician[]>([]);
+    const [allTechnicians, setAllTechnicians] = useState<Technician[]>([]);
+    const [filteredTechnicians, setFilteredTechnicians] = useState<Technician[]>([]);
     const [loading, setLoading] = useState(true);
     const [isFormOpen, setIsFormOpen] = useState(false);
     const [editingTechnician, setEditingTechnician] = useState<Technician | null>(null);
     const [formData, setFormData] = useState({ id: '', name: '', specialization: 'General', status: 'active' as 'active' | 'inactive' });
     const { toast } = useToast();
     const [currentUser, setCurrentUser] = useState('');
+    const [filters, setFilters] = useState({ name: '', status: 'all', specialization: 'all' });
     
     useEffect(() => {
         const userString = localStorage.getItem('user');
         if (userString) {
             setCurrentUser(JSON.parse(userString).username);
         }
-        async function loadTechnicians() {
-            setLoading(true);
-            const technicianList = await getTechnicians();
-            setTechnicians(technicianList);
-            setLoading(false);
-        }
         loadTechnicians();
     }, []);
+
+    async function loadTechnicians() {
+        setLoading(true);
+        const technicianList = await getTechnicians();
+        setAllTechnicians(technicianList);
+        setFilteredTechnicians(technicianList);
+        setLoading(false);
+    }
+    
+    useEffect(() => {
+        let technicians = allTechnicians;
+        if(filters.name) {
+            technicians = technicians.filter(t => t.name.toLowerCase().includes(filters.name.toLowerCase()));
+        }
+        if(filters.status !== 'all') {
+            technicians = technicians.filter(t => t.status === filters.status);
+        }
+        if(filters.specialization !== 'all') {
+            technicians = technicians.filter(t => t.specialization === filters.specialization);
+        }
+        setFilteredTechnicians(technicians);
+    }, [filters, allTechnicians]);
+
+    const handleFilterChange = (type: 'name' | 'status' | 'specialization', value: string) => {
+        setFilters(prev => ({...prev, [type]: value}));
+    }
 
     const handleFormOpen = (technician: Technician | null) => {
         setEditingTechnician(technician);
@@ -81,7 +102,7 @@ export function TechnicianManagement() {
         
         if (editingTechnician) {
             const updatedTechnician = await updateTechnician(editingTechnician.id, formData);
-            setTechnicians(technicians.map(t => (t.id === editingTechnician.id ? updatedTechnician : t)));
+            setAllTechnicians(technicians.map(t => (t.id === editingTechnician.id ? updatedTechnician : t)));
             await addActivity({
                 user: currentUser,
                 action: 'Updated Technician',
@@ -90,7 +111,7 @@ export function TechnicianManagement() {
             toast({ title: "Technician Updated", description: "The technician's details have been updated successfully." });
         } else {
             const newTechnician = await addTechnician(formData);
-            setTechnicians([...technicians, newTechnician]);
+            setAllTechnicians([...allTechnicians, newTechnician]);
             await addActivity({
                 user: currentUser,
                 action: 'Added Technician',
@@ -103,7 +124,7 @@ export function TechnicianManagement() {
 
     const handleDeleteTechnician = async (technicianId: string, name: string) => {
         await deleteTechnician(technicianId);
-        setTechnicians(technicians.filter(t => t.id !== technicianId));
+        setAllTechnicians(technicians.filter(t => t.id !== technicianId));
         await addActivity({
             user: currentUser,
             action: 'Deleted Technician',
@@ -134,24 +155,56 @@ export function TechnicianManagement() {
 
     return (
         <Card>
-            <CardHeader className="flex flex-row items-center justify-between">
-                <div>
-                    <CardTitle className="text-primary flex items-center gap-2">
-                        <Wrench /> Technician Management
-                    </CardTitle>
-                    <CardDescription>Manage all field technicians in the system.</CardDescription>
+            <CardHeader>
+                <div className="flex flex-row items-center justify-between">
+                    <div>
+                        <CardTitle className="text-primary flex items-center gap-2">
+                            <Wrench /> Technician Management
+                        </CardTitle>
+                        <CardDescription>Manage all field technicians in the system.</CardDescription>
+                    </div>
+                    <Button onClick={() => handleFormOpen(null)} className="flex items-center gap-2">
+                        <UserPlus />
+                        Add Technician
+                    </Button>
                 </div>
-                <Button onClick={() => handleFormOpen(null)} className="flex items-center gap-2">
-                    <UserPlus />
-                    Add Technician
-                </Button>
+                 <div className="mt-4 pt-4 border-t flex items-center gap-4">
+                    <Input 
+                        placeholder="Filter by name..."
+                        value={filters.name}
+                        onChange={(e) => handleFilterChange('name', e.target.value)}
+                        className="max-w-sm"
+                    />
+                    <Select value={filters.status} onValueChange={(value) => handleFilterChange('status', value)}>
+                        <SelectTrigger className="w-[180px]">
+                            <SelectValue placeholder="Filter by status" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="all">All Statuses</SelectItem>
+                            <SelectItem value="active">Active</SelectItem>
+                            <SelectItem value="inactive">Inactive</SelectItem>
+                        </SelectContent>
+                    </Select>
+                     <Select value={filters.specialization} onValueChange={(value) => handleFilterChange('specialization', value)}>
+                        <SelectTrigger className="w-[180px]">
+                            <SelectValue placeholder="Filter by specialization" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="all">All Specializations</SelectItem>
+                            <SelectItem value="General">General</SelectItem>
+                            <SelectItem value="Metering">Metering</SelectItem>
+                            <SelectItem value="Network">Network</SelectItem>
+                            <SelectItem value="High-Voltage">High-Voltage</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
             </CardHeader>
             <CardContent>
                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                         {loading ? (
                             renderSkeleton()
                         ) : (
-                            technicians.map(tech => (
+                            filteredTechnicians.map(tech => (
                                 <Card key={tech.id} className="flex flex-col">
                                     <CardHeader className="flex-row items-start justify-between gap-4">
                                         <div className="grid gap-1">

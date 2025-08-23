@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui
 import { Button } from "../ui/button";
 import { MoreHorizontal, UserPlus, Trash, Edit, UserCog, Shield, User as UserIcon, Activity as ActivityIcon, Bell, UserCheck, LogIn, FileText, CheckCircle, PieChart, Target, Check } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "../ui/dropdown-menu";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "../ui/dialog";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
@@ -39,7 +39,8 @@ function getActivityIcon(action: string) {
 }
 
 export function DispatchManagement() {
-    const [users, setUsers] = useState<User[]>([]);
+    const [allUsers, setAllUsers] = useState<User[]>([]);
+    const [filteredUsers, setFilteredUsers] = useState<User[]>([]);
     const [loading, setLoading] = useState(true);
     const [isFormOpen, setIsFormOpen] = useState(false);
     const [isActivityLogOpen, setIsActivityLogOpen] = useState(false);
@@ -50,20 +51,39 @@ export function DispatchManagement() {
     const [formData, setFormData] = useState({ id: '', username: '', password: '', role: 'dispatch' as 'dispatch' | 'admin', status: 'active' as 'active' | 'inactive' });
     const { toast } = useToast();
     const [currentUser, setCurrentUser] = useState('');
+    const [filters, setFilters] = useState({ name: '', status: 'all' });
     
     useEffect(() => {
         const userString = localStorage.getItem('user');
         if (userString) {
             setCurrentUser(JSON.parse(userString).username);
         }
-        async function loadUsers() {
-            setLoading(true);
-            const userList = await getUsers();
-            setUsers(userList.filter(u => u.role === 'dispatch'));
-            setLoading(false);
-        }
         loadUsers();
     }, []);
+    
+    async function loadUsers() {
+        setLoading(true);
+        const userList = await getUsers();
+        const dispatchUsers = userList.filter(u => u.role === 'dispatch');
+        setAllUsers(dispatchUsers);
+        setFilteredUsers(dispatchUsers);
+        setLoading(false);
+    }
+    
+    useEffect(() => {
+        let users = allUsers;
+        if (filters.name) {
+            users = users.filter(u => u.username.toLowerCase().includes(filters.name.toLowerCase()));
+        }
+        if (filters.status !== 'all') {
+            users = users.filter(u => u.status === filters.status);
+        }
+        setFilteredUsers(users);
+    }, [filters, allUsers]);
+
+    const handleFilterChange = (type: 'name' | 'status', value: string) => {
+        setFilters(prev => ({...prev, [type]: value}));
+    }
 
     const handleFormOpen = (user: User | null) => {
         setEditingUser(user);
@@ -110,7 +130,7 @@ export function DispatchManagement() {
         
         if (editingUser) {
             const updatedUser = await updateUser(editingUser.id, { username: formData.username, role: formData.role, status: formData.status, password: formData.password });
-            setUsers(users.map(u => (u.id === editingUser.id ? updatedUser : u)));
+            setAllUsers(users => users.map(u => (u.id === editingUser.id ? updatedUser : u)));
             await addActivity({
                 user: currentUser,
                 action: 'Updated Dispatch User',
@@ -119,7 +139,7 @@ export function DispatchManagement() {
             toast({ title: "Dispatch User Updated", description: "The REG Dispatch user details have been updated successfully." });
         } else {
             const newUser = await addUser({ username: formData.username, password: formData.password, role: formData.role, status: formData.status });
-            setUsers([...users, newUser]);
+            setAllUsers(users => [...users, newUser]);
             await addActivity({
                 user: currentUser,
                 action: 'Added Dispatch User',
@@ -132,7 +152,7 @@ export function DispatchManagement() {
 
     const handleDeleteUser = async (userId: string, username: string) => {
         await deleteUser(userId, username);
-        setUsers(users.filter(u => u.id !== userId));
+        setAllUsers(users => users.filter(u => u.id !== userId));
         await addActivity({
             user: currentUser,
             action: 'Deleted Dispatch User',
@@ -163,31 +183,51 @@ export function DispatchManagement() {
 
     return (
         <Card>
-            <CardHeader className="flex flex-row items-center justify-between">
-                <div>
-                    <CardTitle className="text-primary flex items-center gap-2">
-                        <UserCog /> REG Dispatch Management
-                    </CardTitle>
-                    <CardDescription>Manage all REG dispatch accounts in the system.</CardDescription>
+            <CardHeader>
+                <div className="flex flex-row items-center justify-between">
+                    <div>
+                        <CardTitle className="text-primary flex items-center gap-2">
+                            <UserCog /> REG Dispatch Management
+                        </CardTitle>
+                        <CardDescription>Manage all REG dispatch accounts in the system.</CardDescription>
+                    </div>
+                    <Button onClick={() => handleFormOpen(null)} className="flex items-center gap-2">
+                        <UserPlus />
+                        Add Dispatch User
+                    </Button>
                 </div>
-                <Button onClick={() => handleFormOpen(null)} className="flex items-center gap-2">
-                    <UserPlus />
-                    Add Dispatch User
-                </Button>
+                 <div className="mt-4 pt-4 border-t flex items-center gap-4">
+                    <Input 
+                        placeholder="Filter by name..."
+                        value={filters.name}
+                        onChange={(e) => handleFilterChange('name', e.target.value)}
+                        className="max-w-sm"
+                    />
+                    <Select value={filters.status} onValueChange={(value) => handleFilterChange('status', value)}>
+                        <SelectTrigger className="w-[180px]">
+                            <SelectValue placeholder="Filter by status" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="all">All Statuses</SelectItem>
+                            <SelectItem value="active">Active</SelectItem>
+                            <SelectItem value="inactive">Inactive</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
             </CardHeader>
             <CardContent>
                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {loading ? (
                         renderSkeleton()
                     ) : (
-                        users.map(user => (
+                        filteredUsers.map(user => (
                             <Card key={user.id} className="flex flex-col">
                                 <CardHeader className="flex-row items-start justify-between gap-4">
                                      <div className="grid gap-1">
                                         <div className="text-xl font-bold">{user.username}</div>
                                         <CardDescription>
                                              <Badge variant={user.role === 'admin' ? 'destructive' : 'secondary'} className="flex items-center gap-1 w-fit">
-                                                {user.role === 'admin' ? <Shield size={14} /> : <UserIcon size={14} />}
+                                                <UserIcon size={14} />
                                                 {user.role.charAt(0).toUpperCase() + user.role.slice(1)}
                                             </Badge>
                                         </CardDescription>
@@ -387,7 +427,3 @@ export function DispatchManagement() {
         </Card>
     );
 }
-
-    
-
-    
