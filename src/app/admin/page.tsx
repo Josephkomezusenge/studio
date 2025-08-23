@@ -172,53 +172,52 @@ export default function AdminPage() {
                 />
             </div>
 
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-                 <Card>
-                    <CardHeader>
-                        <CardTitle className="flex items-center gap-2"><UserCog /> {t.dispatchUsers}</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <CardDescription>{t.dispatchDescription}</CardDescription>
-                        <Button asChild className="mt-4">
-                            <Link href="/admin/dispatch">
-                                {t.manageDispatchers} <ArrowRight className="ml-2 h-4 w-4"/>
-                            </Link>
-                        </Button>
-                    </CardContent>
-                </Card>
-                 <Card>
-                    <CardHeader>
-                        <CardTitle className="flex items-center gap-2"><Wrench /> {t.fieldTechnicians}</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <CardDescription>{t.techniciansDescription}</CardDescription>
-                        <Button asChild className="mt-4">
-                            <Link href="/admin/technicians">
-                                {t.manageTechnicians} <ArrowRight className="ml-2 h-4 w-4"/>
-                            </Link>
-                        </Button>
-                    </CardContent>
-                </Card>
-                 <Card>
-                    <CardHeader>
-                        <CardTitle className="flex items-center gap-2"><Users /> {t.allConsumers}</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <CardDescription>{t.consumersDescription}</CardDescription>
-                        <Button asChild className="mt-4">
-                            <Link href="/consumers">
-                                {t.viewConsumers} <ArrowRight className="ml-2 h-4 w-4"/>
-                            </Link>
-                        </Button>
-                    </CardContent>
-                </Card>
-            </div>
-            
-             <div className="grid grid-cols-1 gap-6">
-               <MonthlySignupsChart title={t.monthlySignupsTitle} description={t.monthlySignupsDescription} />
-            </div>
-            <div>
-                <ActivityFeed title={t.activityFeedTitle} description={t.activityFeedDescription} />
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+                <div className="lg:col-span-2 space-y-6">
+                    <MonthlySignupsChart title={t.monthlySignupsTitle} description={t.monthlySignupsDescription} />
+                    <ActivityFeed title={t.activityFeedTitle} description={t.activityFeedDescription} />
+                </div>
+                <div className="lg:col-span-1 space-y-6">
+                     <Card>
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-2"><UserCog /> {t.dispatchUsers}</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <CardDescription>{t.dispatchDescription}</CardDescription>
+                            <Button asChild className="mt-4">
+                                <Link href="/admin/dispatch">
+                                    {t.manageDispatchers} <ArrowRight className="ml-2 h-4 w-4"/>
+                                </Link>
+                            </Button>
+                        </CardContent>
+                    </Card>
+                     <Card>
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-2"><Wrench /> {t.fieldTechnicians}</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <CardDescription>{t.techniciansDescription}</CardDescription>
+                            <Button asChild className="mt-4">
+                                <Link href="/admin/technicians">
+                                    {t.manageTechnicians} <ArrowRight className="ml-2 h-4 w-4"/>
+                                </Link>
+                            </Button>
+                        </CardContent>
+                    </Card>
+                     <Card>
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-2"><Users /> {t.allConsumers}</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <CardDescription>{t.consumersDescription}</CardDescription>
+                            <Button asChild className="mt-4">
+                                <Link href="/consumers">
+                                    {t.viewConsumers} <ArrowRight className="ml-2 h-4 w-4"/>
+                                </Link>
+                            </Button>
+                        </CardContent>
+                    </Card>
+                </div>
             </div>
         </div>
     </KwezaPowerDashboard>
