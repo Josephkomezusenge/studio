@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Download, Wallet, Calendar, Clock, Hash, Zap, CheckCircle, XCircle, Trash2 } from "lucide-react";
-import type { BillingHistoryItem } from "@/services/consumer-data";
+import type { BillingHistoryItem, deleteBillingHistoryItem as deleteBill } from "@/services/consumer-data";
 import { Skeleton } from "../ui/skeleton";
 import { Badge } from "../ui/badge";
 import jsPDF from "jspdf";
@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { useToast } from "@/hooks/use-toast";
 import { ScrollArea } from "../ui/scroll-area";
+import { deleteBillingHistoryItem } from "@/services/consumer-data";
 
 interface BillingHistoryProps {
     history: BillingHistoryItem[];
@@ -70,30 +71,20 @@ export function BillingHistory({ history, loading, onBillDeleted }: BillingHisto
     };
 
     const handleDeleteBill = async (itemId: string) => {
-        // In a real app, this would be a DELETE request to an API endpoint
-        toast({
-            title: "Action Not Implemented",
-            description: "Bill deletion is not available in this demo.",
-        });
-        // Example of what it could look like:
-        // try {
-        //     const response = await fetch(`/api/billing/${itemId}`, { method: 'DELETE' });
-        //     if (response.ok) {
-        //         toast({
-        //             title: "Bill Deleted",
-        //             description: "The transaction has been removed from your history.",
-        //         });
-        //         onBillDeleted();
-        //     } else {
-        //         throw new Error("Failed to delete");
-        //     }
-        // } catch (error) {
-        //      toast({
-        //         title: "Error",
-        //         description: "Could not delete the bill. Please try again.",
-        //         variant: "destructive",
-        //     });
-        // }
+        const result = await deleteBillingHistoryItem(itemId);
+        if (result.success) {
+            toast({
+                title: "Bill Deleted",
+                description: "The transaction has been removed from your history.",
+            });
+            onBillDeleted();
+        } else {
+            toast({
+                title: "Error",
+                description: "Could not delete the bill. Please try again.",
+                variant: "destructive",
+            });
+        }
     };
     
     const renderSkeleton = () => (
