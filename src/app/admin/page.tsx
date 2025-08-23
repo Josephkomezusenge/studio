@@ -44,13 +44,9 @@ export default function AdminPage() {
 
   return (
     <KwezaPowerDashboard>
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div className="lg:col-span-2">
-                <DispatchManagement />
-            </div>
-            <div>
-                <ActivityFeed />
-            </div>
+        <div className="flex flex-col gap-6">
+            <DispatchManagement />
+            <ActivityFeed />
         </div>
     </KwezaPowerDashboard>
   );
