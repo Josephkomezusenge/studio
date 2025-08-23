@@ -50,9 +50,9 @@ export function ActivityFeed() {
                                     {getActivityIcon(activity.action)}
                                 </div>
                                 <div className="flex-grow">
-                                    <p className="font-medium text-sm">{activity.user}
+                                    <div className="font-medium text-sm">{activity.user}
                                      <Badge variant="secondary" className="ml-2">{activity.action}</Badge>
-                                    </p>
+                                    </div>
                                     {activity.details && <p className="text-xs text-muted-foreground">{activity.details}</p>}
                                     <p className="text-xs text-muted-foreground">{activity.timestamp}</p>
                                 </div>
