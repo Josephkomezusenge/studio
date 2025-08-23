@@ -100,11 +100,11 @@ export function ActivityFeed() {
                 <CardDescription>A real-time log of all system activities.</CardDescription>
             </CardHeader>
             <CardContent>
-                {loading ? (
-                    renderSkeleton()
-                ) : (
-                    <ScrollArea className="h-[400px]">
-                        <Table>
+                <ScrollArea className="h-[400px] w-full">
+                    {loading ? (
+                        renderSkeleton()
+                    ) : (
+                        <Table style={{ minWidth: '650px' }}>
                             <TableHeader>
                                 <TableRow>
                                     <TableHead>User</TableHead>
@@ -156,8 +156,8 @@ export function ActivityFeed() {
                                 ))}
                             </TableBody>
                         </Table>
-                    </ScrollArea>
-                )}
+                    )}
+                </ScrollArea>
             </CardContent>
         </Card>
     );
