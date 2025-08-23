@@ -11,8 +11,6 @@ import { ArrowRight, UserCog, Wrench, Users } from 'lucide-react';
 import Link from 'next/link';
 import { ActivityFeed } from '@/components/admin/activity-feed';
 import { MonthlySignupsChart } from '@/components/analytics/monthly-signups';
-import { DispatchManagement } from '@/components/admin/dispatch';
-import { TechnicianManagement } from '@/components/admin/technician-management';
 
 export default function AdminPage() {
   const router = useRouter();
@@ -55,10 +53,49 @@ export default function AdminPage() {
             <p className="text-muted-foreground">
                 This is the central hub for managing your application, users, and system activities.
             </p>
-             <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
-               <DispatchManagement />
-               <TechnicianManagement />
+
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                 <Card>
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-2"><UserCog /> Dispatch Users</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <CardDescription>Manage REG dispatch accounts, view their activity, and update their permissions.</CardDescription>
+                        <Button asChild className="mt-4">
+                            <Link href="/admin/dispatch">
+                                Manage Dispatchers <ArrowRight className="ml-2 h-4 w-4"/>
+                            </Link>
+                        </Button>
+                    </CardContent>
+                </Card>
+                 <Card>
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-2"><Wrench /> Field Technicians</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <CardDescription>Add, edit, or remove field technicians from the system and assign their specializations.</CardDescription>
+                        <Button asChild className="mt-4">
+                            <Link href="/admin/technicians">
+                                Manage Technicians <ArrowRight className="ml-2 h-4 w-4"/>
+                            </Link>
+                        </Button>
+                    </CardContent>
+                </Card>
+                 <Card>
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-2"><Users /> All Consumers</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <CardDescription>View a list of all registered consumers, inspect their details, and manage their accounts.</CardDescription>
+                        <Button asChild className="mt-4">
+                            <Link href="/consumers">
+                                View Consumers <ArrowRight className="ml-2 h-4 w-4"/>
+                            </Link>
+                        </Button>
+                    </CardContent>
+                </Card>
             </div>
+            
              <div className="grid grid-cols-1 gap-6">
                <MonthlySignupsChart />
             </div>
