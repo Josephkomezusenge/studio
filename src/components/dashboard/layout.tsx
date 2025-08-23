@@ -107,12 +107,12 @@ export function KwezaPowerDashboard({ children }: { children: React.ReactNode })
   
 
   const navLinks = [
-    { href: "/", icon: Home, label: "Dashboard", roles: ['dispatch'] },
+    { href: "/", icon: Home, label: "Dashboard", roles: ['dispatch', 'admin'] },
     { 
       label: "Theft Alerts",
       icon: ShieldAlert,
       href: "/alerts",
-      roles: ['dispatch'],
+      roles: ['dispatch', 'admin'],
       subLinks: [
         { href: "/alerts/all", label: "All", badge: incidentCounts.all },
         { href: "/alerts/pending", label: "Pending", badge: incidentCounts.pending },
@@ -121,8 +121,8 @@ export function KwezaPowerDashboard({ children }: { children: React.ReactNode })
         { href: "/alerts/resolved", label: "Resolved", badge: incidentCounts.resolved },
       ] 
     },
-    { href: "/consumers", icon: Users, label: "Consumers", roles: ['dispatch'] },
-    { href: "/analytics", icon: LineChart, label: "Analytics", roles: ['dispatch'] },
+    { href: "/consumers", icon: Users, label: "Consumers", roles: ['dispatch', 'admin'] },
+    { href: "/analytics", icon: LineChart, label: "Analytics", roles: ['dispatch', 'admin'] },
     { href: "/admin", icon: Settings, label: "Admin", roles: ['admin'] },
   ].filter(link => link.roles.includes(userRole));
   
