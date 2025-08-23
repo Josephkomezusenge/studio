@@ -23,6 +23,7 @@ import {
   BookOpen,
   Phone,
   ShieldCheck,
+  MessageSquare,
 } from 'lucide-react';
 import {
   Card,
@@ -53,6 +54,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Separator } from '../ui/separator';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../ui/accordion';
 import { Badge } from '../ui/badge';
+import { SupportDialog } from '../dashboard/support-dialog';
 
 type Notification = {
   id: string;
@@ -70,6 +72,7 @@ export function ConsumerDashboardLayout({ children }: { children: React.ReactNod
   const [consumer, setConsumer] = useState<Consumer | null>(null);
   const [phoneNumber, setPhoneNumber] = useState('');
   const { toast } = useToast();
+  const [isSupportDialogOpen, setIsSupportDialogOpen] = useState(false);
   
   useEffect(() => {
     async function loadData() {
@@ -155,6 +158,7 @@ export function ConsumerDashboardLayout({ children }: { children: React.ReactNod
     }
 
   return (
+    <>
     <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
       <div className="hidden border-r bg-card md:block">
         <div className="flex h-full max-h-screen flex-col gap-2">
@@ -196,14 +200,15 @@ export function ConsumerDashboardLayout({ children }: { children: React.ReactNod
           <div className="mt-auto p-4 space-y-4">
             <Card>
               <CardHeader className="p-2 pt-0 md:p-4">
-                <CardTitle>Low on units?</CardTitle>
+                <CardTitle>AI Support</CardTitle>
                 <CardDescription>
-                  Buy more electricity tokens now to stay connected.
+                  Have questions? Ask our AI assistant for help.
                 </CardDescription>
               </CardHeader>
               <CardContent className="p-2 pt-0 md:p-4 md:pt-0">
-                <Button size="sm" className="w-full" onClick={handleBuyTokenClick}>
-                  Buy Token
+                <Button size="sm" className="w-full" onClick={() => setIsSupportDialogOpen(true)}>
+                  <MessageSquare className="mr-2 h-4 w-4" />
+                  Ask AI
                 </Button>
               </CardContent>
             </Card>
@@ -292,14 +297,15 @@ export function ConsumerDashboardLayout({ children }: { children: React.ReactNod
               <div className="mt-auto">
                 <Card>
                   <CardHeader>
-                    <CardTitle>Low on units?</CardTitle>
+                    <CardTitle>AI Support</CardTitle>
                     <CardDescription>
-                      Buy more electricity tokens now to stay connected.
+                      Have questions? Ask our AI assistant for help.
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
-                    <Button size="sm" className="w-full" onClick={handleBuyTokenClick}>
-                      Buy Token
+                    <Button size="sm" className="w-full" onClick={() => setIsSupportDialogOpen(true)}>
+                        <MessageSquare className="mr-2 h-4 w-4" />
+                       Ask AI
                     </Button>
                   </CardContent>
                 </Card>
@@ -379,5 +385,7 @@ export function ConsumerDashboardLayout({ children }: { children: React.ReactNod
         </main>
       </div>
     </div>
+    <SupportDialog isOpen={isSupportDialogOpen} onClose={() => setIsSupportDialogOpen(false)} />
+    </>
   );
 }

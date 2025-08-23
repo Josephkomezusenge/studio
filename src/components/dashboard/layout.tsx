@@ -22,6 +22,7 @@ import {
   FileText,
   UserCog,
   Wrench,
+  MessageSquare,
 } from 'lucide-react';
 import {
   Card,
@@ -56,6 +57,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion"
 import { Incident } from '@/services/consumer-data';
+import { SupportDialog } from './support-dialog';
 
 
 export function KwezaPowerDashboard({ children }: { children: React.ReactNode }) {
@@ -71,6 +73,7 @@ export function KwezaPowerDashboard({ children }: { children: React.ReactNode })
   const [notifications, setNotifications] = useState<Incident[]>([]);
   const [userRole, setUserRole] = useState('');
   const [username, setUsername] = useState('User');
+  const [isSupportDialogOpen, setIsSupportDialogOpen] = useState(false);
 
    useEffect(() => {
     const userString = localStorage.getItem('user');
@@ -154,6 +157,7 @@ export function KwezaPowerDashboard({ children }: { children: React.ReactNode })
   }
 
   return (
+    <>
     <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
       <div className="hidden border-r bg-card md:block">
         <div className="flex h-full max-h-screen flex-col gap-2">
@@ -220,12 +224,13 @@ export function KwezaPowerDashboard({ children }: { children: React.ReactNode })
               <CardHeader className="p-4">
                 <CardTitle>Need Help?</CardTitle>
                 <CardDescription>
-                  Contact support for any issues with the dispatch system.
+                  Contact our AI assistant for support with the dispatch system.
                 </CardDescription>
               </CardHeader>
               <CardContent className="p-4 pt-0">
-                <Button size="sm" className="w-full">
-                  Contact Support
+                <Button size="sm" className="w-full" onClick={() => setIsSupportDialogOpen(true)}>
+                    <MessageSquare className="mr-2 h-4 w-4" />
+                    AI Support
                 </Button>
               </CardContent>
             </Card>
@@ -339,12 +344,13 @@ export function KwezaPowerDashboard({ children }: { children: React.ReactNode })
                   <CardHeader>
                     <CardTitle>Need Help?</CardTitle>
                     <CardDescription>
-                     Contact support for any issues with the dispatch system.
+                     Contact our AI assistant for support with the dispatch system.
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
-                    <Button size="sm" className="w-full">
-                      Contact Support
+                    <Button size="sm" className="w-full" onClick={() => setIsSupportDialogOpen(true)}>
+                        <MessageSquare className="mr-2 h-4 w-4" />
+                        AI Support
                     </Button>
                   </CardContent>
                 </Card>
@@ -421,7 +427,7 @@ export function KwezaPowerDashboard({ children }: { children: React.ReactNode })
         </main>
       </div>
     </div>
+    <SupportDialog isOpen={isSupportDialogOpen} onClose={() => setIsSupportDialogOpen(false)} />
+    </>
   );
 }
-
-    

@@ -4,3 +4,4 @@ config();
 
 import '@/ai/flows/analyze-theft-report.ts';
 import '@/ai/flows/electricity-theft-detection.ts';
+import '@/ai/flows/support-assistant.ts';
