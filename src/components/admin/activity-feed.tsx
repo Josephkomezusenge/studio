@@ -31,7 +31,12 @@ function getActivityIcon(action: string) {
     return <Bell className="h-4 w-4 text-gray-500" />;
 }
 
-export function ActivityFeed() {
+interface ActivityFeedProps {
+    title: string;
+    description: string;
+}
+
+export function ActivityFeed({ title, description }: ActivityFeedProps) {
     const [activities, setActivities] = useState<Activity[]>([]);
     const [loading, setLoading] = useState(true);
     const { toast } = useToast();
@@ -94,9 +99,9 @@ export function ActivityFeed() {
         <Card>
             <CardHeader>
                 <CardTitle className="text-primary flex items-center gap-2">
-                    <Bell /> Activity Feed
+                    <Bell /> {title}
                 </CardTitle>
-                <CardDescription>A real-time log of all system activities.</CardDescription>
+                <CardDescription>{description}</CardDescription>
             </CardHeader>
             <CardContent>
                 {loading ? (

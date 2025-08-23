@@ -31,6 +31,10 @@ const translations = {
         allConsumers: 'All Consumers',
         consumersDescription: 'View a list of all registered consumers, inspect their details, and manage their accounts.',
         viewConsumers: 'View Consumers',
+        monthlySignupsTitle: 'Monthly Consumer Registrations',
+        monthlySignupsDescription: 'Number of new consumers who signed up each month.',
+        activityFeedTitle: 'Activity Feed',
+        activityFeedDescription: 'A real-time log of all system activities.',
     },
     fr: {
         title: 'Tableau de Bord Administrateur',
@@ -48,6 +52,10 @@ const translations = {
         allConsumers: 'Tous les Consommateurs',
         consumersDescription: 'Consultez la liste de tous les consommateurs enregistrés, inspectez leurs détails et gérez leurs comptes.',
         viewConsumers: 'Voir les Consommateurs',
+        monthlySignupsTitle: 'Inscriptions Mensuelles de Consommateurs',
+        monthlySignupsDescription: 'Nombre de nouveaux consommateurs qui se sont inscrits chaque mois.',
+        activityFeedTitle: 'Fil d\'Activité',
+        activityFeedDescription: 'Un journal en temps réel de toutes les activités du système.',
     },
     rw: {
         title: 'Admin Dashboard',
@@ -65,6 +73,10 @@ const translations = {
         allConsumers: 'Abaguzi bose',
         consumersDescription: 'Reba urutonde rwabaguzi bose biyandikishije, ugenzure amakuru yabo, kandi ucunge konti zabo.',
         viewConsumers: 'Reba Abaguzi',
+        monthlySignupsTitle: 'Iyandikishwa ry\'Abaguzi buri Kwezi',
+        monthlySignupsDescription: 'Umubare w\'abaguzi bashya biyandikishije buri kwezi.',
+        activityFeedTitle: 'Ibikorwa Byose',
+        activityFeedDescription: 'Uruhererekane rw\'ibikorwa byose bya sisitemu mu gihe nyacyo.',
     },
 };
 
@@ -203,10 +215,10 @@ export default function AdminPage() {
             </div>
             
              <div className="grid grid-cols-1 gap-6">
-               <MonthlySignupsChart />
+               <MonthlySignupsChart title={t.monthlySignupsTitle} description={t.monthlySignupsDescription} />
             </div>
             <div>
-                <ActivityFeed />
+                <ActivityFeed title={t.activityFeedTitle} description={t.activityFeedDescription} />
             </div>
         </div>
     </KwezaPowerDashboard>

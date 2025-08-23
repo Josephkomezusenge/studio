@@ -16,7 +16,12 @@ const chartConfig = {
   },
 }
 
-export function MonthlySignupsChart() {
+interface MonthlySignupsChartProps {
+    title: string;
+    description: string;
+}
+
+export function MonthlySignupsChart({ title, description }: MonthlySignupsChartProps) {
     const [chartData, setChartData] = useState<{ month: string; count: number }[]>([]);
     const [loading, setLoading] = useState(true);
 
@@ -54,8 +59,8 @@ export function MonthlySignupsChart() {
         return (
              <Card>
                 <CardHeader>
-                    <CardTitle>Monthly Consumer Registrations</CardTitle>
-                    <CardDescription>Number of new consumers who signed up each month.</CardDescription>
+                    <CardTitle>{title}</CardTitle>
+                    <CardDescription>{description}</CardDescription>
                 </CardHeader>
                 <CardContent>
                    <div className="flex flex-col space-y-4">
@@ -69,8 +74,8 @@ export function MonthlySignupsChart() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Monthly Consumer Registrations</CardTitle>
-        <CardDescription>Number of new consumers who signed up each month.</CardDescription>
+        <CardTitle>{title}</CardTitle>
+        <CardDescription>{description}</CardDescription>
       </CardHeader>
       <CardContent>
         <ChartContainer config={chartConfig} className="min-h-[250px] w-full">
