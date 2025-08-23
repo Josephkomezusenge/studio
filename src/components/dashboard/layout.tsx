@@ -20,6 +20,8 @@ import {
   MapPin,
   BookOpen,
   FileText,
+  UserCog,
+  Wrench,
 } from 'lucide-react';
 import {
   Card,
@@ -105,7 +107,6 @@ export function KwezaPowerDashboard({ children }: { children: React.ReactNode })
     }
   }, [userRole]);
   
-
   const navLinks = [
     { href: "/", icon: Home, label: "Dashboard", roles: ['dispatch', 'admin'] },
     { 
@@ -123,15 +124,32 @@ export function KwezaPowerDashboard({ children }: { children: React.ReactNode })
     },
     { href: "/consumers", icon: Users, label: "Consumers", roles: ['dispatch', 'admin'] },
     { href: "/analytics", icon: LineChart, label: "Analytics", roles: ['dispatch', 'admin'] },
-    { href: "/admin", icon: Settings, label: "Admin", roles: ['admin'] },
+    { 
+      label: "Admin",
+      icon: Settings,
+      href: "/admin",
+      roles: ['admin'],
+      subLinks: [
+        { href: "/admin", label: "Overview" },
+        { href: "/admin/dispatch", label: "Dispatch List", icon: UserCog },
+        { href: "/admin/technicians", label: "Technician List", icon: Wrench },
+      ]
+    },
   ].filter(link => link.roles.includes(userRole));
   
   const isAlertsRouteActive = pathname.startsWith('/alerts');
+  const isAdminRouteActive = pathname.startsWith('/admin');
 
   const handleLogout = () => {
     localStorage.removeItem('user');
     router.push('/login');
   };
+
+  const getActiveAccordion = () => {
+    if (isAlertsRouteActive) return "Theft Alerts";
+    if (isAdminRouteActive) return "Admin";
+    return "";
+  }
 
   return (
     <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
@@ -144,13 +162,13 @@ export function KwezaPowerDashboard({ children }: { children: React.ReactNode })
             </Link>
           </div>
           <div className="flex-1 overflow-y-auto">
-             <Accordion type="single" collapsible defaultValue={isAlertsRouteActive ? "item-1" : ""} className="w-full">
+             <Accordion type="single" collapsible defaultValue={getActiveAccordion()} className="w-full">
               <nav className="grid items-start px-2 text-sm font-medium lg:px-4">
-                {navLinks.map((link, index) => 
+                {navLinks.map((link) => 
                   link.subLinks ? (
-                     <AccordionItem value={`item-${index}`} key={link.label} className="border-b-0">
+                     <AccordionItem value={link.label} key={link.label} className="border-b-0">
                         <AccordionTrigger className={cn("flex items-center gap-3 rounded-lg px-3 py-2 transition-all hover:text-primary hover:no-underline",
-                           isAlertsRouteActive ? "text-primary" : "text-muted-foreground"
+                           pathname.startsWith(link.href) ? "text-primary" : "text-muted-foreground"
                         )}>
                           <div className="flex items-center gap-3">
                             <link.icon className="h-4 w-4" />
@@ -167,6 +185,7 @@ export function KwezaPowerDashboard({ children }: { children: React.ReactNode })
                                   pathname === subLink.href ? "bg-muted text-primary" : "text-muted-foreground"
                                 )}
                               >
+                                {subLink.icon && <subLink.icon className="h-4 w-4" />}
                                 {subLink.label}
                                 {subLink.badge !== undefined && (
                                   <Badge className="ml-auto flex h-6 w-6 shrink-0 items-center justify-center rounded-full">
@@ -266,11 +285,11 @@ export function KwezaPowerDashboard({ children }: { children: React.ReactNode })
                 </Link>
                 {navLinks.map((link) => 
                   link.subLinks ? (
-                    <Accordion type="single" collapsible key={link.label} className="w-full" defaultValue={isAlertsRouteActive ? "item-1" : ""}>
-                      <AccordionItem value="item-1" className="border-b-0">
+                    <Accordion type="single" collapsible key={link.label} className="w-full" defaultValue={getActiveAccordion()}>
+                      <AccordionItem value={link.label} className="border-b-0">
                         <AccordionTrigger className="hover:no-underline">
                            <span className={cn("mx-[-0.65rem] flex items-center gap-4 rounded-xl py-2",
-                              isAlertsRouteActive ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+                              pathname.startsWith(link.href) ? "text-foreground" : "text-muted-foreground hover:text-foreground"
                             )}>
                               <link.icon className="h-5 w-5" />
                               {link.label}
@@ -286,6 +305,7 @@ export function KwezaPowerDashboard({ children }: { children: React.ReactNode })
                                   pathname === subLink.href ? "text-primary" : "text-muted-foreground"
                                 )}
                               >
+                                {subLink.icon && <subLink.icon className="h-4 w-4" />}
                                 {subLink.label}
                                 {subLink.badge !== undefined && (
                                   <Badge className="ml-auto flex h-6 w-6 shrink-0 items-center justify-center rounded-full">
