@@ -12,7 +12,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Badge } from "../ui/badge";
 import { Skeleton } from "../ui/skeleton";
 import { Avatar, AvatarFallback } from "../ui/avatar";
-import { User, MapPin, Gauge, ShieldCheck, Wallet, Edit, Trash2 } from "lucide-react";
+import { User, MapPin, Gauge, ShieldCheck, Wallet, Edit, Trash2, Phone } from "lucide-react";
 import { Separator } from "../ui/separator";
 import { BillingHistory } from "../profile/billing-history";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../ui/dialog";
@@ -37,7 +37,7 @@ export function ConsumerDetails({ consumerId }: ConsumerDetailsProps) {
     const [loading, setLoading] = useState(true);
     const [isFormOpen, setIsFormOpen] = useState(false);
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
-    const [formData, setFormData] = useState({ username: '', location: '' });
+    const [formData, setFormData] = useState({ username: '', location: '', phoneNumber: '' });
     const { toast } = useToast();
     const router = useRouter();
 
@@ -50,7 +50,7 @@ export function ConsumerDetails({ consumerId }: ConsumerDetailsProps) {
 
         if (consumerData) {
             setConsumer(consumerData);
-            setFormData({ username: consumerData.name, location: consumerData.location });
+            setFormData({ username: consumerData.name, location: consumerData.location, phoneNumber: consumerData.phoneNumber || '' });
         } else {
             toast({ title: "Error", description: "Consumer not found.", variant: 'destructive' });
             router.push('/consumers');
@@ -66,7 +66,7 @@ export function ConsumerDetails({ consumerId }: ConsumerDetailsProps) {
 
     const handleFormOpen = () => {
         if (!consumer) return;
-        setFormData({ username: consumer.name, location: consumer.location });
+        setFormData({ username: consumer.name, location: consumer.location, phoneNumber: consumer.phoneNumber || '' });
         setIsFormOpen(true);
     };
 
@@ -78,8 +78,8 @@ export function ConsumerDetails({ consumerId }: ConsumerDetailsProps) {
         e.preventDefault();
         if (!consumer) return;
 
-        await updateConsumer(consumer.id, { ...formData, phoneNumber: consumer.incidents.length > 0 ? "N/A" : "" }); // Assuming phone number is not edited here
-        setConsumer({ ...consumer, name: formData.username, location: formData.location });
+        await updateConsumer(consumer.id, formData);
+        setConsumer({ ...consumer, name: formData.username, location: formData.location, phoneNumber: formData.phoneNumber });
         toast({ title: "Consumer Updated", description: "The consumer's details have been updated." });
         handleFormClose();
     };
@@ -128,6 +128,8 @@ export function ConsumerDetails({ consumerId }: ConsumerDetailsProps) {
                         <CardContent className="space-y-4 text-sm">
                             <div className="flex items-center gap-3"><MapPin size={16}/> {consumer.location}</div>
                             <Separator />
+                            <div className="flex items-center gap-3"><Phone size={16}/> {consumer.phoneNumber || 'N/A'}</div>
+                            <Separator />
                             <div className="flex items-center gap-3"><Gauge size={16}/> <strong>Meter ID:</strong> {consumer.id}</div>
                             <Separator />
                             <div className="flex items-center gap-3"><Wallet size={16}/> <strong>Balance:</strong> {consumer.balance.toFixed(2)} kWh</div>
@@ -159,6 +161,10 @@ export function ConsumerDetails({ consumerId }: ConsumerDetailsProps) {
                          <div className="space-y-2">
                             <Label htmlFor="location">Location</Label>
                             <Input id="location" value={formData.location} onChange={(e) => setFormData({...formData, location: e.target.value})} />
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="phoneNumber">Phone Number</Label>
+                            <Input id="phoneNumber" value={formData.phoneNumber} onChange={(e) => setFormData({...formData, phoneNumber: e.target.value})} />
                         </div>
                         <DialogFooter>
                             <Button type="button" variant="outline" onClick={handleFormClose}>Cancel</Button>

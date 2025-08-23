@@ -37,6 +37,7 @@ export interface Consumer {
   incidents: Incident[];
   status: 'Active' | 'Inactive' | 'Alert';
   balance: number;
+  phoneNumber?: string;
 }
 
 export interface DashboardStats {
@@ -102,6 +103,7 @@ let consumers: Consumer[] = [
         normalConsumptionPattern: [5, 5, 2, 6, 7, 5, 5],
         status: "Active",
         balance: 45.7,
+        phoneNumber: "0788111222",
         incidents: [
             {
                 id: "CASE-87654",
@@ -122,6 +124,7 @@ let consumers: Consumer[] = [
         normalConsumptionPattern: [10, 10, 15, 15, 10, 15, 15],
         status: "Active",
         balance: 120.1,
+        phoneNumber: "0788222333",
         incidents: [
             {
                 id: "CASE-87653",
@@ -151,6 +154,7 @@ let consumers: Consumer[] = [
         normalConsumptionPattern: [5, 3, 2, 2, 3, 5, 5],
         status: "Active",
         balance: 8.2,
+        phoneNumber: "0788333444",
         incidents: [
              {
                 id: "CASE-87652",
@@ -175,6 +179,7 @@ let consumers: Consumer[] = [
         normalConsumptionPattern: [10, 10, 5, 5, 10, 10, 10],
         status: "Active",
         balance: 75.0,
+        phoneNumber: "0788444555",
         incidents: [
             {
                 id: "CASE-87651",
@@ -204,6 +209,7 @@ let consumers: Consumer[] = [
         normalConsumptionPattern: [5, 5, 2, 3, 5, 5, 5],
         status: "Active",
         balance: 15.5,
+        phoneNumber: "0788555666",
         incidents: [
              {
                 id: "CASE-87650",
@@ -247,6 +253,7 @@ export async function getConsumers(): Promise<Consumer[]> {
                 id: data.meterId || doc.id,
                 name: data.username || 'N/A',
                 location: data.location || 'N/A',
+                phoneNumber: data.phoneNumber || 'N/A',
                 gpsData: 'N/A', // Placeholder
                 meterReadings: [], // Placeholder
                 normalConsumptionPattern: [], // Placeholder
@@ -285,43 +292,33 @@ export async function getConsumerById(id: string): Promise<Consumer | null> {
 
     // If not in mock, check Firestore
     try {
-        const docRef = doc(db, "consumers", id);
-        const docSnap = await getDoc(docRef);
+        let docRef = doc(db, "consumers", id);
+        let docSnap = await getDoc(docRef);
 
-        if (docSnap.exists()) {
-            const data = docSnap.data();
-            return {
-                id: docSnap.id,
-                name: data.username,
-                location: data.location,
-                balance: Math.floor(Math.random() * 200),
-                status: 'Active',
-                gpsData: 'N/A',
-                meterReadings: [],
-                normalConsumptionPattern: [],
-                incidents: [],
-            };
-        } else {
-            // Check if the ID matches a meterId in Firestore as a fallback
+        if (!docSnap.exists()) {
              const q = query(collection(db, "consumers"), where("meterId", "==", id));
              const querySnapshot = await getDocs(q);
              if(!querySnapshot.empty) {
-                const docSnap = querySnapshot.docs[0];
-                 const data = docSnap.data();
-                 return {
-                    id: docSnap.id,
-                    name: data.username,
-                    location: data.location,
-                    balance: Math.floor(Math.random() * 200),
-                    status: 'Active',
-                    gpsData: 'N/A',
-                    meterReadings: [],
-                    normalConsumptionPattern: [],
-                    incidents: [],
-                };
+                docSnap = querySnapshot.docs[0];
+             } else {
+                return null;
              }
-            return null;
         }
+       
+        const data = docSnap.data();
+        return {
+            id: docSnap.id,
+            name: data.username,
+            location: data.location,
+            phoneNumber: data.phoneNumber,
+            balance: Math.floor(Math.random() * 200),
+            status: 'Active',
+            gpsData: 'N/A',
+            meterReadings: [],
+            normalConsumptionPattern: [],
+            incidents: [],
+        };
+        
     } catch (error) {
         console.error("Error fetching consumer from Firestore:", error);
         return null;
@@ -624,7 +621,7 @@ export async function updateConsumer(consumerId: string, updates: { username: st
 
     if (consumerInMock) {
         // This is a seeded consumer, update the mock array
-        consumers = consumers.map(c => c.id === consumerId ? { ...c, name: updates.username, location: updates.location } : c);
+        consumers = consumers.map(c => c.id === consumerId ? { ...c, name: updates.username, location: updates.location, phoneNumber: updates.phoneNumber } : c);
     } else {
         // This is a Firestore consumer, update the database
         const consumerRef = doc(db, "consumers", consumerId);
