@@ -7,27 +7,40 @@ import { KwezaPowerDashboard } from '@/components/dashboard/layout';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, UserCog, Wrench, Users } from 'lucide-react';
+import { ArrowRight, UserCog, Wrench, Users, ShieldAlert, Package, Banknote } from 'lucide-react';
 import Link from 'next/link';
 import { ActivityFeed } from '@/components/admin/activity-feed';
 import { MonthlySignupsChart } from '@/components/analytics/monthly-signups';
+import type { DashboardStats } from '@/services/consumer-data';
+import { StatCard } from '@/components/admin/stat-card';
 
 export default function AdminPage() {
   const router = useRouter();
   const [isAuthorized, setIsAuthorized] = useState(false);
+  const [stats, setStats] = useState<DashboardStats | null>(null);
+  const [loading, setLoading] = useState(true);
   
   useEffect(() => {
-    const userString = localStorage.getItem('user');
-    if (!userString) {
-      router.replace('/login');
-      return;
+    async function fetchData() {
+        const userString = localStorage.getItem('user');
+        if (!userString) {
+          router.replace('/login');
+          return;
+        }
+        const user = JSON.parse(userString);
+        if(user.role !== 'admin'){
+            router.replace('/login');
+        } else {
+            setIsAuthorized(true);
+        }
+        
+        setLoading(true);
+        const response = await fetch('/api/stats');
+        const data = await response.json();
+        setStats(data);
+        setLoading(false);
     }
-    const user = JSON.parse(userString);
-    if(user.role !== 'admin'){
-        router.replace('/login');
-    } else {
-        setIsAuthorized(true);
-    }
+    fetchData();
   }, [router]);
 
   if (!isAuthorized) {
@@ -53,6 +66,37 @@ export default function AdminPage() {
             <p className="text-muted-foreground">
                 This is the central hub for managing your application, users, and system activities.
             </p>
+            
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+                <StatCard 
+                    title="Total Consumers"
+                    value={stats?.totalConsumers.value.toLocaleString() ?? ''}
+                    change={stats?.totalConsumers.change ?? ''}
+                    icon={<Users className="h-4 w-4 text-muted-foreground" />}
+                    loading={loading}
+                />
+                <StatCard 
+                    title="Theft Alerts"
+                    value={stats?.theftAlerts.value.toString() ?? ''}
+                    change={stats?.theftAlerts.change ?? ''}
+                    icon={<ShieldAlert className="h-4 w-4 text-muted-foreground" />}
+                    loading={loading}
+                />
+                <StatCard 
+                    title="Energy Distributed"
+                    value={stats?.energyDistributed.value ?? ''}
+                    change={stats?.energyDistributed.change ?? ''}
+                    icon={<Package className="h-4 w-4 text-muted-foreground" />}
+                    loading={loading}
+                />
+                <StatCard 
+                    title="Potential Revenue Loss"
+                    value={`RWF ${stats?.potentialRevenueLoss.value.toLocaleString() ?? ''}`}
+                    change={stats?.potentialRevenueLoss.change ?? ''}
+                    icon={<Banknote className="h-4 w-4 text-muted-foreground" />}
+                    loading={loading}
+                />
+            </div>
 
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
                  <Card>
