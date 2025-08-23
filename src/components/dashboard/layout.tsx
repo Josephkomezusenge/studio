@@ -70,12 +70,14 @@ export function KwezaPowerDashboard({ children }: { children: React.ReactNode })
   });
   const [notifications, setNotifications] = useState<Incident[]>([]);
   const [userRole, setUserRole] = useState('');
+  const [username, setUsername] = useState('User');
 
    useEffect(() => {
     const userString = localStorage.getItem('user');
     if (userString) {
         const user = JSON.parse(userString);
         setUserRole(user.role);
+        setUsername(user.username);
     }
   }, []);
 
@@ -108,7 +110,7 @@ export function KwezaPowerDashboard({ children }: { children: React.ReactNode })
   }, [userRole]);
   
   const navLinks = [
-    { href: "/", icon: Home, label: "Dashboard", roles: ['dispatch', 'admin'] },
+    { href: userRole === 'admin' ? "/admin" : "/", icon: Home, label: "Dashboard", roles: ['dispatch', 'admin'] },
     { 
       label: "Theft Alerts",
       icon: ShieldAlert,
@@ -202,7 +204,7 @@ export function KwezaPowerDashboard({ children }: { children: React.ReactNode })
                       key={link.label}
                       href={link.href}
                       className={cn("flex items-center gap-3 rounded-lg px-3 py-2 transition-all hover:text-primary",
-                        pathname === link.href ? "bg-muted text-primary" : "text-muted-foreground"
+                        (pathname === link.href || (link.href === '/admin' && pathname === '/')) && userRole === 'admin' ? "bg-muted text-primary" : "text-muted-foreground"
                       )}
                     >
                       <link.icon className="h-4 w-4" />
@@ -398,13 +400,13 @@ export function KwezaPowerDashboard({ children }: { children: React.ReactNode })
               <Button variant="secondary" size="icon" className="rounded-full">
                 <Avatar className="h-8 w-8">
                   <AvatarImage src="https://i.pravatar.cc/150?u=a042581f4e29026704d" data-ai-hint="profile person" />
-                  <AvatarFallback>RD</AvatarFallback>
+                  <AvatarFallback>{username.charAt(0).toUpperCase()}</AvatarFallback>
                 </Avatar>
                 <span className="sr-only">Toggle user menu</span>
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuLabel>REG Dispatch</DropdownMenuLabel>
+              <DropdownMenuLabel>{username}</DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem onSelect={() => router.push('/profile')}>Profile</DropdownMenuItem>
               <DropdownMenuItem>Settings</DropdownMenuItem>
@@ -421,3 +423,5 @@ export function KwezaPowerDashboard({ children }: { children: React.ReactNode })
     </div>
   );
 }
+
+    

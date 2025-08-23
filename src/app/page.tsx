@@ -18,7 +18,9 @@ export default function Home() {
       return;
     }
     const user = JSON.parse(userString);
-    if(user.role !== 'dispatch'){
+    if(user.role === 'admin') {
+      router.replace('/admin');
+    } else if(user.role !== 'dispatch'){
         router.replace('/login');
     } else {
       setIsAuthorized(true);
@@ -45,3 +47,5 @@ export default function Home() {
     </KwezaPowerDashboard>
   );
 }
+
+    
