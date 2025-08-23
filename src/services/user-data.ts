@@ -29,6 +29,7 @@ let users: User[] = [
 ];
 
 let activities: Activity[] = [
+    { id: 'act_001', user: 'admin23', action: 'Assigned Technician', details: 'Assigned tech_john to CASE-87654', timestamp: '2024-07-25 10:05 AM' },
     { id: 'act_002', user: 'dispatch@123', action: 'Updated Status', details: 'Changed CASE-87651 to "To be rechecked"', timestamp: '2024-07-25 09:45 AM' },
     { id: 'act_003', user: 'tech_john', action: 'User Login', timestamp: '2024-07-24 08:00 PM' },
     { id: 'act_004', user: 'dispatch@123', action: 'Viewed Report', details: 'Viewed details for CASE-87650', timestamp: '2024-07-24 04:30 PM'},
@@ -52,6 +53,13 @@ export async function getRecentActivities(): Promise<Activity[]> {
     await mockDelay(600);
     return Promise.resolve(activities.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()));
 }
+
+export async function getActivitiesByUser(username: string): Promise<Activity[]> {
+    await mockDelay(400);
+    const userActivities = activities.filter(act => act.user === username);
+    return Promise.resolve(userActivities.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()));
+}
+
 
 export async function getUsers(): Promise<Omit<User, 'password'>[]> {
     await mockDelay(500);

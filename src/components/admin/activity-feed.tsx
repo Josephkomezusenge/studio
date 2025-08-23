@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import { getRecentActivities, Activity } from "@/services/user-data";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
 import { Bell, UserCheck, Trash2, LogIn, FileText, CheckCircle } from "lucide-react";
-import { Avatar, AvatarFallback } from "../ui/avatar";
 import { Badge } from "../ui/badge";
 
 function getActivityIcon(action: string) {
@@ -50,7 +49,8 @@ export function ActivityFeed() {
                                     {getActivityIcon(activity.action)}
                                 </div>
                                 <div className="flex-grow">
-                                    <div className="font-medium text-sm">{activity.user}
+                                    <div className="font-medium text-sm">
+                                        {activity.user}
                                      <Badge variant="secondary" className="ml-2">{activity.action}</Badge>
                                     </div>
                                     {activity.details && <p className="text-xs text-muted-foreground">{activity.details}</p>}

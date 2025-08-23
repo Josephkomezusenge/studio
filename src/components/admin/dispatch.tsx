@@ -2,10 +2,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { User, getUsers, addUser, updateUser, deleteUser, addActivity } from "@/services/user-data";
+import { User, getUsers, addUser, updateUser, deleteUser, addActivity, Activity, getActivitiesByUser } from "@/services/user-data";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
 import { Button } from "../ui/button";
-import { MoreHorizontal, UserPlus, Trash, Edit, UserCog, Shield, User as UserIcon } from "lucide-react";
+import { MoreHorizontal, UserPlus, Trash, Edit, UserCog, Shield, User as UserIcon, Activity as ActivityIcon, Bell, UserCheck, LogIn, FileText, CheckCircle } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "../ui/dropdown-menu";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../ui/dialog";
 import { Input } from "../ui/input";
@@ -27,10 +27,23 @@ import {
 import { Skeleton } from "../ui/skeleton";
 import { Avatar, AvatarFallback } from "../ui/avatar";
 
+function getActivityIcon(action: string) {
+    if (action.includes('Assigned')) return <UserCheck className="h-4 w-4 text-blue-500" />;
+    if (action.includes('Deleted')) return <Trash className="h-4 w-4 text-red-500" />;
+    if (action.includes('Login')) return <LogIn className="h-4 w-4 text-green-500" />;
+    if (action.includes('Resolved')) return <CheckCircle className="h-4 w-4 text-green-500" />;
+    if (action.includes('Viewed')) return <FileText className="h-4 w-4 text-gray-500" />;
+    return <Bell className="h-4 w-4 text-gray-500" />;
+}
+
 export function DispatchManagement() {
     const [users, setUsers] = useState<User[]>([]);
     const [loading, setLoading] = useState(true);
     const [isFormOpen, setIsFormOpen] = useState(false);
+    const [isActivityLogOpen, setIsActivityLogOpen] = useState(false);
+    const [selectedUserForActivity, setSelectedUserForActivity] = useState<User | null>(null);
+    const [userActivities, setUserActivities] = useState<Activity[]>([]);
+    const [activityLoading, setActivityLoading] = useState(false);
     const [editingUser, setEditingUser] = useState<User | null>(null);
     const [formData, setFormData] = useState({ id: '', username: '', password: '', role: 'dispatch' as 'dispatch' | 'admin', status: 'active' as 'active' | 'inactive' });
     const { toast } = useToast();
@@ -65,6 +78,21 @@ export function DispatchManagement() {
         setEditingUser(null);
         setFormData({ id: '', username: '', password: '', role: 'dispatch', status: 'active' });
     };
+    
+    const handleActivityLogOpen = async (user: User) => {
+        setSelectedUserForActivity(user);
+        setIsActivityLogOpen(true);
+        setActivityLoading(true);
+        const activities = await getActivitiesByUser(user.username);
+        setUserActivities(activities);
+        setActivityLoading(false);
+    }
+    
+    const handleActivityLogClose = () => {
+        setIsActivityLogOpen(false);
+        setSelectedUserForActivity(null);
+        setUserActivities([]);
+    }
 
     const handleFormChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target;
@@ -180,6 +208,10 @@ export function DispatchManagement() {
                                                     <Edit className="mr-2 h-4 w-4" />
                                                     Edit User
                                                 </DropdownMenuItem>
+                                                 <DropdownMenuItem onSelect={() => handleActivityLogOpen(user)}>
+                                                    <ActivityIcon className="mr-2 h-4 w-4" />
+                                                    View Activity
+                                                </DropdownMenuItem>
                                                 <AlertDialog>
                                                     <AlertDialogTrigger asChild>
                                                         <Button variant="ghost" className="w-full justify-start text-red-500 hover:text-red-500 px-2 py-1.5 text-sm h-auto relative flex cursor-default select-none items-center rounded-sm outline-none transition-colors focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50">
@@ -268,6 +300,47 @@ export function DispatchManagement() {
                                 <Button type="submit">{editingUser ? 'Save Changes' : 'Create User'}</Button>
                             </DialogFooter>
                         </form>
+                    </DialogContent>
+                </Dialog>
+                
+                <Dialog open={isActivityLogOpen} onOpenChange={handleActivityLogClose}>
+                    <DialogContent className="max-w-2xl">
+                        <DialogHeader>
+                            <DialogTitle>Activity Log for {selectedUserForActivity?.username}</DialogTitle>
+                            <DialogDescription>
+                                Recent actions performed by this user.
+                            </DialogDescription>
+                        </DialogHeader>
+                        <div className="max-h-[60vh] overflow-y-auto pr-4">
+                            {activityLoading ? (
+                                <p>Loading activities...</p>
+                            ) : (
+                                <ul className="space-y-4">
+                                    {userActivities.length > 0 ? (
+                                        userActivities.map(activity => (
+                                            <li key={activity.id} className="flex items-start gap-4">
+                                                <div className="flex-shrink-0 mt-1">
+                                                    {getActivityIcon(activity.action)}
+                                                </div>
+                                                <div className="flex-grow">
+                                                    <div>
+                                                        <span className="font-medium text-sm">{activity.user}</span>
+                                                        <Badge variant="secondary" className="ml-2">{activity.action}</Badge>
+                                                    </div>
+                                                    {activity.details && <p className="text-xs text-muted-foreground">{activity.details}</p>}
+                                                    <p className="text-xs text-muted-foreground">{activity.timestamp}</p>
+                                                </div>
+                                            </li>
+                                        ))
+                                    ) : (
+                                      <p className="text-sm text-muted-foreground text-center py-8">No activities found for this user.</p>
+                                    )}
+                                </ul>
+                            )}
+                        </div>
+                         <DialogFooter>
+                            <Button type="button" variant="outline" onClick={handleActivityLogClose}>Close</Button>
+                        </DialogFooter>
                     </DialogContent>
                 </Dialog>
             </CardContent>
