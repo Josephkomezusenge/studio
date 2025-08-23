@@ -185,7 +185,7 @@ export function DispatchManagement() {
                                 <CardHeader className="flex-row items-start justify-between gap-4">
                                      <div className="flex items-center gap-4">
                                         <Avatar>
-                                            <AvatarFallback>{user.username.charAt(0).toUpperCase()}</AvatarFallback>
+                                            <AvatarFallback><UserIcon /></AvatarFallback>
                                         </Avatar>
                                         <div className="grid gap-1">
                                             <CardTitle>{user.username}</CardTitle>
