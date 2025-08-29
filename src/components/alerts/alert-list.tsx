@@ -44,19 +44,12 @@ export function AlertList({ defaultTab = 'all' }: AlertListProps) {
 
   useEffect(() => {
     const filterByStatus = (incidents: Incident[]) => {
-        const statusMap = {
-          'all': 'All',
-          'pending': 'Pending',
-          'in-progress': 'In Progress',
-          'resolved': 'Resolved',
-          'rechecked': 'To be rechecked'
-        }
-        const mappedStatus = statusMap[activeTab];
-        if (mappedStatus === 'All') return incidents;
-        if (mappedStatus === 'Resolved') return incidents.filter(incident => incident.status === 'Resolved');
-        if (mappedStatus === 'In Progress') return incidents.filter(incident => (incident.status === 'In Progress' || incident.status.startsWith('Technician Assigned')) && incident.status !== 'Resolved');
-        if (mappedStatus === 'To be rechecked') return incidents.filter(incident => incident.status === 'To be rechecked');
-        return incidents.filter(incident => incident.status === mappedStatus);
+        if (activeTab === 'all') return incidents;
+        if (activeTab === 'pending') return incidents.filter(incident => incident.status === 'Pending');
+        if (activeTab === 'in-progress') return incidents.filter(incident => (incident.status === 'In Progress' || incident.status.startsWith('Technician Assigned')) && incident.status !== 'Resolved');
+        if (activeTab === 'resolved') return incidents.filter(incident => incident.status === 'Resolved');
+        if (activeTab === 'rechecked') return incidents.filter(incident => incident.status === 'To be rechecked');
+        return incidents;
     }
     
     let incidents = filterByStatus(allIncidents);
@@ -96,19 +89,12 @@ export function AlertList({ defaultTab = 'all' }: AlertListProps) {
   };
   
   const getCount = (status: 'all' | 'pending' | 'in-progress' | 'resolved' | 'rechecked') => {
-     const statusMap = {
-      'all': 'All',
-      'pending': 'Pending',
-      'in-progress': 'In Progress',
-      'resolved': 'Resolved',
-      'rechecked': 'To be rechecked'
-    }
-    const mappedStatus = statusMap[status]
-    if (mappedStatus === 'All') return allIncidents.length;
-    if (mappedStatus === 'Resolved') return allIncidents.filter(incident => incident.status === 'Resolved').length;
-    if (mappedStatus === 'In Progress') return allIncidents.filter(incident => (incident.status === 'In Progress' || incident.status.startsWith('Technician Assigned')) && incident.status !== 'Resolved').length;
-    if (mappedStatus === 'To be rechecked') return allIncidents.filter(incident => incident.status === 'To be rechecked').length;
-    return allIncidents.filter(incident => incident.status === mappedStatus).length;
+    if (status === 'all') return allIncidents.length;
+    if (status === 'pending') return allIncidents.filter(incident => incident.status === 'Pending').length;
+    if (status === 'in-progress') return allIncidents.filter(incident => (incident.status === 'In Progress' || incident.status.startsWith('Technician Assigned')) && incident.status !== 'Resolved').length;
+    if (status === 'resolved') return allIncidents.filter(incident => incident.status === 'Resolved').length;
+    if (status === 'rechecked') return allIncidents.filter(incident => incident.status === 'To be rechecked').length;
+    return 0;
   }
 
   const isOverdue = (incident: Incident) => {
