@@ -82,7 +82,7 @@ export function AssignedIncidents({ technicianName, language = 'en' }: AssignedI
   useEffect(() => {
     let incidents = allIncidents;
     if (activeTab === 'open') {
-        incidents = allIncidents.filter(incident => incident.status !== 'Resolved');
+        incidents = allIncidents.filter(incident => incident.status !== 'Resolved' || incident.status === 'In Progress');
     } else {
         incidents = allIncidents.filter(incident => incident.status === 'Resolved');
     }
