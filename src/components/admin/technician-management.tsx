@@ -6,7 +6,7 @@ import { Technician, getTechnicians, addTechnician, updateTechnician, deleteTech
 import { addActivity } from "@/services/user-data";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
 import { Button } from "../ui/button";
-import { MoreHorizontal, UserPlus, Trash, Edit, Wrench, Shield, User as UserIcon, Phone, Mail } from "lucide-react";
+import { MoreHorizontal, UserPlus, Trash, Edit, Wrench, Shield, User as UserIcon, Phone, Mail, Eye, EyeOff } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "../ui/dropdown-menu";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../ui/dialog";
 import { Input } from "../ui/input";
@@ -45,6 +45,8 @@ export function TechnicianManagement() {
         password: '',
         confirmPassword: ''
     });
+    const [showPassword, setShowPassword] = useState(false);
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const { toast } = useToast();
     const [currentUser, setCurrentUser] = useState('');
     const [filters, setFilters] = useState({ name: '', status: 'all', specialization: 'all' });
@@ -380,11 +382,53 @@ export function TechnicianManagement() {
                                 </p>
                                 <div className="space-y-2">
                                     <Label htmlFor="password">Password</Label>
-                                    <Input id="password" name="password" type="password" placeholder="••••••••" value={formData.password} onChange={handleFormChange} required={!editingTechnician} />
+                                    <div className="relative">
+                                        <Input
+                                          id="password"
+                                          name="password"
+                                          type={showPassword ? "text" : "password"}
+                                          placeholder="••••••••"
+                                          value={formData.password}
+                                          onChange={handleFormChange}
+                                          required={!editingTechnician}
+                                        />
+                                        <button
+                                          type="button"
+                                          onClick={() => setShowPassword(!showPassword)}
+                                          className="absolute inset-y-0 right-0 flex items-center pr-3 text-muted-foreground hover:text-foreground"
+                                        >
+                                          {showPassword ? (
+                                            <EyeOff className="h-4 w-4" />
+                                          ) : (
+                                            <Eye className="h-4 w-4" />
+                                          )}
+                                        </button>
+                                    </div>
                                 </div>
                                 <div className="space-y-2">
                                     <Label htmlFor="confirmPassword">Confirm Password</Label>
-                                    <Input id="confirmPassword" name="confirmPassword" type="password" placeholder="••••••••" value={formData.confirmPassword} onChange={handleFormChange} required={!editingTechnician || !!formData.password} />
+                                     <div className="relative">
+                                        <Input
+                                          id="confirmPassword"
+                                          name="confirmPassword"
+                                          type={showConfirmPassword ? "text" : "password"}
+                                          placeholder="••••••••"
+                                          value={formData.confirmPassword}
+                                          onChange={handleFormChange}
+                                          required={!editingTechnician || !!formData.password}
+                                        />
+                                        <button
+                                          type="button"
+                                          onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                                          className="absolute inset-y-0 right-0 flex items-center pr-3 text-muted-foreground hover:text-foreground"
+                                        >
+                                          {showConfirmPassword ? (
+                                            <EyeOff className="h-4 w-4" />
+                                          ) : (
+                                            <Eye className="h-4 w-4" />
+                                          )}
+                                        </button>
+                                    </div>
                                 </div>
                                 <DialogFooter className="pt-4">
                                     <Button type="button" variant="outline" onClick={handleFormClose}>Cancel</Button>
@@ -398,5 +442,3 @@ export function TechnicianManagement() {
         </Card>
     );
 }
-
-    
