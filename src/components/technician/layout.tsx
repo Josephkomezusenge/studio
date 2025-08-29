@@ -49,7 +49,7 @@ const translations = {
         needHelp: "Need Help?",
         helpDescription: "Contact our AI assistant for support with any questions.",
         aiSupport: "AI Support",
-        myTickets: "My Tickets",
+        assignedAlerts: "Assigned Alerts",
         statistics: "Statistics",
         settings: "Settings",
         toggleNav: "Toggle navigation menu",
@@ -61,7 +61,7 @@ const translations = {
         needHelp: "Besoin d'aide ?",
         helpDescription: "Contactez notre assistant IA pour toute question.",
         aiSupport: "Support IA",
-        myTickets: "Mes Tickets",
+        assignedAlerts: "Alertes Assignées",
         statistics: "Statistiques",
         settings: "Paramètres",
         toggleNav: "Basculer le menu de navigation",
@@ -73,7 +73,7 @@ const translations = {
         needHelp: "Ukeneye ubufasha?",
         helpDescription: "Vugana n'umufasha wacu wa AI ku bibazo byose.",
         aiSupport: "Ubufasha bwa AI",
-        myTickets: "Amatike Yanjye",
+        assignedAlerts: "Impuruza Nahawe",
         statistics: "Sitatisitiki",
         settings: "Igenamiterere",
         toggleNav: "Hindura menu yo kugendagenda",
@@ -128,7 +128,7 @@ export function TechnicianDashboardLayout({ children, onLanguageChange }: Techni
   };
 
   const navLinks = [
-    { href: "/technician", icon: Home, label: t.myTickets},
+    { href: "/technician", icon: Home, label: t.assignedAlerts},
     { href: "/technician/statistics", icon: BarChart, label: t.statistics},
     { href: "/technician/settings", icon: Settings, label: t.settings},
   ];

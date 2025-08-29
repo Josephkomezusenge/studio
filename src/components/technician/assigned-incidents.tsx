@@ -13,7 +13,7 @@ import { format } from 'date-fns';
 
 const translations = {
     en: {
-        title: "My Assigned Tickets",
+        title: "Assigned Theft Alerts",
         description: "A list of all service tickets assigned to you.",
         openTickets: "Open Tickets",
         resolvedTickets: "Resolved Tickets",
@@ -26,7 +26,7 @@ const translations = {
         overdue: "Overdue",
     },
     fr: {
-        title: "Mes Tickets Assignés",
+        title: "Alertes de Vol Assignées",
         description: "Une liste de tous les tickets de service qui vous sont assignés.",
         openTickets: "Tickets Ouverts",
         resolvedTickets: "Tickets Résolus",
@@ -39,7 +39,7 @@ const translations = {
         overdue: "En Retard",
     },
     rw: {
-        title: "Amatike Nahawe",
+        title: "Impuruza z'Ubujura Nahawe",
         description: "Urutonde rw'amatike yose wahawe.",
         openTickets: "Amatike Afunguye",
         resolvedTickets: "Amatike Yakemuwe",
