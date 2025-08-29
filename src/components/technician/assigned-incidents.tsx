@@ -15,8 +15,8 @@ const translations = {
     en: {
         title: "Assigned Theft Alerts",
         description: "A list of all service tickets assigned to you.",
-        openTickets: "Open Tickets",
-        resolvedTickets: "Resolved Tickets",
+        openTickets: "Assigned Alerts",
+        resolvedTickets: "Resolved Alerts",
         caseId: "Case ID",
         assignedOn: "Assigned On",
         deadline: "Deadline",
@@ -28,8 +28,8 @@ const translations = {
     fr: {
         title: "Alertes de Vol Assignées",
         description: "Une liste de tous les tickets de service qui vous sont assignés.",
-        openTickets: "Tickets Ouverts",
-        resolvedTickets: "Tickets Résolus",
+        openTickets: "Alertes Assignées",
+        resolvedTickets: "Alertes Résolues",
         caseId: "ID du Cas",
         assignedOn: "Assigné le",
         deadline: "Date Limite",
@@ -41,8 +41,8 @@ const translations = {
     rw: {
         title: "Impuruza z'Ubujura Nahawe",
         description: "Urutonde rw'amatike yose wahawe.",
-        openTickets: "Amatike Afunguye",
-        resolvedTickets: "Amatike Yakemuwe",
+        openTickets: "Impuruza Nahawe",
+        resolvedTickets: "Impuruza Zakemuwe",
         caseId: "Nimero y'ikibazo",
         assignedOn: "Yahawe ku",
         deadline: "Itariki ntarengwa",
