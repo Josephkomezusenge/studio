@@ -6,7 +6,7 @@ import { Technician, getTechnicians, addTechnician, updateTechnician, deleteTech
 import { addActivity } from "@/services/user-data";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
 import { Button } from "../ui/button";
-import { MoreHorizontal, UserPlus, Trash, Edit, Wrench, Shield, User as UserIcon } from "lucide-react";
+import { MoreHorizontal, UserPlus, Trash, Edit, Wrench, Shield, User as UserIcon, Phone, Mail } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "../ui/dropdown-menu";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../ui/dialog";
 import { Input } from "../ui/input";
@@ -26,6 +26,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Skeleton } from "../ui/skeleton";
+import { Separator } from "../ui/separator";
 
 export function TechnicianManagement() {
     const [allTechnicians, setAllTechnicians] = useState<Technician[]>([]);
@@ -33,7 +34,16 @@ export function TechnicianManagement() {
     const [loading, setLoading] = useState(true);
     const [isFormOpen, setIsFormOpen] = useState(false);
     const [editingTechnician, setEditingTechnician] = useState<Technician | null>(null);
-    const [formData, setFormData] = useState({ id: '', name: '', specialization: 'General', status: 'active' as 'active' | 'inactive' });
+    const [formData, setFormData] = useState({ 
+        id: '', 
+        name: '', 
+        specialization: 'General' as Technician['specialization'], 
+        status: 'active' as 'active' | 'inactive',
+        email: '',
+        phoneNumber: '',
+        password: '',
+        confirmPassword: ''
+    });
     const { toast } = useToast();
     const [currentUser, setCurrentUser] = useState('');
     const [filters, setFilters] = useState({ name: '', status: 'all', specialization: 'all' });
@@ -72,12 +82,28 @@ export function TechnicianManagement() {
         setFilters(prev => ({...prev, [type]: value}));
     }
 
+    const resetFormData = () => {
+        setFormData({
+            id: '', name: '', specialization: 'General', status: 'active',
+            email: '', phoneNumber: '', password: '', confirmPassword: ''
+        });
+    }
+
     const handleFormOpen = (technician: Technician | null) => {
         setEditingTechnician(technician);
         if (technician) {
-            setFormData({ id: technician.id, name: technician.name, specialization: technician.specialization, status: technician.status });
+            setFormData({ 
+                id: technician.id, 
+                name: technician.name, 
+                specialization: technician.specialization, 
+                status: technician.status,
+                email: technician.email || '',
+                phoneNumber: technician.phoneNumber || '',
+                password: '',
+                confirmPassword: ''
+            });
         } else {
-            setFormData({ id: '', name: '', specialization: 'General', status: 'active' });
+            resetFormData();
         }
         setIsFormOpen(true);
     };
@@ -85,7 +111,7 @@ export function TechnicianManagement() {
     const handleFormClose = () => {
         setIsFormOpen(false);
         setEditingTechnician(null);
-        setFormData({ id: '', name: '', specialization: 'General', status: 'active' });
+        resetFormData();
     };
 
     const handleFormChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -94,14 +120,35 @@ export function TechnicianManagement() {
     };
 
     const handleSelectChange = (name: 'specialization' | 'status', value: string) => {
-        setFormData(prev => ({ ...prev, [name]: value }));
+        setFormData(prev => ({ ...prev, [name]: value as any }));
     };
 
     const handleFormSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+
+        if (formData.password && formData.password !== formData.confirmPassword) {
+            toast({
+                title: "Passwords do not match",
+                description: "Please ensure the password and confirm password fields are identical.",
+                variant: "destructive",
+            });
+            return;
+        }
         
+        const technicianPayload: Partial<Technician> = {
+            name: formData.name,
+            specialization: formData.specialization,
+            status: formData.status,
+            email: formData.email,
+            phoneNumber: formData.phoneNumber,
+        };
+
+        if (formData.password) {
+            technicianPayload.password = formData.password;
+        }
+
         if (editingTechnician) {
-            const updatedTechnician = await updateTechnician(editingTechnician.id, formData);
+            const updatedTechnician = await updateTechnician(editingTechnician.id, technicianPayload);
             setAllTechnicians(technicians.map(t => (t.id === editingTechnician.id ? updatedTechnician : t)));
             await addActivity({
                 user: currentUser,
@@ -110,7 +157,11 @@ export function TechnicianManagement() {
             });
             toast({ title: "Technician Updated", description: "The technician's details have been updated successfully." });
         } else {
-            const newTechnician = await addTechnician(formData);
+            if (!formData.password) {
+                toast({ title: "Password required", description: "Password is required for new technicians.", variant: "destructive" });
+                return;
+            }
+            const newTechnician = await addTechnician(technicianPayload as Omit<Technician, 'id'>);
             setAllTechnicians([...allTechnicians, newTechnician]);
             await addActivity({
                 user: currentUser,
@@ -124,7 +175,7 @@ export function TechnicianManagement() {
 
     const handleDeleteTechnician = async (technicianId: string, name: string) => {
         await deleteTechnician(technicianId);
-        setAllTechnicians(technicians.filter(t => t.id !== technicianId));
+        setAllTechnicians(allTechnicians.filter(t => t.id !== technicianId));
         await addActivity({
             user: currentUser,
             action: 'Deleted Technician',
@@ -254,12 +305,18 @@ export function TechnicianManagement() {
                                             </DropdownMenuContent>
                                         </DropdownMenu>
                                     </CardHeader>
-                                    <CardContent className="flex-grow space-y-2 text-sm">
+                                    <CardContent className="flex-grow space-y-3 text-sm">
                                         <div>
                                             <strong>Status:</strong>{' '}
                                             <Badge variant={tech.status === 'active' ? 'default' : 'outline'}>
                                                 {tech.status.charAt(0).toUpperCase() + tech.status.slice(1)}
                                             </Badge>
+                                        </div>
+                                        <div className="flex items-center gap-2 text-muted-foreground">
+                                            <Mail size={14} /> {tech.email || 'No email'}
+                                        </div>
+                                         <div className="flex items-center gap-2 text-muted-foreground">
+                                            <Phone size={14} /> {tech.phoneNumber || 'No phone'}
                                         </div>
                                     </CardContent>
                                 </Card>
@@ -267,7 +324,7 @@ export function TechnicianManagement() {
                         )}
                     </div>
                 <Dialog open={isFormOpen} onOpenChange={handleFormClose}>
-                    <DialogContent>
+                    <DialogContent className="max-w-md">
                         <DialogHeader>
                             <DialogTitle>{editingTechnician ? 'Edit Technician' : 'Add New Technician'}</DialogTitle>
                             <DialogDescription>
@@ -275,9 +332,17 @@ export function TechnicianManagement() {
                             </DialogDescription>
                         </DialogHeader>
                         <form onSubmit={handleFormSubmit} className="space-y-4">
-                            <div className="space-y-2">
+                             <div className="space-y-2">
                                 <Label htmlFor="name">Full Name</Label>
                                 <Input id="name" name="name" value={formData.name} onChange={handleFormChange} required />
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="email">Email Address</Label>
+                                <Input id="email" name="email" type="email" value={formData.email} onChange={handleFormChange} required />
+                            </div>
+                             <div className="space-y-2">
+                                <Label htmlFor="phoneNumber">Phone Number</Label>
+                                <Input id="phoneNumber" name="phoneNumber" type="tel" value={formData.phoneNumber} onChange={handleFormChange} required />
                             </div>
                              <div className="grid grid-cols-2 gap-4">
                                 <div className="space-y-2">
@@ -306,6 +371,18 @@ export function TechnicianManagement() {
                                         </SelectContent>
                                     </Select>
                                 </div>
+                            </div>
+                             <Separator />
+                             <p className="text-sm text-muted-foreground">
+                                {editingTechnician ? "Set a new password if you want to change the current one." : "Set a secure password for the new technician."}
+                            </p>
+                             <div className="space-y-2">
+                                <Label htmlFor="password">Password</Label>
+                                <Input id="password" name="password" type="password" placeholder="••••••••" value={formData.password} onChange={handleFormChange} required={!editingTechnician} />
+                            </div>
+                             <div className="space-y-2">
+                                <Label htmlFor="confirmPassword">Confirm Password</Label>
+                                <Input id="confirmPassword" name="confirmPassword" type="password" placeholder="••••••••" value={formData.confirmPassword} onChange={handleFormChange} required={!editingTechnician || !!formData.password} />
                             </div>
                             <DialogFooter>
                                 <Button type="button" variant="outline" onClick={handleFormClose}>Cancel</Button>
