@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Skeleton } from "../ui/skeleton";
 import { Separator } from "../ui/separator";
+import { ScrollArea } from "../ui/scroll-area";
 
 export function TechnicianManagement() {
     const [allTechnicians, setAllTechnicians] = useState<Technician[]>([]);
@@ -331,64 +332,66 @@ export function TechnicianManagement() {
                                 {editingTechnician ? 'Update the details for this technician.' : 'Fill in the form to create a new technician.'}
                             </DialogDescription>
                         </DialogHeader>
-                        <form onSubmit={handleFormSubmit} className="space-y-4">
-                             <div className="space-y-2">
-                                <Label htmlFor="name">Full Name</Label>
-                                <Input id="name" name="name" value={formData.name} onChange={handleFormChange} required />
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="email">Email Address</Label>
-                                <Input id="email" name="email" type="email" value={formData.email} onChange={handleFormChange} required />
-                            </div>
-                             <div className="space-y-2">
-                                <Label htmlFor="phoneNumber">Phone Number</Label>
-                                <Input id="phoneNumber" name="phoneNumber" type="tel" value={formData.phoneNumber} onChange={handleFormChange} required />
-                            </div>
-                             <div className="grid grid-cols-2 gap-4">
+                        <ScrollArea className="max-h-[70vh] pr-6">
+                            <form onSubmit={handleFormSubmit} className="space-y-4 pt-4">
                                 <div className="space-y-2">
-                                    <Label htmlFor="specialization">Specialization</Label>
-                                    <Select name="specialization" value={formData.specialization} onValueChange={(value) => handleSelectChange('specialization', value)}>
-                                        <SelectTrigger>
-                                            <SelectValue placeholder="Select a specialization" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="General">General</SelectItem>
-                                            <SelectItem value="Metering">Metering</SelectItem>
-                                            <SelectItem value="Network">Network</SelectItem>
-                                            <SelectItem value="High-Voltage">High-Voltage</SelectItem>
-                                        </SelectContent>
-                                    </Select>
+                                    <Label htmlFor="name">Full Name</Label>
+                                    <Input id="name" name="name" value={formData.name} onChange={handleFormChange} required />
                                 </div>
                                 <div className="space-y-2">
-                                    <Label htmlFor="status">Status</Label>
-                                    <Select name="status" value={formData.status} onValueChange={(value) => handleSelectChange('status', value)}>
-                                        <SelectTrigger>
-                                            <SelectValue placeholder="Select a status" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="active">Active</SelectItem>
-                                            <SelectItem value="inactive">Inactive</SelectItem>
-                                        </SelectContent>
-                                    </Select>
+                                    <Label htmlFor="email">Email Address</Label>
+                                    <Input id="email" name="email" type="email" value={formData.email} onChange={handleFormChange} required />
                                 </div>
-                            </div>
-                             <Separator />
-                             <p className="text-sm text-muted-foreground">
-                                {editingTechnician ? "Set a new password if you want to change the current one." : "Set a secure password for the new technician."}
-                            </p>
-                             <div className="space-y-2">
-                                <Label htmlFor="password">Password</Label>
-                                <Input id="password" name="password" type="password" placeholder="••••••••" value={formData.password} onChange={handleFormChange} required={!editingTechnician} />
-                            </div>
-                             <div className="space-y-2">
-                                <Label htmlFor="confirmPassword">Confirm Password</Label>
-                                <Input id="confirmPassword" name="confirmPassword" type="password" placeholder="••••••••" value={formData.confirmPassword} onChange={handleFormChange} required={!editingTechnician || !!formData.password} />
-                            </div>
-                            <DialogFooter>
-                                <Button type="button" variant="outline" onClick={handleFormClose}>Cancel</Button>
-                                <Button type="submit">{editingTechnician ? 'Save Changes' : 'Create Technician'}</Button>
-                            </DialogFooter>
-                        </form>
+                                <div className="space-y-2">
+                                    <Label htmlFor="phoneNumber">Phone Number</Label>
+                                    <Input id="phoneNumber" name="phoneNumber" type="tel" value={formData.phoneNumber} onChange={handleFormChange} required />
+                                </div>
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div className="space-y-2">
+                                        <Label htmlFor="specialization">Specialization</Label>
+                                        <Select name="specialization" value={formData.specialization} onValueChange={(value) => handleSelectChange('specialization', value)}>
+                                            <SelectTrigger>
+                                                <SelectValue placeholder="Select a specialization" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="General">General</SelectItem>
+                                                <SelectItem value="Metering">Metering</SelectItem>
+                                                <SelectItem value="Network">Network</SelectItem>
+                                                <SelectItem value="High-Voltage">High-Voltage</SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="status">Status</Label>
+                                        <Select name="status" value={formData.status} onValueChange={(value) => handleSelectChange('status', value)}>
+                                            <SelectTrigger>
+                                                <SelectValue placeholder="Select a status" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="active">Active</SelectItem>
+                                                <SelectItem value="inactive">Inactive</SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                    </div>
+                                </div>
+                                <Separator />
+                                <p className="text-sm text-muted-foreground">
+                                    {editingTechnician ? "Set a new password if you want to change the current one." : "Set a secure password for the new technician."}
+                                </p>
+                                <div className="space-y-2">
+                                    <Label htmlFor="password">Password</Label>
+                                    <Input id="password" name="password" type="password" placeholder="••••••••" value={formData.password} onChange={handleFormChange} required={!editingTechnician} />
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="confirmPassword">Confirm Password</Label>
+                                    <Input id="confirmPassword" name="confirmPassword" type="password" placeholder="••••••••" value={formData.confirmPassword} onChange={handleFormChange} required={!editingTechnician || !!formData.password} />
+                                </div>
+                                <DialogFooter className="pt-4">
+                                    <Button type="button" variant="outline" onClick={handleFormClose}>Cancel</Button>
+                                    <Button type="submit">{editingTechnician ? 'Save Changes' : 'Create Technician'}</Button>
+                                </DialogFooter>
+                            </form>
+                        </ScrollArea>
                     </DialogContent>
                 </Dialog>
             </CardContent>
