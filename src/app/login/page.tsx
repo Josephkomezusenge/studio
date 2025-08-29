@@ -12,6 +12,7 @@ import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { getConsumerByName } from '@/services/consumer-data';
+import { getTechnicianByName } from '@/services/technician-data';
 
 export default function LoginPage() {
   const [username, setUsername] = useState('');
@@ -31,6 +32,7 @@ export default function LoginPage() {
       const signedUpUser = signedUpUsers.find((u: any) => u.username === username && u.password === password);
       
       const consumer = await getConsumerByName(username);
+      const technician = await getTechnicianByName(username);
 
       if (username === 'dispatch@123' && password === '@Reg123') {
         localStorage.setItem('user', JSON.stringify({ username: 'REG Dispatch', role: 'dispatch' }));
@@ -46,7 +48,15 @@ export default function LoginPage() {
           description: "Welcome back, Admin!",
         });
         router.push('/admin');
-      } else if (signedUpUser) {
+      } else if (technician && password === technician.password) {
+        localStorage.setItem('user', JSON.stringify({ username: technician.name, role: 'technician' }));
+        toast({
+          title: "Login Successful",
+          description: `Welcome back, Technician ${technician.name}!`,
+        });
+        router.push('/technician');
+      }
+      else if (signedUpUser) {
          localStorage.setItem('user', JSON.stringify({ username: signedUpUser.username, role: 'consumer', meterId: signedUpUser.meterId, location: signedUpUser.location }));
         toast({
           title: "Login Successful",

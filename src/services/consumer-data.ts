@@ -358,6 +358,33 @@ export async function getRecentIncidents(limit = 100): Promise<Incident[]> {
   return Promise.resolve(allIncidents.slice(0, limit));
 }
 
+export async function getIncidentsByTechnician(technicianName: string): Promise<Incident[]> {
+    const allIncidents = await getRecentIncidents();
+    return allIncidents.filter(incident => incident.assignedTechnician === technicianName);
+}
+
+export async function updateIncident(incidentId: string, updates: Partial<Incident>): Promise<Incident> {
+    let updatedIncident: Incident | undefined;
+
+    consumers = consumers.map(consumer => {
+        const incidentIndex = consumer.incidents.findIndex(inc => inc.id === incidentId);
+        if (incidentIndex !== -1) {
+            const originalIncident = consumer.incidents[incidentIndex];
+            const newIncidentData = { ...originalIncident, ...updates };
+            consumer.incidents[incidentIndex] = newIncidentData;
+            updatedIncident = newIncidentData;
+        }
+        return consumer;
+    });
+
+    if (updatedIncident) {
+        return Promise.resolve(updatedIncident);
+    }
+    
+    throw new Error("Incident not found");
+}
+
+
 export async function getDashboardStats(): Promise<DashboardStats> {
     const allIncidents = await getRecentIncidents();
     const unresolvedIncidents = allIncidents.filter(i => i.status !== 'Resolved');

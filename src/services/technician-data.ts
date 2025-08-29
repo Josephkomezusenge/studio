@@ -8,14 +8,15 @@ export interface Technician {
     name: string;
     specialization: 'General' | 'Metering' | 'Network' | 'High-Voltage';
     status: 'active' | 'inactive';
+    password?: string;
 }
 
 // Mock technician data - in a real application, this would come from a secure database
 let technicians: Technician[] = [
-    { id: 'tech_001', name: 'John K.', specialization: 'Metering', status: 'active' },
-    { id: 'tech_002', name: 'Mary N.', specialization: 'Network', status: 'active' },
-    { id: 'tech_003', name: 'Peter M.', specialization: 'General', status: 'active' },
-    { id: 'tech_004', name: 'Grace I.', specialization: 'High-Voltage', status: 'inactive' },
+    { id: 'tech_001', name: 'John K.', specialization: 'Metering', status: 'active', password: 'password123' },
+    { id: 'tech_002', name: 'Mary N.', specialization: 'Network', status: 'active', password: 'password123' },
+    { id: 'tech_003', name: 'Peter M.', specialization: 'General', status: 'active', password: 'password123' },
+    { id: 'tech_004', name: 'Grace I.', specialization: 'High-Voltage', status: 'inactive', password: 'password123' },
 ];
 
 
@@ -25,6 +26,11 @@ const mockDelay = (ms: number) => new Promise(res => setTimeout(res, ms));
 export async function getTechnicians(): Promise<Technician[]> {
     await mockDelay(500);
     return Promise.resolve(technicians);
+}
+
+export async function getTechnicianByName(name: string): Promise<Technician | undefined> {
+    await mockDelay(100);
+    return Promise.resolve(technicians.find(t => t.name === name));
 }
 
 export async function addTechnician(technicianData: Omit<Technician, 'id'>): Promise<Technician> {
