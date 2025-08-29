@@ -48,15 +48,7 @@ export default function LoginPage() {
           description: "Welcome back, Admin!",
         });
         router.push('/admin');
-      } else if (username === 'technician@1234' && password === '@Technician1234') {
-        localStorage.setItem('user', JSON.stringify({ username: 'Technician', role: 'technician' }));
-        toast({
-          title: "Login Successful",
-          description: `Welcome back, Technician!`,
-        });
-        router.push('/technician');
-      }
-      else if (technician && password === technician.password) {
+      } else if (technician && password === technician.password) {
         localStorage.setItem('user', JSON.stringify({ username: technician.name, role: 'technician' }));
         toast({
           title: "Login Successful",
