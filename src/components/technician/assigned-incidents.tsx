@@ -184,7 +184,7 @@ export function AssignedIncidents({ technicianName, language = 'en' }: AssignedI
         <CardDescription>{t.description}</CardDescription>
       </CardHeader>
       <CardContent>
-         <Tabs defaultValue={activeTab} onValueChange={(value) => handleTabChange(value as any)}>
+         <Tabs defaultValue="open" onValueChange={(value) => handleTabChange(value as any)}>
             <TabsList className="grid w-full grid-cols-2 mb-4">
               <TabsTrigger value="open">{t.openTickets} <Badge variant="secondary" className="ml-2">{getCount('open')}</Badge></TabsTrigger>
               <TabsTrigger value="resolved">{t.resolvedTickets} <Badge variant="secondary" className="ml-2">{getCount('resolved')}</Badge></TabsTrigger>
