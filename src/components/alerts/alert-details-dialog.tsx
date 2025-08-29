@@ -108,7 +108,7 @@ export function AlertDetailsDialog({ incident, isOpen, onClose, onUpdateIncident
     
     const updatedIncident: Incident = { 
         ...incident, 
-        status: `Technician Assigned (${technician})`,
+        status: 'In Progress',
         assignedTechnician: technician,
         assignmentDate: new Date().toISOString(),
         resolutionDeadline: resolutionDeadline?.toISOString(),
