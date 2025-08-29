@@ -11,6 +11,7 @@ export default function TechnicianPage() {
   const router = useRouter();
   const [isAuthorized, setIsAuthorized] = useState(false);
   const [username, setUsername] = useState('');
+  const [language, setLanguage] = useState<'en' | 'fr' | 'rw'>('en');
   
   useEffect(() => {
     const userString = localStorage.getItem('user');
@@ -42,9 +43,9 @@ export default function TechnicianPage() {
   }
 
   return (
-    <TechnicianDashboardLayout>
+    <TechnicianDashboardLayout onLanguageChange={setLanguage}>
         <div className="flex flex-col gap-6">
-            <AssignedIncidents technicianName={username} />
+            <AssignedIncidents technicianName={username} language={language} />
         </div>
     </TechnicianDashboardLayout>
   );

@@ -15,6 +15,7 @@ import {
   User,
   Wrench,
   Zap,
+  Languages,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -38,17 +39,56 @@ import { SupportDialog } from '../dashboard/support-dialog';
 import type { Technician } from '@/services/technician-data';
 import { getTechnicianByName } from '@/services/technician-data';
 import { Badge } from '../ui/badge';
+import { useToast } from '@/hooks/use-toast';
+
+const translations = {
+    en: {
+        myAccount: "My Account",
+        logout: "Logout",
+        needHelp: "Need Help?",
+        helpDescription: "Contact our AI assistant for support with any questions.",
+        aiSupport: "AI Support",
+        myTickets: "My Tickets",
+        toggleNav: "Toggle navigation menu",
+        toggleUser: "Toggle user menu",
+    },
+    fr: {
+        myAccount: "Mon Compte",
+        logout: "Déconnexion",
+        needHelp: "Besoin d'aide ?",
+        helpDescription: "Contactez notre assistant IA pour toute question.",
+        aiSupport: "Support IA",
+        myTickets: "Mes Tickets",
+        toggleNav: "Basculer le menu de navigation",
+        toggleUser: "Basculer le menu utilisateur",
+    },
+    rw: {
+        myAccount: "Konti Yanjye",
+        logout: "Gusohoka",
+        needHelp: "Ukeneye ubufasha?",
+        helpDescription: "Vugana n'umufasha wacu wa AI ku bibazo byose.",
+        aiSupport: "Ubufasha bwa AI",
+        myTickets: "Amatike Yanjye",
+        toggleNav: "Hindura menu yo kugendagenda",
+        toggleUser: "Hindura menu y'ukoresha",
+    }
+}
+
 
 interface TechnicianDashboardLayoutProps {
     children: React.ReactNode;
+    onLanguageChange?: (language: 'en' | 'fr' | 'rw') => void;
 }
 
-export function TechnicianDashboardLayout({ children }: TechnicianDashboardLayoutProps) {
+export function TechnicianDashboardLayout({ children, onLanguageChange }: TechnicianDashboardLayoutProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [username, setUsername] = useState('Technician');
   const [technician, setTechnician] = useState<Technician | null>(null);
   const [isSupportDialogOpen, setIsSupportDialogOpen] = useState(false);
+  const [language, setLanguage] = useState<'en' | 'fr' | 'rw'>('en');
+  const { toast } = useToast();
+  const t = translations[language];
   
    useEffect(() => {
     async function loadData() {
@@ -64,13 +104,24 @@ export function TechnicianDashboardLayout({ children }: TechnicianDashboardLayou
     loadData();
   }, []);
 
+  const handleLanguageChange = (lang: 'en' | 'fr' | 'rw', langName: string) => {
+    setLanguage(lang);
+    if (onLanguageChange) {
+        onLanguageChange(lang);
+    }
+    toast({
+        title: "Language Switched",
+        description: `Language has been changed to ${langName}.`,
+    });
+  }
+
   const handleLogout = () => {
     localStorage.removeItem('user');
     router.push('/login');
   };
 
   const navLinks = [
-    { href: "/technician", icon: Home, label: "My Tickets"},
+    { href: "/technician", icon: Home, label: t.myTickets},
   ];
 
   return (
@@ -104,15 +155,15 @@ export function TechnicianDashboardLayout({ children }: TechnicianDashboardLayou
            <div className="mt-auto p-4 space-y-4">
             <Card>
               <CardHeader className="p-4">
-                <CardTitle>Need Help?</CardTitle>
+                <CardTitle>{t.needHelp}</CardTitle>
                 <CardDescription>
-                  Contact our AI assistant for support with any questions.
+                  {t.helpDescription}
                 </CardDescription>
               </CardHeader>
               <CardContent className="p-4 pt-0">
                 <Button size="sm" className="w-full" onClick={() => setIsSupportDialogOpen(true)}>
                     <MessageSquare className="mr-2 h-4 w-4" />
-                    AI Support
+                    {t.aiSupport}
                 </Button>
               </CardContent>
             </Card>
@@ -129,7 +180,7 @@ export function TechnicianDashboardLayout({ children }: TechnicianDashboardLayou
                 className="shrink-0 md:hidden"
               >
                 <Menu className="h-5 w-5" />
-                <span className="sr-only">Toggle navigation menu</span>
+                <span className="sr-only">{t.toggleNav}</span>
               </Button>
             </SheetTrigger>
             <SheetContent side="left" className="flex flex-col">
@@ -158,15 +209,15 @@ export function TechnicianDashboardLayout({ children }: TechnicianDashboardLayou
               <div className="mt-auto">
                 <Card>
                   <CardHeader>
-                    <CardTitle>Need Help?</CardTitle>
+                    <CardTitle>{t.needHelp}</CardTitle>
                     <CardDescription>
-                     Contact our AI assistant for support with any questions.
+                     {t.helpDescription}
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
                     <Button size="sm" className="w-full" onClick={() => setIsSupportDialogOpen(true)}>
                         <MessageSquare className="mr-2 h-4 w-4" />
-                        AI Support
+                        {t.aiSupport}
                     </Button>
                   </CardContent>
                 </Card>
@@ -174,6 +225,19 @@ export function TechnicianDashboardLayout({ children }: TechnicianDashboardLayou
             </SheetContent>
           </Sheet>
           <div className="w-full flex-1" />
+           <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="icon">
+                    <Languages className="h-[1.2rem] w-[1.2rem]" />
+                    <span className="sr-only">Change language</span>
+                </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+                <DropdownMenuItem onSelect={() => handleLanguageChange('en', 'English')}>English</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => handleLanguageChange('fr', 'Français')}>Français</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => handleLanguageChange('rw', 'Kinyarwanda')}>Kinyarwanda</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
           <ThemeToggle />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -181,11 +245,11 @@ export function TechnicianDashboardLayout({ children }: TechnicianDashboardLayou
                 <Avatar className="h-8 w-8">
                   <AvatarFallback><User className="h-5 w-5" /></AvatarFallback>
                 </Avatar>
-                <span className="sr-only">Toggle user menu</span>
+                <span className="sr-only">{t.toggleUser}</span>
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuLabel>My Account</DropdownMenuLabel>
+              <DropdownMenuLabel>{t.myAccount}</DropdownMenuLabel>
               <DropdownMenuSeparator />
               <div className="p-2 space-y-1">
                  <div className="flex items-center gap-2 text-sm">
@@ -202,7 +266,7 @@ export function TechnicianDashboardLayout({ children }: TechnicianDashboardLayou
               <DropdownMenuSeparator />
               <DropdownMenuItem onSelect={handleLogout}>
                 <LogOut className="mr-2 h-4 w-4" />
-                Logout
+                {t.logout}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

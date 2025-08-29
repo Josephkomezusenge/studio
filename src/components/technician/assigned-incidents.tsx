@@ -11,17 +11,62 @@ import { IncidentReportDialog } from './incident-report-dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { format } from 'date-fns';
 
-type AssignedIncidentsProps = {
-  technicianName: string;
+const translations = {
+    en: {
+        title: "My Assigned Tickets",
+        description: "A list of all service tickets assigned to you.",
+        openTickets: "Open Tickets",
+        resolvedTickets: "Resolved Tickets",
+        caseId: "Case ID",
+        assignedOn: "Assigned On",
+        deadline: "Deadline",
+        report: "Report",
+        viewReport: "View Report",
+        updateReport: "Update Report",
+        overdue: "Overdue",
+    },
+    fr: {
+        title: "Mes Tickets Assignés",
+        description: "Une liste de tous les tickets de service qui vous sont assignés.",
+        openTickets: "Tickets Ouverts",
+        resolvedTickets: "Tickets Résolus",
+        caseId: "ID du Cas",
+        assignedOn: "Assigné le",
+        deadline: "Date Limite",
+        report: "Rapport",
+        viewReport: "Voir le Rapport",
+        updateReport: "Mettre à jour le Rapport",
+        overdue: "En Retard",
+    },
+    rw: {
+        title: "Amatike Nahawe",
+        description: "Urutonde rw'amatike yose wahawe.",
+        openTickets: "Amatike Afunguye",
+        resolvedTickets: "Amatike Yakemuwe",
+        caseId: "Nimero y'ikibazo",
+        assignedOn: "Yahawe ku",
+        deadline: "Itariki ntarengwa",
+        report: "Raporo",
+        viewReport: "Reba Raporo",
+        updateReport: "Vugurura Raporo",
+        overdue: "Byarengeje igihe",
+    }
 }
 
-export function AssignedIncidents({ technicianName }: AssignedIncidentsProps) {
+
+type AssignedIncidentsProps = {
+  technicianName: string;
+  language: 'en' | 'fr' | 'rw';
+}
+
+export function AssignedIncidents({ technicianName, language = 'en' }: AssignedIncidentsProps) {
   const [allIncidents, setAllIncidents] = useState<Incident[]>([]);
   const [filteredIncidents, setFilteredIncidents] = useState<Incident[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedIncident, setSelectedIncident] = useState<Incident | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('open');
+  const t = translations[language];
 
   async function fetchIncidents() {
       setLoading(true);
@@ -82,15 +127,15 @@ export function AssignedIncidents({ technicianName }: AssignedIncidentsProps) {
            <CardHeader>
                <div>
                  <CardTitle className="text-xl">
-                    Case ID: {incident.id}
+                    {t.caseId}: {incident.id}
                 </CardTitle>
                 <CardDescription>{incident.consumerName} - {incident.location}</CardDescription>
                </div>
             </CardHeader>
           <CardContent className="flex-grow space-y-2 text-sm">
              <p><strong>Meter ID:</strong> {incident.meterId}</p>
-             {incident.assignmentDate && <p><strong>Assigned On:</strong> {format(new Date(incident.assignmentDate), 'PP')}</p>}
-             {incident.resolutionDeadline && <p><strong>Deadline:</strong> {format(new Date(incident.resolutionDeadline), 'PP')}</p>}
+             {incident.assignmentDate && <p><strong>{t.assignedOn}:</strong> {format(new Date(incident.assignmentDate), 'PP')}</p>}
+             {incident.resolutionDeadline && <p><strong>{t.deadline}:</strong> {format(new Date(incident.resolutionDeadline), 'PP')}</p>}
              <p className="pt-2 text-muted-foreground line-clamp-3">{incident.report}</p>
           </CardContent>
           <CardFooter className="flex justify-between items-center">
@@ -98,10 +143,10 @@ export function AssignedIncidents({ technicianName }: AssignedIncidentsProps) {
                 <Badge variant={incident.status === 'Resolved' ? 'default' : 'secondary'}>
                     {incident.status.replace(`(${technicianName})`, '').trim()}
                 </Badge>
-                {isOverdue(incident) && <Badge variant="destructive">Overdue</Badge>}
+                {isOverdue(incident) && <Badge variant="destructive">{t.overdue}</Badge>}
             </div>
             <Button onClick={() => handleViewDetails(incident)}>
-                {incident.status === 'Resolved' ? 'View Report' : 'Update Report'}
+                {incident.status === 'Resolved' ? t.viewReport : t.updateReport}
             </Button>
           </CardFooter>
         </Card>
@@ -135,14 +180,14 @@ export function AssignedIncidents({ technicianName }: AssignedIncidentsProps) {
     <>
     <Card>
       <CardHeader>
-        <CardTitle>My Assigned Tickets</CardTitle>
-        <CardDescription>A list of all service tickets assigned to you.</CardDescription>
+        <CardTitle>{t.title}</CardTitle>
+        <CardDescription>{t.description}</CardDescription>
       </CardHeader>
       <CardContent>
          <Tabs defaultValue={activeTab} onValueChange={(value) => handleTabChange(value as any)}>
             <TabsList className="grid w-full grid-cols-2 mb-4">
-              <TabsTrigger value="open">Open Tickets <Badge variant="secondary" className="ml-2">{getCount('open')}</Badge></TabsTrigger>
-              <TabsTrigger value="resolved">Resolved Tickets <Badge variant="secondary" className="ml-2">{getCount('resolved')}</Badge></TabsTrigger>
+              <TabsTrigger value="open">{t.openTickets} <Badge variant="secondary" className="ml-2">{getCount('open')}</Badge></TabsTrigger>
+              <TabsTrigger value="resolved">{t.resolvedTickets} <Badge variant="secondary" className="ml-2">{getCount('resolved')}</Badge></TabsTrigger>
             </TabsList>
             <TabsContent value="open">
               {loading ? renderSkeleton() : renderIncidentCards(filteredIncidents)}
@@ -158,6 +203,7 @@ export function AssignedIncidents({ technicianName }: AssignedIncidentsProps) {
         onClose={handleCloseDialog}
         incident={selectedIncident}
         onUpdateIncident={handleUpdateIncident}
+        language={language}
     />
     </>
   );
