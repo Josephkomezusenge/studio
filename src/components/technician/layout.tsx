@@ -16,6 +16,7 @@ import {
   Wrench,
   Zap,
   Languages,
+  BarChart,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -49,6 +50,8 @@ const translations = {
         helpDescription: "Contact our AI assistant for support with any questions.",
         aiSupport: "AI Support",
         myTickets: "My Tickets",
+        statistics: "Statistics",
+        settings: "Settings",
         toggleNav: "Toggle navigation menu",
         toggleUser: "Toggle user menu",
     },
@@ -59,6 +62,8 @@ const translations = {
         helpDescription: "Contactez notre assistant IA pour toute question.",
         aiSupport: "Support IA",
         myTickets: "Mes Tickets",
+        statistics: "Statistiques",
+        settings: "Paramètres",
         toggleNav: "Basculer le menu de navigation",
         toggleUser: "Basculer le menu utilisateur",
     },
@@ -69,6 +74,8 @@ const translations = {
         helpDescription: "Vugana n'umufasha wacu wa AI ku bibazo byose.",
         aiSupport: "Ubufasha bwa AI",
         myTickets: "Amatike Yanjye",
+        statistics: "Sitatisitiki",
+        settings: "Igenamiterere",
         toggleNav: "Hindura menu yo kugendagenda",
         toggleUser: "Hindura menu y'ukoresha",
     }
@@ -122,6 +129,8 @@ export function TechnicianDashboardLayout({ children, onLanguageChange }: Techni
 
   const navLinks = [
     { href: "/technician", icon: Home, label: t.myTickets},
+    { href: "/technician/statistics", icon: BarChart, label: t.statistics},
+    { href: "/technician/settings", icon: Settings, label: t.settings},
   ];
 
   return (
