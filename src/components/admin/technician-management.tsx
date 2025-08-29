@@ -335,7 +335,7 @@ export function TechnicianManagement() {
                         <ScrollArea className="max-h-[70vh] pr-6">
                             <form onSubmit={handleFormSubmit} className="space-y-4 pt-4">
                                 <div className="space-y-2">
-                                    <Label htmlFor="name">Full Name</Label>
+                                    <Label htmlFor="name">Username</Label>
                                     <Input id="name" name="name" value={formData.name} onChange={handleFormChange} required />
                                 </div>
                                 <div className="space-y-2">
@@ -398,3 +398,5 @@ export function TechnicianManagement() {
         </Card>
     );
 }
+
+    
