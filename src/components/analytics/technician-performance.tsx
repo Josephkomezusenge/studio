@@ -22,7 +22,11 @@ import { Skeleton } from '../ui/skeleton';
 import { Progress } from '../ui/progress';
 
 
-export function TechnicianPerformance() {
+interface TechnicianPerformanceProps {
+    technicianName?: string;
+}
+
+export function TechnicianPerformance({ technicianName }: TechnicianPerformanceProps) {
   const [performanceData, setPerformanceData] = useState<TechnicianPerformanceData[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -30,11 +34,15 @@ export function TechnicianPerformance() {
     async function fetchData() {
         setLoading(true);
         const data = await getTechnicianPerformance();
-        setPerformanceData(data);
+        if(technicianName) {
+            setPerformanceData(data.filter(d => d.name === technicianName));
+        } else {
+            setPerformanceData(data);
+        }
         setLoading(false);
     }
     fetchData();
-  }, []);
+  }, [technicianName]);
   
   const renderSkeleton = () => (
       <Table>
@@ -49,7 +57,7 @@ export function TechnicianPerformance() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {[...Array(3)].map((_, i) => (
+            {[...Array(technicianName ? 1 : 3)].map((_, i) => (
                 <TableRow key={i}>
                     <TableCell><Skeleton className="h-5 w-24" /></TableCell>
                     <TableCell><Skeleton className="h-5 w-16 ml-auto" /></TableCell>
@@ -66,9 +74,9 @@ export function TechnicianPerformance() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Technician Performance</CardTitle>
+        <CardTitle>{technicianName ? "My Statistics" : "Technician Performance"}</CardTitle>
         <CardDescription>
-          Overview of technician assignments and resolution metrics.
+          {technicianName ? "Your personal assignment and resolution metrics." : "Overview of technician assignments and resolution metrics."}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -85,7 +93,7 @@ export function TechnicianPerformance() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {performanceData.map((tech) => (
+                {performanceData.length > 0 ? performanceData.map((tech) => (
                   <TableRow key={tech.name}>
                     <TableCell className="font-medium">{tech.name}</TableCell>
                     <TableCell className="text-right">{tech.assigned}</TableCell>
@@ -99,7 +107,11 @@ export function TechnicianPerformance() {
                         </div>
                     </TableCell>
                   </TableRow>
-                ))}
+                )) : (
+                    <TableRow>
+                        <TableCell colSpan={6} className="text-center">No performance data available.</TableCell>
+                    </TableRow>
+                )}
               </TableBody>
             </Table>
         )}

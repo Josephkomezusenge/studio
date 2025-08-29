@@ -11,6 +11,7 @@ import { TechnicianPerformanceChart } from '@/components/analytics/technician-pe
 export default function TechnicianStatisticsPage() {
   const router = useRouter();
   const [isAuthorized, setIsAuthorized] = useState(false);
+  const [username, setUsername] = useState('');
   
   useEffect(() => {
     const userString = localStorage.getItem('user');
@@ -22,6 +23,7 @@ export default function TechnicianStatisticsPage() {
     if(user.role !== 'technician'){
         router.replace('/login');
     } else {
+        setUsername(user.username);
         setIsAuthorized(true);
     }
   }, [router]);
@@ -43,8 +45,8 @@ export default function TechnicianStatisticsPage() {
   return (
     <TechnicianDashboardLayout>
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
-            <TechnicianPerformance />
-            <TechnicianPerformanceChart />
+            <TechnicianPerformance technicianName={username} />
+            <TechnicianPerformanceChart technicianName={username} />
         </div>
     </TechnicianDashboardLayout>
   );

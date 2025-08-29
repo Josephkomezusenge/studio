@@ -15,7 +15,11 @@ const chartConfig = {
   },
 }
 
-export function TechnicianPerformanceChart() {
+interface TechnicianPerformanceChartProps {
+    technicianName?: string;
+}
+
+export function TechnicianPerformanceChart({ technicianName }: TechnicianPerformanceChartProps) {
     const [chartData, setChartData] = useState<TechnicianPerformanceData[]>([]);
     const [loading, setLoading] = useState(true);
 
@@ -23,11 +27,15 @@ export function TechnicianPerformanceChart() {
         async function fetchData() {
             setLoading(true);
             const data = await getTechnicianPerformance();
-            setChartData(data);
+            if (technicianName) {
+                setChartData(data.filter(d => d.name === technicianName));
+            } else {
+                setChartData(data);
+            }
             setLoading(false);
         }
         fetchData();
-    }, []);
+    }, [technicianName]);
 
     if (loading) {
         return (
@@ -48,7 +56,7 @@ export function TechnicianPerformanceChart() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Technician Leaderboard</CardTitle>
+        <CardTitle>{technicianName ? "My Performance" : "Technician Leaderboard"}</CardTitle>
         <CardDescription>KPI based on resolved and overdue cases.</CardDescription>
       </CardHeader>
       <CardContent>
