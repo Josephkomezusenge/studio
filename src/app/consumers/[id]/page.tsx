@@ -3,11 +3,9 @@
 
 import { KwezaPowerDashboard } from '@/components/dashboard/layout';
 import { ConsumerDetails } from '@/components/consumers/consumer-details';
-import { useParams } from 'next/navigation';
 
-export default function ConsumerDetailPage() {
-  const params = useParams();
-  const id = params.id as string;
+export default function ConsumerDetailPage({ params }: { params: { id: string } }) {
+  const id = params.id;
   
   return (
     <KwezaPowerDashboard>
