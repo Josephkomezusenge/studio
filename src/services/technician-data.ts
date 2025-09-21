@@ -15,7 +15,7 @@ export interface Technician {
 
 // Mock technician data - in a real application, this would come from a secure database
 let technicians: Technician[] = [
-    { id: 'tech_001', name: 'John K.', specialization: 'Metering', status: 'active', email: 'john.k@reg.rw', phoneNumber: '0788123456', password: 'password123' },
+    { id: 'tech_001', name: 'technician@1234', specialization: 'Metering', status: 'active', email: 'john.k@reg.rw', phoneNumber: '0788123456', password: '@Technician1234' },
     { id: 'tech_002', name: 'Mary N.', specialization: 'Network', status: 'active', email: 'mary.n@reg.rw', phoneNumber: '0788234567', password: 'password123' },
     { id: 'tech_003', name: 'Peter M.', specialization: 'General', status: 'active', email: 'peter.m@reg.rw', phoneNumber: '0788345678', password: 'password123' },
     { id: 'tech_004', name: 'Grace I.', specialization: 'High-Voltage', status: 'inactive', email: 'grace.i@reg.rw', phoneNumber: '0788456789', password: 'password123' },
