@@ -13,7 +13,7 @@ import { format } from 'date-fns';
 
 const translations = {
     en: {
-        title: "Assigned Theft Alerts",
+        title: "Assigned Task",
         description: "A list of all service tickets assigned to you.",
         openTickets: "Assigned Alerts",
         resolvedTickets: "Resolved Alerts",
@@ -26,7 +26,7 @@ const translations = {
         overdue: "Overdue",
     },
     fr: {
-        title: "Alertes de Vol Assignées",
+        title: "Tâches Assignées",
         description: "Une liste de tous les tickets de service qui vous sont assignés.",
         openTickets: "Alertes Assignées",
         resolvedTickets: "Alertes Résolues",
@@ -39,7 +39,7 @@ const translations = {
         overdue: "En Retard",
     },
     rw: {
-        title: "Impuruza z'Ubujura Nahawe",
+        title: "Inshingano Nahawe",
         description: "Urutonde rw'amatike yose wahawe.",
         openTickets: "Impuruza Nahawe",
         resolvedTickets: "Impuruza Zakemuwe",
@@ -82,7 +82,7 @@ export function AssignedIncidents({ technicianName, language = 'en' }: AssignedI
   useEffect(() => {
     let incidents = allIncidents;
     if (activeTab === 'open') {
-        incidents = allIncidents.filter(incident => incident.status !== 'Resolved' || incident.status === 'In Progress');
+        incidents = allIncidents.filter(incident => incident.status !== 'Resolved');
     } else {
         incidents = allIncidents.filter(incident => incident.status === 'Resolved');
     }
