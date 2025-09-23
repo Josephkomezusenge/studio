@@ -41,7 +41,7 @@ export default function LoginPage() {
           description: "Welcome back, REG Dispatch!",
         });
         router.push('/');
-      } else if (username === '@admin1234' && password === '@Admin1234') {
+      } else if (username === 'admin123' && password === '@admin123') {
         localStorage.setItem('user', JSON.stringify({ username: 'Admin', role: 'admin' }));
         toast({
           title: "Login Successful",
