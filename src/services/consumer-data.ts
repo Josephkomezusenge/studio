@@ -1,9 +1,10 @@
 
 
-import { differenceInHours, format, subMonths } from 'date-fns';
+import { differenceInHours, format, subMonths, isWithinInterval } from 'date-fns';
 import { collection, getDocs, doc, updateDoc, deleteDoc, query, where, writeBatch, getDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { deleteUser } from './user-data';
+import { getCostSettings } from './cost-data';
 
 export interface IncidentResolution {
   details: string;
@@ -163,7 +164,7 @@ let consumers: Consumer[] = [
              {
                 id: "CASE-87652",
                 date: "2024-07-23T09:00:00Z",
-                status: `Technician Assigned (Mary N.)`,
+                status: "In Progress",
                 report: "Sudden and unexplained drop in consumption. No visual signs of tampering, but the meter readings are inconsistent with historical data for this user. Possible internal fault or sophisticated tampering.",
                 meterId: "METER-003",
                 location: "Gisozi, Kigali",
@@ -223,8 +224,7 @@ let consumers: Consumer[] = [
                 status: 'In Progress',
                 report: "Anonymous tip-off about an illegal connection at this location. No significant data anomaly detected, but a physical inspection is required to verify the claim.",
                 meterId: "METER-005",
-                location: "Nyamirambo, Kigali",
-                 assignedTechnician: "John K.",
+                 assignedTechnician: "technician@1234",
                 assignmentDate: "2024-07-25T16:00:00Z",
                 resolutionDeadline: "2024-07-28T17:00:00Z",
             },
@@ -542,32 +542,6 @@ async function addTopUpNotification(bill: BillingHistoryItem) {
 }
 
 
-export async function getConsumerDashboardData(): Promise<ConsumerDashboardData> {
-    await updateConsumerNotifications(); // Always check balance on data fetch
-
-    const dailyConsumption = [
-        { day: 'Mon', usage: 5.2 },
-        { day: 'Tue', usage: 4.8 },
-        { day: 'Wed', usage: 6.1 },
-        { day: 'Thu', usage: 5.5 },
-        { day: 'Fri', usage: 7.3 },
-        { day: 'Sat', usage: 8.9 },
-        { day: 'Sun', usage: 8.1 },
-    ];
-    
-    const avgDailyUsage = dailyConsumption.reduce((acc, day) => acc + day.usage, 0) / dailyConsumption.length;
-    const estimatedDaysRemaining = currentBalance / avgDailyUsage;
-
-    const data: ConsumerDashboardData = {
-        balance: currentBalance,
-        avgDailyUsage,
-        estimatedDaysRemaining,
-        dailyConsumption,
-        notifications: mockNotifications.sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime()),
-    };
-    return Promise.resolve(data);
-}
-
 export async function addBillingHistoryItem(item: { amount: number; status: 'Completed' | 'Failed', meterId: string; }): Promise<BillingHistoryItem> {
     const newItem = {
         ...item,
@@ -576,16 +550,16 @@ export async function addBillingHistoryItem(item: { amount: number; status: 'Com
         units: 0 // Will be calculated below
     };
 
-    const transactionDate = new Date(newItem.date);
-    const dayOfMonth = transactionDate.getDate();
+    const costSettings = await getCostSettings();
+    const now = new Date();
+    let pricePerKwh = costSettings.basePrice;
 
-    let pricePerKwh = 0;
-    if (dayOfMonth >= 1 && dayOfMonth <= 14) {
-        pricePerKwh = 204.0816326531 / 2;
-    } else {
-        pricePerKwh = 204.0816326531;
+    if (costSettings.promo.startDate && costSettings.promo.endDate) {
+         if (isWithinInterval(now, { start: new Date(costSettings.promo.startDate), end: new Date(costSettings.promo.endDate) })) {
+            pricePerKwh = costSettings.promo.price;
+        }
     }
-
+    
     newItem.units = newItem.amount / pricePerKwh;
     
     if(newItem.status === 'Completed'){
@@ -599,21 +573,22 @@ export async function addBillingHistoryItem(item: { amount: number; status: 'Com
 }
 
 export async function getBillingHistory(): Promise<BillingHistoryItem[]> {
+    const costSettings = await getCostSettings();
+
     const historyWithUnits = mockBillingHistory.map(item => {
         if (item.status === 'Failed') {
             return { ...item, units: 0 };
         }
 
         const transactionDate = new Date(item.date);
-        const dayOfMonth = transactionDate.getDate();
+        let pricePerKwh = costSettings.basePrice;
 
-        let pricePerKwh = 0;
-        if (dayOfMonth >= 1 && dayOfMonth <= 14) {
-            pricePerKwh = 204.0816326531 / 2; // ~102.04 RWF/kWh
-        } else {
-            pricePerKwh = 204.0816326531; // ~204.08 RWF/kWh
+        if (costSettings.promo.startDate && costSettings.promo.endDate) {
+            if (isWithinInterval(transactionDate, { start: new Date(costSettings.promo.startDate), end: new Date(costSettings.promo.endDate) })) {
+                pricePerKwh = costSettings.promo.price;
+            }
         }
-
+        
         const units = item.amount / pricePerKwh;
         return { ...item, units };
     });
