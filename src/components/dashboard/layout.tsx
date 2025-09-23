@@ -262,7 +262,7 @@ export function KwezaPowerDashboard({ children, onLanguageChange: onExternalLang
         { href: "/admin", label: t.overview },
         { href: "/admin/dispatch", label: t.dispatchList, icon: UserCog },
         { href: "/admin/technicians", label: t.technicianList, icon: Wrench },
-        { href: "/admin", label: t.costManagement, icon: Tag }, // Points to the main admin page where the card is
+        { href: "/admin/cost-management", label: t.costManagement, icon: Tag },
       ]
     },
   ].filter(link => link.roles.includes(userRole));

@@ -36,8 +36,6 @@ const translations = {
         monthlySignupsDescription: 'Number of new consumers who signed up each month.',
         activityFeedTitle: 'Activity Feed',
         activityFeedDescription: 'A real-time log of all system activities.',
-        costManagement: 'Cost Management',
-        costManagementDescription: 'Set standard and promotional electricity prices.',
     },
     fr: {
         title: 'Tableau de Bord Administrateur',
@@ -59,8 +57,6 @@ const translations = {
         monthlySignupsDescription: 'Nombre de nouveaux consommateurs qui se sont inscrits chaque mois.',
         activityFeedTitle: 'Fil d\'Activité',
         activityFeedDescription: 'Un journal en temps réel de toutes les activités du système.',
-        costManagement: 'Gestion des Coûts',
-        costManagementDescription: 'Définissez les prix standard et promotionnels de l\'électricité.',
     },
     rw: {
         title: 'Admin Dashboard',
@@ -82,8 +78,6 @@ const translations = {
         monthlySignupsDescription: 'Umubare w\'abaguzi bashya biyandikishije buri kwezi.',
         activityFeedTitle: 'Ibikorwa Byose',
         activityFeedDescription: 'Uruhererekane rw\'ibikorwa byose bya sisitemu mu gihe nyacyo.',
-        costManagement: 'Igenzura ry\'ibiciro',
-        costManagementDescription: 'Shyiraho ibiciro bisanzwe n\'iby\'ipromosiyo by\'amashanyarazi.',
     },
 };
 
@@ -181,7 +175,6 @@ export default function AdminPage() {
 
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
                 <div className="lg:col-span-2 space-y-6">
-                    <CostManagement title={t.costManagement} description={t.costManagementDescription} />
                     <MonthlySignupsChart title={t.monthlySignupsTitle} description={t.monthlySignupsDescription} />
                     <ActivityFeed title={t.activityFeedTitle} description={t.activityFeedDescription} />
                 </div>
