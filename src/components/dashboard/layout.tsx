@@ -25,6 +25,7 @@ import {
   MessageSquare,
   Languages,
   User,
+  Tag,
 } from 'lucide-react';
 import {
   Card,
@@ -77,6 +78,7 @@ const translations = {
     overview: "Overview",
     dispatchList: "Dispatch List",
     technicianList: "Technician List",
+    costManagement: "Cost Management",
     needHelp: "Need Help?",
     helpDescription: "Contact our AI assistant for support with the dispatch system.",
     aiSupport: "AI Support",
@@ -110,6 +112,7 @@ const translations = {
     overview: "Aperçu",
     dispatchList: "Liste des Dispatchers",
     technicianList: "Liste des Techniciens",
+    costManagement: "Gestion des Coûts",
     needHelp: "Besoin d'Aide ?",
     helpDescription: "Contactez notre assistant IA pour obtenir de l'aide sur le système.",
     aiSupport: "Support IA",
@@ -143,9 +146,10 @@ const translations = {
     overview: "Incame",
     dispatchList: "Urutonde rw'abohereza",
     technicianList: "Urutonde rw'abatekinisiye",
+    costManagement: "Igenzura ry'ibiciro",
     needHelp: "Ukeneye ubufasha?",
     helpDescription: "Vugana n'umufasha wacu wa AI kugirango ugobwe.",
-    aiSupport: "Ubufasha bwa AI",
+aiSupport: "Ubufasha bwa AI",
     moreInfo: "Amakuru y'inyongera",
     regOffice: "Ibiro bikuru bya REG",
     howToUse: "Uko bikoreshwa",
@@ -258,6 +262,7 @@ export function KwezaPowerDashboard({ children, onLanguageChange: onExternalLang
         { href: "/admin", label: t.overview },
         { href: "/admin/dispatch", label: t.dispatchList, icon: UserCog },
         { href: "/admin/technicians", label: t.technicianList, icon: Wrench },
+        { href: "/admin", label: t.costManagement, icon: Tag }, // Points to the main admin page where the card is
       ]
     },
   ].filter(link => link.roles.includes(userRole));
