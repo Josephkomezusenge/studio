@@ -111,7 +111,7 @@ let consumers: Consumer[] = [
             {
                 id: "CASE-87654",
                 date: "2024-07-25T10:00:00Z",
-                status: "Pending",
+                status: "In Progress",
                 report: "Meter appears to have been tampered with. The seal is broken and there are visible scratches on the casing. Consumption has dropped by 50% in the last week, which is highly suspicious.",
                 meterId: "METER-001",
                 location: "Kacyiru, Kigali",
@@ -250,6 +250,37 @@ const LOW_BALANCE_THRESHOLD = 10;
 const mockDelay = (ms: number) => new Promise(res => setTimeout(res, ms));
 
 
+export async function getConsumerDashboardData(): Promise<ConsumerDashboardData> {
+    await mockDelay(500);
+
+    const dailyConsumption = [
+        { day: "Mon", usage: parseFloat((Math.random() * (7 - 2) + 2).toFixed(2)) },
+        { day: "Tue", usage: parseFloat((Math.random() * (7 - 2) + 2).toFixed(2)) },
+        { day: "Wed", usage: parseFloat((Math.random() * (7 - 2) + 2).toFixed(2)) },
+        { day: "Thu", usage: parseFloat((Math.random() * (7 - 2) + 2).toFixed(2)) },
+        { day: "Fri", usage: parseFloat((Math.random() * (7 - 2) + 2).toFixed(2)) },
+        { day: "Sat", usage: parseFloat((Math.random() * (7 - 2) + 2).toFixed(2)) },
+        { day: "Sun", usage: parseFloat((Math.random() * (7 - 2) + 2).toFixed(2)) },
+    ];
+    
+    const totalUsage = dailyConsumption.reduce((sum, day) => sum + day.usage, 0);
+    const avgDailyUsage = totalUsage / dailyConsumption.length;
+    const estimatedDaysRemaining = avgDailyUsage > 0 ? currentBalance / avgDailyUsage : Infinity;
+
+    // Check for low balance and add a notification if needed
+    await updateConsumerNotifications();
+
+    const data: ConsumerDashboardData = {
+        balance: currentBalance,
+        avgDailyUsage: avgDailyUsage,
+        estimatedDaysRemaining: estimatedDaysRemaining,
+        dailyConsumption: dailyConsumption,
+        notifications: mockNotifications.sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime()),
+    };
+    return Promise.resolve(data);
+}
+
+
 export async function getConsumers(): Promise<Consumer[]> {
     try {
         const firestoreConsumersSnapshot = await getDocs(collection(db, "consumers"));
@@ -360,7 +391,17 @@ export async function getRecentIncidents(limit = 100): Promise<Incident[]> {
 
 export async function getIncidentsByTechnician(technicianName: string): Promise<Incident[]> {
     const allIncidents = await getRecentIncidents();
-    return allIncidents.filter(incident => incident.assignedTechnician === technicianName);
+    const openTickets = allIncidents.filter(incident => incident.assignedTechnician === technicianName && incident.status !== 'Resolved');
+    const inProgressTickets = allIncidents.filter(incident => incident.assignedTechnician === technicianName && incident.status === 'In Progress');
+    
+    // Combine and remove duplicates, ensuring 'In Progress' are included with other open tickets.
+    const combined = [...openTickets, ...inProgressTickets];
+    const uniqueIncidents = Array.from(new Set(combined.map(a => a.id)))
+        .map(id => {
+            return combined.find(a => a.id === id)!
+        });
+        
+    return uniqueIncidents;
 }
 
 export async function updateIncident(incidentId: string, updates: Partial<Incident>): Promise<Incident> {
