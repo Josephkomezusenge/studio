@@ -64,9 +64,8 @@ export function ConsumerList() {
     status: 'all',
   });
 
-  const fetchConsumers = async () => {
+  const fetchInitialConsumers = async () => {
     setLoading(true);
-
     const staticConsumers = await getConsumers();
     const formattedStaticConsumers: DisplayConsumer[] = staticConsumers.map(c => ({
         id: c.id,
@@ -78,8 +77,12 @@ export function ConsumerList() {
         status: c.status,
         balance: c.balance,
     }));
-    
     setAllConsumers(formattedStaticConsumers);
+    setLoading(false);
+  }
+
+  useEffect(() => {
+    fetchInitialConsumers();
 
     const consumersCollection = collection(db, "consumers");
     const q = query(consumersCollection, orderBy("createdAt", "desc"));
@@ -94,7 +97,7 @@ export function ConsumerList() {
           location: data.location || 'N/A',
           meterId: data.meterId || 'N/A',
           createdAt: data.createdAt ? data.createdAt.toDate() : new Date(),
-          status: 'Active',
+          status: 'Active' as 'Active',
           balance: Math.floor(Math.random() * 200),
         };
       });
@@ -105,19 +108,19 @@ export function ConsumerList() {
          return unique;
       });
 
-      setLoading(false);
+      if(loading){
+        setLoading(false);
+      }
+
     }, (error) => {
         console.error("Error fetching consumers:", error);
-        setLoading(false);
+        if(loading){
+            setLoading(false);
+        }
     });
 
-    return unsubscribe;
-  }
-
-  useEffect(() => {
-    const unsubscribePromise = fetchConsumers();
     return () => {
-      unsubscribePromise.then(unsubscribe => unsubscribe());
+      unsubscribe();
     };
   }, []);
 
@@ -174,7 +177,6 @@ export function ConsumerList() {
       });
       setIsCreateDialogOpen(false);
       setNewConsumer({ username: '', meterId: '', phoneNumber: '', location: '', password: '' });
-      fetchConsumers();
     } else {
       toast({
         title: "Creation Failed",
