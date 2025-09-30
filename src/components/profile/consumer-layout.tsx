@@ -171,8 +171,8 @@ export function ConsumerDashboardLayout({ children }: { children: React.ReactNod
           </div>
           <div className="flex-1 overflow-y-auto">
             <nav className="grid items-start px-2 text-sm font-medium lg:px-4">
-               {meterId && (
-                <div className="px-3 py-2">
+              {meterId && (
+                <div className="px-3 py-4">
                     <div className="flex items-center gap-3 rounded-lg text-green-600 dark:text-green-400">
                         <Gauge className="h-4 w-4" />
                         <div className="flex flex-col">
@@ -182,7 +182,6 @@ export function ConsumerDashboardLayout({ children }: { children: React.ReactNod
                     </div>
                 </div>
               )}
-              <Separator className="my-2" />
               {navLinks.map((link) => (
                 <Link
                   key={link.label}
