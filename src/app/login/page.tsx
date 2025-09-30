@@ -63,7 +63,15 @@ export default function LoginPage() {
           description: `Welcome back, ${signedUpUser.username}!`,
         });
         router.push('/profile');
-      } else if (consumer && password === 'password') { // Generic password for seeded data
+      } else if (username === 'user123' && password === '@user123') {
+        localStorage.setItem('user', JSON.stringify({ username: 'user123', role: 'consumer', meterId: 'METER-USR-123', location: 'Kigali' }));
+        toast({
+          title: "Login Successful",
+          description: "Welcome back, user123!",
+        });
+        router.push('/profile');
+      }
+      else if (consumer && password === 'password') { // Generic password for seeded data
          localStorage.setItem('user', JSON.stringify({ username: consumer.name, role: 'consumer', meterId: consumer.id, location: consumer.location }));
         toast({
           title: "Login Successful",
