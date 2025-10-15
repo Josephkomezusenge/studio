@@ -48,11 +48,11 @@ export default function LoginPage() {
           description: "Welcome back, Admin!",
         });
         router.push('/admin');
-      } else if (technician && password === technician.password) {
-        localStorage.setItem('user', JSON.stringify({ username: technician.name, role: 'technician' }));
+      } else if (username === 'technician@1234' && password === '@Technician1234') {
+        localStorage.setItem('user', JSON.stringify({ username: 'technician@1234', role: 'technician' }));
         toast({
           title: "Login Successful",
-          description: `Welcome back, Technician ${technician.name}!`,
+          description: `Welcome back, Technician!`,
         });
         router.push('/technician');
       }
@@ -68,6 +68,13 @@ export default function LoginPage() {
         toast({
           title: "Login Successful",
           description: "Welcome back, user123!",
+        });
+        router.push('/profile');
+      } else if (username === 'joseph komezusenge' && password === '@Joe12345678') {
+        localStorage.setItem('user', JSON.stringify({ username: 'joseph komezusenge', role: 'consumer', meterId: 'METER-JOE-789', location: 'Gasabo' }));
+        toast({
+          title: "Login Successful",
+          description: "Welcome back, Joseph Komezusenge!",
         });
         router.push('/profile');
       }
