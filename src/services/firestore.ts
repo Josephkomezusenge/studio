@@ -7,6 +7,7 @@ export interface NewConsumer {
     meterId: string;
     phoneNumber: string;
     location: string;
+    role: 'consumer';
     createdAt: Timestamp;
 }
 

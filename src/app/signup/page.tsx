@@ -62,6 +62,7 @@ export default function SignupPage() {
       meterId,
       phoneNumber,
       location,
+      role: 'consumer',
     });
 
     if (firestoreResult.success) {
