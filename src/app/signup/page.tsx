@@ -12,8 +12,9 @@ import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { addConsumerToFirestore } from '@/services/firestore';
-import { Separator } from '@/components/ui/separator';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { collection, getDocs, query, where } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
 
 export default function SignupPage() {
   const [username, setUsername] = useState('');
@@ -57,36 +58,70 @@ export default function SignupPage() {
 
     setLoading(true);
 
-    // Save to Firestore, which is our primary database for consumers
-    const firestoreResult = await addConsumerToFirestore({
-      username,
-      meterId,
-      phoneNumber,
-      location,
-      role: 'consumer',
-    });
+    try {
+        // Check for duplicate username or meterId
+        const consumersRef = collection(db, "consumers");
+        const usernameQuery = query(consumersRef, where("username", "==", username));
+        const meterIdQuery = query(consumersRef, where("meterId", "==", meterId));
 
-    if (firestoreResult.success) {
-      // Also save user credentials to localStorage for login simulation
-      const existingUsers = JSON.parse(localStorage.getItem('signed_up_users') || '[]');
-      const newUser = { username, password, meterId, phoneNumber, location, role: 'consumer' };
-      existingUsers.push(newUser);
-      localStorage.setItem('signed_up_users', JSON.stringify(existingUsers));
+        const [usernameSnapshot, meterIdSnapshot] = await Promise.all([
+            getDocs(usernameQuery),
+            getDocs(meterIdQuery),
+        ]);
 
-      toast({
-        title: "Account Created",
-        description: "You can now log in with your new credentials.",
-      });
-      router.push('/login');
-    } else {
-      toast({
-        title: "Signup Failed",
-        description: firestoreResult.error || "Could not create your account. Please try again.",
-        variant: "destructive",
-      });
+        if (!usernameSnapshot.empty) {
+            toast({
+                title: "Signup Failed",
+                description: "This username is already taken. Please choose another one.",
+                variant: "destructive",
+            });
+            setLoading(false);
+            return;
+        }
+
+        if (!meterIdSnapshot.empty) {
+            toast({
+                title: "Signup Failed",
+                description: "This meter ID is already registered. Please check the ID and try again.",
+                variant: "destructive",
+            });
+            setLoading(false);
+            return;
+        }
+
+        // Save to Firestore, which is our primary database for consumers
+        const firestoreResult = await addConsumerToFirestore({
+          username,
+          meterId,
+          phoneNumber,
+          location,
+          role: 'consumer',
+        });
+
+        if (firestoreResult.success) {
+          // Also save user credentials to localStorage for login simulation
+          const existingUsers = JSON.parse(localStorage.getItem('signed_up_users') || '[]');
+          const newUser = { username, password, meterId, phoneNumber, location, role: 'consumer' };
+          existingUsers.push(newUser);
+          localStorage.setItem('signed_up_users', JSON.stringify(existingUsers));
+
+          toast({
+            title: "Account Created",
+            description: "You can now log in with your new credentials.",
+          });
+          router.push('/login');
+        } else {
+          throw new Error(firestoreResult.error || "Could not create your account.");
+        }
+    } catch (error) {
+        toast({
+            title: "Signup Failed",
+            description: (error instanceof Error) ? error.message : "An unknown error occurred. Please try again.",
+            variant: "destructive",
+        });
+    } finally {
+        setLoading(false);
     }
-
-    setLoading(false);
   };
 
   return (
@@ -250,3 +285,5 @@ export default function SignupPage() {
     </div>
   );
 }
+
+    
