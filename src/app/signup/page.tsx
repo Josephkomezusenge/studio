@@ -13,8 +13,9 @@ import Link from 'next/link';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { addConsumerToFirestore } from '@/services/firestore';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { collection, getDocs, query, where } from 'firebase/firestore';
+import { collection, getDocs, query, where, or } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
+import { Separator } from '@/components/ui/separator';
 
 export default function SignupPage() {
   const [username, setUsername] = useState('');
@@ -59,37 +60,33 @@ export default function SignupPage() {
     setLoading(true);
 
     try {
-        // Check for duplicate username or meterId
         const consumersRef = collection(db, "consumers");
-        const usernameQuery = query(consumersRef, where("username", "==", username));
-        const meterIdQuery = query(consumersRef, where("meterId", "==", meterId));
+        const duplicateCheckQuery = query(consumersRef, or(
+            where("username", "==", username),
+            where("meterId", "==", meterId)
+        ));
 
-        const [usernameSnapshot, meterIdSnapshot] = await Promise.all([
-            getDocs(usernameQuery),
-            getDocs(meterIdQuery),
-        ]);
+        const querySnapshot = await getDocs(duplicateCheckQuery);
 
-        if (!usernameSnapshot.empty) {
+        if (!querySnapshot.empty) {
+            let errorMessage = "";
+            querySnapshot.forEach(doc => {
+                const data = doc.data();
+                if (data.username === username) {
+                    errorMessage = "This username is already taken. Please choose another one.";
+                } else if (data.meterId === meterId) {
+                    errorMessage = "This meter ID is already registered. Please check the ID and try again.";
+                }
+            });
             toast({
                 title: "Signup Failed",
-                description: "This username is already taken. Please choose another one.",
+                description: errorMessage,
                 variant: "destructive",
             });
             setLoading(false);
             return;
         }
 
-        if (!meterIdSnapshot.empty) {
-            toast({
-                title: "Signup Failed",
-                description: "This meter ID is already registered. Please check the ID and try again.",
-                variant: "destructive",
-            });
-            setLoading(false);
-            return;
-        }
-
-        // Save to Firestore, which is our primary database for consumers
         const firestoreResult = await addConsumerToFirestore({
           username,
           meterId,
@@ -99,7 +96,6 @@ export default function SignupPage() {
         });
 
         if (firestoreResult.success) {
-          // Also save user credentials to localStorage for login simulation
           const existingUsers = JSON.parse(localStorage.getItem('signed_up_users') || '[]');
           const newUser = { username, password, meterId, phoneNumber, location, role: 'consumer' };
           existingUsers.push(newUser);
@@ -285,3 +281,5 @@ export default function SignupPage() {
     </div>
   );
 }
+
+    
