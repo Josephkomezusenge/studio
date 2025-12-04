@@ -247,12 +247,7 @@ let currentBalance = 12.5;
 
 const LOW_BALANCE_THRESHOLD = 10;
 
-const mockDelay = (ms: number) => new Promise(res => setTimeout(res, ms));
-
-
 export async function getConsumerDashboardData(): Promise<ConsumerDashboardData> {
-    await mockDelay(500);
-
     const dailyConsumption = [
         { day: "Mon", usage: parseFloat((Math.random() * (7 - 2) + 2).toFixed(2)) },
         { day: "Tue", usage: parseFloat((Math.random() * (7 - 2) + 2).toFixed(2)) },

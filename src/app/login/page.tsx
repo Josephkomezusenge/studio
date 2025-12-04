@@ -26,75 +26,72 @@ export default function LoginPage() {
     e.preventDefault();
     setLoading(true);
 
-    // Simulate API call
-    setTimeout(async () => {
-      const signedUpUsers = JSON.parse(localStorage.getItem('signed_up_users') || '[]');
-      const signedUpUser = signedUpUsers.find((u: any) => u.username === username && u.password === password);
-      
-      const consumer = await getConsumerByName(username);
-      const technician = await getTechnicianByName(username);
+    const signedUpUsers = JSON.parse(localStorage.getItem('signed_up_users') || '[]');
+    const signedUpUser = signedUpUsers.find((u: any) => u.username === username && u.password === password);
+    
+    const consumer = await getConsumerByName(username);
+    const technician = await getTechnicianByName(username);
 
-      if (username === 'dispatch@123' && password === '@Reg123') {
-        localStorage.setItem('user', JSON.stringify({ username: 'REG Dispatch', role: 'dispatch' }));
-        toast({
-          title: "Login Successful",
-          description: "Welcome back, REG Dispatch!",
-        });
-        router.push('/');
-      } else if (username === 'admin123' && password === '@admin123') {
-        localStorage.setItem('user', JSON.stringify({ username: 'Admin', role: 'admin' }));
-        toast({
-          title: "Login Successful",
-          description: "Welcome back, Admin!",
-        });
-        router.push('/admin');
-      } else if (username === 'technician@1234' && password === '@Technician1234') {
-        localStorage.setItem('user', JSON.stringify({ username: 'technician@1234', role: 'technician' }));
-        toast({
-          title: "Login Successful",
-          description: `Welcome back, Technician!`,
-        });
-        router.push('/technician');
-      }
-      else if (signedUpUser) {
-         localStorage.setItem('user', JSON.stringify({ username: signedUpUser.username, role: 'consumer', meterId: signedUpUser.meterId, location: signedUpUser.location }));
-        toast({
-          title: "Login Successful",
-          description: `Welcome back, ${signedUpUser.username}!`,
-        });
-        router.push('/profile');
-      } else if (username === 'user123' && password === '@user123') {
-        localStorage.setItem('user', JSON.stringify({ username: 'user123', role: 'consumer', meterId: 'METER-USR-123', location: 'Kigali' }));
-        toast({
-          title: "Login Successful",
-          description: "Welcome back, user123!",
-        });
-        router.push('/profile');
-      } else if (username === 'joseph komezusenge' && password === '@Joe12345678') {
-        localStorage.setItem('user', JSON.stringify({ username: 'joseph komezusenge', role: 'consumer', meterId: 'METER-JOE-789', location: 'Gasabo' }));
-        toast({
-          title: "Login Successful",
-          description: "Welcome back, Joseph Komezusenge!",
-        });
-        router.push('/profile');
-      }
-      else if (consumer && password === 'password') { // Generic password for seeded data
-         localStorage.setItem('user', JSON.stringify({ username: consumer.name, role: 'consumer', meterId: consumer.id, location: consumer.location }));
-        toast({
-          title: "Login Successful",
-          description: `Welcome back, ${consumer.name}!`,
-        });
-        router.push('/profile');
-      }
-      else {
-        toast({
-          title: "Login Failed",
-          description: "Invalid username or password.",
-          variant: "destructive",
-        });
-      }
-      setLoading(false);
-    }, 1000);
+    if (username === 'dispatch@123' && password === '@Reg123') {
+      localStorage.setItem('user', JSON.stringify({ username: 'REG Dispatch', role: 'dispatch' }));
+      toast({
+        title: "Login Successful",
+        description: "Welcome back, REG Dispatch!",
+      });
+      router.push('/');
+    } else if (username === 'admin123' && password === '@admin123') {
+      localStorage.setItem('user', JSON.stringify({ username: 'Admin', role: 'admin' }));
+      toast({
+        title: "Login Successful",
+        description: "Welcome back, Admin!",
+      });
+      router.push('/admin');
+    } else if (username === 'technician@1234' && password === '@Technician1234') {
+      localStorage.setItem('user', JSON.stringify({ username: 'technician@1234', role: 'technician' }));
+      toast({
+        title: "Login Successful",
+        description: `Welcome back, Technician!`,
+      });
+      router.push('/technician');
+    }
+    else if (signedUpUser) {
+        localStorage.setItem('user', JSON.stringify({ username: signedUpUser.username, role: 'consumer', meterId: signedUpUser.meterId, location: signedUpUser.location }));
+      toast({
+        title: "Login Successful",
+        description: `Welcome back, ${signedUpUser.username}!`,
+      });
+      router.push('/profile');
+    } else if (username === 'user123' && password === '@user123') {
+      localStorage.setItem('user', JSON.stringify({ username: 'user123', role: 'consumer', meterId: 'METER-USR-123', location: 'Kigali' }));
+      toast({
+        title: "Login Successful",
+        description: "Welcome back, user123!",
+      });
+      router.push('/profile');
+    } else if (username === 'joseph komezusenge' && password === '@Joe12345678') {
+      localStorage.setItem('user', JSON.stringify({ username: 'joseph komezusenge', role: 'consumer', meterId: 'METER-JOE-789', location: 'Gasabo' }));
+      toast({
+        title: "Login Successful",
+        description: "Welcome back, Joseph Komezusenge!",
+      });
+      router.push('/profile');
+    }
+    else if (consumer && password === 'password') { // Generic password for seeded data
+        localStorage.setItem('user', JSON.stringify({ username: consumer.name, role: 'consumer', meterId: consumer.id, location: consumer.location }));
+      toast({
+        title: "Login Successful",
+        description: `Welcome back, ${consumer.name}!`,
+      });
+      router.push('/profile');
+    }
+    else {
+      toast({
+        title: "Login Failed",
+        description: "Invalid username or password.",
+        variant: "destructive",
+      });
+    }
+    setLoading(false);
   };
 
   return (

@@ -20,15 +20,11 @@ let costSettings: CostSettings = {
     }
 };
 
-const mockDelay = (ms: number) => new Promise(res => setTimeout(res, ms));
-
 export async function getCostSettings(): Promise<CostSettings> {
-    await mockDelay(100);
     return Promise.resolve(costSettings);
 }
 
 export async function updateCostSettings(newSettings: Partial<CostSettings>): Promise<CostSettings> {
-    await mockDelay(200);
     costSettings = { ...costSettings, ...newSettings };
     return Promise.resolve(costSettings);
 }

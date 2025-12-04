@@ -21,22 +21,15 @@ let technicians: Technician[] = [
     { id: 'tech_004', name: 'Grace I.', specialization: 'High-Voltage', status: 'inactive', email: 'grace.i@reg.rw', phoneNumber: '0788456789', password: 'password123' },
 ];
 
-
-const mockDelay = (ms: number) => new Promise(res => setTimeout(res, ms));
-
-
 export async function getTechnicians(): Promise<Technician[]> {
-    await mockDelay(500);
     return Promise.resolve(technicians);
 }
 
 export async function getTechnicianByName(name: string): Promise<Technician | undefined> {
-    await mockDelay(100);
     return Promise.resolve(technicians.find(t => t.name === name));
 }
 
 export async function addTechnician(technicianData: Omit<Technician, 'id'>): Promise<Technician> {
-    await mockDelay(300);
     const newTechnician: Technician = {
         ...technicianData,
         id: `tech_${Math.random().toString(36).substr(2, 9)}`,
@@ -46,7 +39,6 @@ export async function addTechnician(technicianData: Omit<Technician, 'id'>): Pro
 }
 
 export async function updateTechnician(technicianId: string, updates: Partial<Omit<Technician, 'id'>>): Promise<Technician> {
-    await mockDelay(300);
     let technicianToUpdate = technicians.find(u => u.id === technicianId);
     if (technicianToUpdate) {
         technicianToUpdate = { ...technicianToUpdate, ...updates };
@@ -57,7 +49,6 @@ export async function updateTechnician(technicianId: string, updates: Partial<Om
 }
 
 export async function deleteTechnician(technicianId: string): Promise<{ success: boolean }> {
-    await mockDelay(300);
     const initialLength = technicians.length;
     technicians = technicians.filter(u => u.id !== technicianId);
     if (technicians.length < initialLength) {

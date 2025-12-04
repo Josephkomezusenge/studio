@@ -49,10 +49,7 @@ let activities: Activity[] = [
 
 ];
 
-const mockDelay = (ms: number) => new Promise(res => setTimeout(res, ms));
-
 export async function addActivity(activityData: Omit<Activity, 'id' | 'timestamp'>) {
-    await mockDelay(100);
     const newActivity: Activity = {
         ...activityData,
         id: `act_${Math.random().toString(36).substr(2, 9)}`,
@@ -62,12 +59,10 @@ export async function addActivity(activityData: Omit<Activity, 'id' | 'timestamp
 }
 
 export async function getRecentActivities(): Promise<Activity[]> {
-    await mockDelay(600);
     return Promise.resolve(activities.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()));
 }
 
 export async function deleteActivity(activityId: string): Promise<{ success: boolean }> {
-    await mockDelay(300);
     const initialLength = activities.length;
     activities = activities.filter(a => a.id !== activityId);
     if (activities.length < initialLength) {
@@ -77,7 +72,6 @@ export async function deleteActivity(activityId: string): Promise<{ success: boo
 }
 
 export async function getUserActivityReport(username: string): Promise<UserActivityReport> {
-    await mockDelay(400);
     const userActivities = activities.filter(act => act.user === username);
 
     const report: UserActivityReport = {
@@ -93,12 +87,10 @@ export async function getUserActivityReport(username: string): Promise<UserActiv
 
 
 export async function getUsers(): Promise<Omit<User, 'password'>[]> {
-    await mockDelay(500);
     return Promise.resolve(users.map(({ password, ...user }) => user)); // Don't send password to client
 }
 
 export async function addUser(userData: Omit<User, 'id' | 'lastLogin'>): Promise<Omit<User, 'password'>> {
-    await mockDelay(300);
     const newUser: User = {
         ...userData,
         id: `usr_${Math.random().toString(36).substr(2, 9)}`,
@@ -110,7 +102,6 @@ export async function addUser(userData: Omit<User, 'id' | 'lastLogin'>): Promise
 }
 
 export async function updateUser(userId: string, updates: Partial<Omit<User, 'id' | 'lastLogin'>>): Promise<Omit<User, 'password'>> {
-    await mockDelay(300);
     let userToUpdate = users.find(u => u.id === userId);
     if (userToUpdate) {
         // In a real app, handle password hashing if a new password is provided
@@ -132,7 +123,6 @@ export async function updateUser(userId: string, updates: Partial<Omit<User, 'id
 }
 
 export async function deleteUser(userId: string, username: string): Promise<{ success: boolean }> {
-    await mockDelay(300);
     const initialLength = users.length;
     // Attempt to delete from mock user list by ID
     users = users.filter(u => u.id !== userId);
