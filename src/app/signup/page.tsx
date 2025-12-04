@@ -7,12 +7,13 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Zap, User, Gauge, Phone, Lock, MapPin, Eye, EyeOff } from 'lucide-react';
+import { Zap, User, Gauge, Phone, Lock, MapPin, Eye, EyeOff, Shield } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { addConsumerToFirestore } from '@/services/firestore';
 import { Separator } from '@/components/ui/separator';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 export default function SignupPage() {
   const [username, setUsername] = useState('');
@@ -217,6 +218,20 @@ export default function SignupPage() {
                   )}
                 </button>
               </div>
+            </div>
+            <div className="space-y-2">
+                <Label htmlFor="role">Role</Label>
+                <div className="relative">
+                    <Shield className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Select defaultValue="consumer" disabled>
+                        <SelectTrigger className="pl-10">
+                            <SelectValue placeholder="Select a role" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="consumer">Consumer</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
             </div>
              <Button type="submit" className="w-full" disabled={loading}>
               {loading ? 'Creating Account...' : 'Sign Up'}
