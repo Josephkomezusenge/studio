@@ -161,20 +161,12 @@ export async function getConsumers(): Promise<Consumer[]> {
                 balance: Math.floor(Math.random() * 200), // Random balance
             };
         });
+        
+        return firestoreConsumers;
 
-        // Combine seeded data with Firestore data, avoiding duplicates
-        const combinedConsumers = [...consumers];
-        firestoreConsumers.forEach(newConsumer => {
-            if (!combinedConsumers.some(c => c.id === newConsumer.id || c.name === newConsumer.name)) {
-                combinedConsumers.push(newConsumer);
-            }
-        });
-
-        return combinedConsumers;
     } catch (error) {
         console.error("Error fetching consumers from Firestore:", error);
-        // Fallback to only seeded data in case of an error
-        return consumers;
+        return [];
     }
 }
 
