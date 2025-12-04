@@ -65,36 +65,56 @@ export function ConsumerList() {
   });
 
   useEffect(() => {
-    setLoading(true);
-    const consumersCollection = collection(db, "consumers");
-    const q = query(consumersCollection, orderBy("createdAt", "desc"));
+    const fetchInitialAndSubscribe = async () => {
+        setLoading(true);
+        
+        // Fetch initial seeded consumers
+        const seededConsumers = await getConsumers();
+        const seededDisplayConsumers: DisplayConsumer[] = seededConsumers.map(c => ({
+            id: c.id,
+            username: c.name,
+            phoneNumber: c.phoneNumber || 'N/A',
+            location: c.location,
+            meterId: c.id,
+            createdAt: c.createdAt || new Date(),
+            status: c.status,
+            balance: c.balance,
+        }));
 
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      const firestoreConsumers: DisplayConsumer[] = snapshot.docs.map(doc => {
-        const data = doc.data();
-        return {
-          id: doc.id,
-          username: data.username || 'N/A',
-          phoneNumber: data.phoneNumber || 'N/A',
-          location: data.location || 'N/A',
-          meterId: data.meterId || 'N/A',
-          createdAt: data.createdAt ? data.createdAt.toDate() : new Date(),
-          status: 'Active' as 'Active',
-          balance: Math.floor(Math.random() * 200), // Random balance
-        };
-      });
-      
-      setAllConsumers(firestoreConsumers);
-      setLoading(false);
+        const consumersCollection = collection(db, "consumers");
+        const q = query(consumersCollection, orderBy("createdAt", "desc"));
 
-    }, (error) => {
-        console.error("Error fetching consumers:", error);
-        setLoading(false);
-    });
+        const unsubscribe = onSnapshot(q, (snapshot) => {
+            const firestoreConsumers: DisplayConsumer[] = snapshot.docs.map(doc => {
+                const data = doc.data();
+                return {
+                    id: doc.id,
+                    username: data.username || 'N/A',
+                    phoneNumber: data.phoneNumber || 'N/A',
+                    location: data.location || 'N/A',
+                    meterId: data.meterId || 'N/A',
+                    createdAt: data.createdAt ? data.createdAt.toDate() : new Date(),
+                    status: 'Active' as 'Active',
+                    balance: Math.floor(Math.random() * 200), // Random balance
+                };
+            });
+            
+            // Combine and remove duplicates
+            const combined = [...firestoreConsumers, ...seededDisplayConsumers];
+            const uniqueConsumers = Array.from(new Map(combined.map(item => [item.meterId, item])).values());
 
-    return () => {
-      unsubscribe();
+            setAllConsumers(uniqueConsumers);
+            setLoading(false);
+        }, (error) => {
+            console.error("Error fetching consumers:", error);
+            setAllConsumers(seededDisplayConsumers); // Fallback to seeded data on error
+            setLoading(false);
+        });
+
+        return () => unsubscribe();
     };
+
+    fetchInitialAndSubscribe();
   }, []);
 
   useEffect(() => {
@@ -298,7 +318,3 @@ export function ConsumerList() {
     </>
   );
 }
-
-    
-
-    
