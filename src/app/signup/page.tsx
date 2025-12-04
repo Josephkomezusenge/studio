@@ -69,7 +69,7 @@ export default function SignupPage() {
         const querySnapshot = await getDocs(duplicateCheckQuery);
 
         if (!querySnapshot.empty) {
-            let errorMessage = "";
+            let errorMessage = "A user with this username or meter ID already exists.";
             querySnapshot.forEach(doc => {
                 const data = doc.data();
                 if (data.username === username) {
@@ -96,6 +96,7 @@ export default function SignupPage() {
         });
 
         if (firestoreResult.success) {
+          // Now save credentials to local storage for login simulation
           const existingUsers = JSON.parse(localStorage.getItem('signed_up_users') || '[]');
           const newUser = { username, password, meterId, phoneNumber, location, role: 'consumer' };
           existingUsers.push(newUser);
@@ -107,7 +108,7 @@ export default function SignupPage() {
           });
           router.push('/login');
         } else {
-          throw new Error(firestoreResult.error || "Could not create your account.");
+          throw new Error(firestoreResult.error || "Could not create your account in the database.");
         }
     } catch (error) {
         toast({
@@ -280,6 +281,5 @@ export default function SignupPage() {
       </Card>
     </div>
   );
-}
 
     
