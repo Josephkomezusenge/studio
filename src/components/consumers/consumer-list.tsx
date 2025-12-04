@@ -64,26 +64,8 @@ export function ConsumerList() {
     status: 'all',
   });
 
-  const fetchInitialConsumers = async () => {
-    setLoading(true);
-    const staticConsumers = await getConsumers();
-    const formattedStaticConsumers: DisplayConsumer[] = staticConsumers.map(c => ({
-        id: c.id,
-        username: c.name,
-        phoneNumber: 'N/A', 
-        location: c.location,
-        meterId: c.id,
-        createdAt: null,
-        status: c.status,
-        balance: c.balance,
-    }));
-    setAllConsumers(formattedStaticConsumers);
-    setLoading(false);
-  }
-
   useEffect(() => {
-    fetchInitialConsumers();
-
+    setLoading(true);
     const consumersCollection = collection(db, "consumers");
     const q = query(consumersCollection, orderBy("createdAt", "desc"));
 
@@ -98,25 +80,16 @@ export function ConsumerList() {
           meterId: data.meterId || 'N/A',
           createdAt: data.createdAt ? data.createdAt.toDate() : new Date(),
           status: 'Active' as 'Active',
-          balance: Math.floor(Math.random() * 200),
+          balance: Math.floor(Math.random() * 200), // Random balance
         };
       });
       
-      setAllConsumers(prevConsumers => {
-         const combined = [...firestoreConsumers, ...prevConsumers.filter(p => !firestoreConsumers.some(f => f.meterId === p.meterId))];
-         const unique = Array.from(new Map(combined.map(item => [item.meterId, item])).values());
-         return unique;
-      });
-
-      if(loading){
-        setLoading(false);
-      }
+      setAllConsumers(firestoreConsumers);
+      setLoading(false);
 
     }, (error) => {
         console.error("Error fetching consumers:", error);
-        if(loading){
-            setLoading(false);
-        }
+        setLoading(false);
     });
 
     return () => {
@@ -301,7 +274,7 @@ export function ConsumerList() {
                                <div className="flex-grow">
                                  <CardTitle className="text-xl">
                                     {consumer.username}
-                                </CardTitle>
+                                 </CardTitle>
                                 <CardDescription className="flex items-center gap-1.5"><MapPin size={14}/>{consumer.location}</CardDescription>
                                </div>
                             </CardHeader>
@@ -325,5 +298,7 @@ export function ConsumerList() {
     </>
   );
 }
+
+    
 
     

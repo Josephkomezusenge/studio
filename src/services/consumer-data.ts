@@ -95,142 +95,7 @@ export interface ConsumerDashboardData {
     notifications: Notification[];
 }
 
-let consumers: Consumer[] = [
-    {
-        id: "METER-001",
-        name: "Alice U.",
-        location: "Kacyiru, Kigali",
-        gpsData: "1.9441° S, 30.0619° E",
-        meterReadings: [120, 125, 130, 132, 138, 145, 150],
-        normalConsumptionPattern: [5, 5, 2, 6, 7, 5, 5],
-        status: "Active",
-        balance: 45.7,
-        phoneNumber: "0788111222",
-        createdAt: subMonths(new Date(), 2),
-        incidents: [
-            {
-                id: "CASE-87654",
-                date: "2024-07-25T10:00:00Z",
-                status: "In Progress",
-                report: "Meter appears to have been tampered with. The seal is broken and there are visible scratches on the casing. Consumption has dropped by 50% in the last week, which is highly suspicious.",
-                meterId: "METER-001",
-                location: "Kacyiru, Kigali",
-            },
-        ],
-    },
-    {
-        id: "METER-002",
-        name: "Bob K.",
-        location: "Kimihurura, Kigali",
-        gpsData: "1.9564° S, 30.0821° E",
-        meterReadings: [200, 210, 220, 235, 250, 260, 275],
-        normalConsumptionPattern: [10, 10, 15, 15, 10, 15, 15],
-        status: "Active",
-        balance: 120.1,
-        phoneNumber: "0788222333",
-        createdAt: subMonths(new Date(), 3),
-        incidents: [
-            {
-                id: "CASE-87653",
-                date: "2024-07-24T14:30:00Z",
-                status: "Resolved",
-                report: "A bypass connection was found, illegally diverting power to a neighboring unauthorized structure. The illegal connection has been removed and the meter recalibrated.",
-                meterId: "METER-002",
-                location: "Kimihurura, Kigali",
-                assignedTechnician: "John K.",
-                assignmentDate: "2024-07-24T15:00:00Z",
-                resolutionDate: "2024-07-25T11:00:00Z",
-                resolutionDeadline: "2024-07-25T17:00:00Z",
-                resolution: {
-                    details: "Technician identified and removed an illegal bypass. Meter functionality has been restored to normal.",
-                    beforePhotoUrl: "https://placehold.co/600x400.png",
-                    afterPhotoUrl: "https://placehold.co/600x400.png"
-                }
-            },
-        ],
-    },
-     {
-        id: "METER-003",
-        name: "Charlie M.",
-        location: "Gisozi, Kigali",
-        gpsData: "1.9217° S, 30.0631° E",
-        meterReadings: [50, 55, 58, 60, 62, 65, 70],
-        normalConsumptionPattern: [5, 3, 2, 2, 3, 5, 5],
-        status: "Active",
-        balance: 8.2,
-        phoneNumber: "0788333444",
-        createdAt: subMonths(new Date(), 1),
-        incidents: [
-             {
-                id: "CASE-87652",
-                date: "2024-07-23T09:00:00Z",
-                status: "In Progress",
-                report: "Sudden and unexplained drop in consumption. No visual signs of tampering, but the meter readings are inconsistent with historical data for this user. Possible internal fault or sophisticated tampering.",
-                meterId: "METER-003",
-                location: "Gisozi, Kigali",
-                assignedTechnician: "Mary N.",
-                assignmentDate: "2024-07-23T10:00:00Z",
-                resolutionDeadline: "2024-07-26T17:00:00Z",
-                progressNotes: "Technician is on site and has begun diagnostics. Preliminary findings suggest a potential software issue with the meter's reporting."
-            },
-        ],
-    },
-    {
-        id: "METER-004",
-        name: "David T.",
-        location: "Remera, Kigali",
-        gpsData: "1.9634° S, 30.1065° E",
-        meterReadings: [300, 310, 320, 325, 330, 340, 350],
-        normalConsumptionPattern: [10, 10, 5, 5, 10, 10, 10],
-        status: "Active",
-        balance: 75.0,
-        phoneNumber: "0788444555",
-        createdAt: subMonths(new Date(), 4),
-        incidents: [
-            {
-                id: "CASE-87651",
-                date: "2024-07-22T11:00:00Z",
-                status: 'To be rechecked',
-                report: "The user reported a complete power outage. A technician was dispatched and resolved the issue by replacing a faulty circuit breaker. However, the user is now reporting abnormally high readings.",
-                meterId: "METER-004",
-                location: "Remera, Kigali",
-                assignedTechnician: "Peter M.",
-                assignmentDate: "2024-07-22T12:00:00Z",
-                resolutionDate: "2024-07-22T16:00:00Z",
-                resolutionDeadline: "2024-07-24T17:00:00Z",
-                 resolution: {
-                    details: "Replaced main breaker. Power restored.",
-                    beforePhotoUrl: "https://placehold.co/600x400.png",
-                    afterPhotoUrl: "https://placehold.co/600x400.png"
-                }
-            },
-        ],
-    },
-     {
-        id: "METER-005",
-        name: "Eva G.",
-        location: "Nyamirambo, Kigali",
-        gpsData: "1.9772° S, 30.0409° E",
-        meterReadings: [150, 155, 160, 162, 165, 170, 175],
-        normalConsumptionPattern: [5, 5, 2, 3, 5, 5, 5],
-        status: "Active",
-        balance: 15.5,
-        phoneNumber: "0788555666",
-        createdAt: subMonths(new Date(), 1),
-        incidents: [
-             {
-                id: "CASE-87650",
-                date: "2024-07-21T08:00:00Z",
-                status: 'In Progress',
-                report: "Anonymous tip-off about an illegal connection at this location. No significant data anomaly detected, but a physical inspection is required to verify the claim.",
-                meterId: "METER-005",
-                 assignedTechnician: "technician@1234",
-                assignmentDate: "2024-07-25T16:00:00Z",
-                resolutionDeadline: "2024-07-28T17:00:00Z",
-            },
-        ],
-    },
-];
+let consumers: Consumer[] = [];
 
 let mockBillingHistory: Omit<BillingHistoryItem, 'units'>[] = [
     { id: 'TXN-ABC123', date: '2024-07-20T10:00:00Z', amount: 5000, status: 'Completed', meterId: 'METER-001' },
@@ -272,7 +137,7 @@ export async function getConsumerDashboardData(): Promise<ConsumerDashboardData>
         dailyConsumption: dailyConsumption,
         notifications: mockNotifications.sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime()),
     };
-    return Promise.resolve(data);
+    return data;
 }
 
 
@@ -366,10 +231,10 @@ export async function getConsumerByName(name: string): Promise<Consumer | undefi
   const consumer = allConsumers.find(c => c.name === name);
   if (!consumer) return undefined;
   const hasUnresolvedIncident = consumer.incidents.some(incident => incident.status !== 'Resolved');
-  return Promise.resolve({
+  return {
     ...consumer,
     status: hasUnresolvedIncident ? 'Alert' : 'Active',
-  });
+  };
 }
 
 export async function getRecentIncidents(limit = 100): Promise<Incident[]> {
@@ -381,7 +246,7 @@ export async function getRecentIncidents(limit = 100): Promise<Incident[]> {
     }))
   );
   allIncidents.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-  return Promise.resolve(allIncidents.slice(0, limit));
+  return allIncidents.slice(0, limit);
 }
 
 export async function getIncidentsByTechnician(technicianName: string): Promise<Incident[]> {
@@ -414,7 +279,7 @@ export async function updateIncident(incidentId: string, updates: Partial<Incide
     });
 
     if (updatedIncident) {
-        return Promise.resolve(updatedIncident);
+        return updatedIncident;
     }
     
     throw new Error("Incident not found");
@@ -444,7 +309,7 @@ export async function getDashboardStats(): Promise<DashboardStats> {
         energyDistributed: { value: `${totalMwh} MWh`, change: "+12.2% from last month" },
         potentialRevenueLoss: { value: potentialRevenueLoss, change: "Based on active theft alerts" },
     };
-    return Promise.resolve(stats);
+    return stats;
 }
 
 export async function getMonthlyConsumptionData(): Promise<MonthlyConsumptionData[]> {
@@ -473,7 +338,7 @@ export async function getMonthlyConsumptionData(): Promise<MonthlyConsumptionDat
         theft: Math.floor(values.theft),
     }));
 
-    return Promise.resolve(data);
+    return data;
 }
 
 export async function getTheftHotspots(): Promise<TheftHotspot[]> {
@@ -499,7 +364,7 @@ export async function getTheftHotspots(): Promise<TheftHotspot[]> {
         left: `${Math.random() * (80 - 20) + 20}%`,
     }));
     
-    return Promise.resolve(hotspots);
+    return hotspots;
 }
 
 export async function getTechnicianPerformance(): Promise<TechnicianPerformanceData[]> {
@@ -547,7 +412,7 @@ export async function getTechnicianPerformance(): Promise<TechnicianPerformanceD
         };
     });
 
-    return Promise.resolve(performanceData.sort((a,b) => b.kpi - a.kpi));
+    return performanceData.sort((a,b) => b.kpi - a.kpi);
 }
 
 async function updateConsumerNotifications() {
@@ -605,7 +470,7 @@ export async function addBillingHistoryItem(item: { amount: number; status: 'Com
     
     mockBillingHistory.unshift(newItem);
 
-    return Promise.resolve(newItem);
+    return newItem;
 }
 
 export async function getBillingHistory(): Promise<BillingHistoryItem[]> {
@@ -629,7 +494,7 @@ export async function getBillingHistory(): Promise<BillingHistoryItem[]> {
         return { ...item, units };
     });
 
-    return Promise.resolve(historyWithUnits.sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime()));
+    return historyWithUnits.sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 }
 
 export async function getBillingHistoryForConsumer(consumerId: string): Promise<BillingHistoryItem[]> {
@@ -644,18 +509,18 @@ export async function deleteBillingHistoryItem(itemId: string): Promise<{ succes
     const initialLength = mockBillingHistory.length;
     mockBillingHistory = mockBillingHistory.filter(item => item.id !== itemId);
     if (mockBillingHistory.length < initialLength) {
-        return Promise.resolve({ success: true });
+        return { success: true };
     }
-    return Promise.resolve({ success: false });
+    return { success: false };
 }
 
 export async function markNotificationAsRead(notificationId: string): Promise<{ success: boolean }> {
     const initialLength = mockNotifications.length;
     mockNotifications = mockNotifications.filter(n => n.id !== notificationId);
     if (mockNotifications.length < initialLength) {
-        return Promise.resolve({ success: true });
+        return { success: true };
     }
-    return Promise.resolve({ success: false });
+    return { success: false };
 }
 
 export async function getConsumersByLocation(location: string): Promise<Consumer[]> {
@@ -722,3 +587,5 @@ export async function deleteConsumer(consumerId: string, username: string): Prom
     // Also delete the associated login from localStorage simulation
     deleteUser(consumerId, username);
 }
+
+    
