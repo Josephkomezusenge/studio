@@ -13,6 +13,8 @@ import Link from 'next/link';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { getConsumerByName } from '@/services/consumer-data';
 import { getTechnicianByName } from '@/services/technician-data';
+import { collection, query, where, getDocs } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
 
 export default function LoginPage() {
   const [username, setUsername] = useState('');
@@ -26,71 +28,75 @@ export default function LoginPage() {
     e.preventDefault();
     setLoading(true);
 
-    const signedUpUsers = JSON.parse(localStorage.getItem('signed_up_users') || '[]');
-    const signedUpUser = signedUpUsers.find((u: any) => u.username === username && u.password === password);
-    
-    const consumer = await getConsumerByName(username);
-    const technician = await getTechnicianByName(username);
-
+    // Hardcoded admin/dispatch/technician logins
     if (username === 'dispatch@123' && password === '@Reg123') {
       localStorage.setItem('user', JSON.stringify({ username: 'REG Dispatch', role: 'dispatch' }));
-      toast({
-        title: "Login Successful",
-        description: "Welcome back, REG Dispatch!",
-      });
+      toast({ title: "Login Successful", description: "Welcome back, REG Dispatch!" });
       router.push('/');
+      setLoading(false);
+      return;
     } else if (username === 'admin123' && password === '@admin123') {
       localStorage.setItem('user', JSON.stringify({ username: 'Admin', role: 'admin' }));
-      toast({
-        title: "Login Successful",
-        description: "Welcome back, Admin!",
-      });
+      toast({ title: "Login Successful", description: "Welcome back, Admin!" });
       router.push('/admin');
+      setLoading(false);
+      return;
     } else if (username === 'technician@1234' && password === '@Technician1234') {
       localStorage.setItem('user', JSON.stringify({ username: 'technician@1234', role: 'technician' }));
-      toast({
-        title: "Login Successful",
-        description: `Welcome back, Technician!`,
-      });
+      toast({ title: "Login Successful", description: `Welcome back, Technician!` });
       router.push('/technician');
+      setLoading(false);
+      return;
     }
-    else if (signedUpUser) {
-        localStorage.setItem('user', JSON.stringify({ username: signedUpUser.username, role: 'consumer', meterId: signedUpUser.meterId, location: signedUpUser.location }));
-      toast({
-        title: "Login Successful",
-        description: `Welcome back, ${signedUpUser.username}!`,
-      });
-      router.push('/profile');
-    } else if (username === 'user123' && password === '@user123') {
-      localStorage.setItem('user', JSON.stringify({ username: 'user123', role: 'consumer', meterId: 'METER-USR-123', location: 'Kigali' }));
-      toast({
-        title: "Login Successful",
-        description: "Welcome back, user123!",
-      });
-      router.push('/profile');
-    } else if (username === 'joseph komezusenge' && password === '@Joe12345678') {
-      localStorage.setItem('user', JSON.stringify({ username: 'joseph komezusenge', role: 'consumer', meterId: 'METER-JOE-789', location: 'Gasabo' }));
-      toast({
-        title: "Login Successful",
-        description: "Welcome back, Joseph Komezusenge!",
-      });
-      router.push('/profile');
+
+    // Check localStorage for any user (including newly signed up)
+    const signedUpUsers = JSON.parse(localStorage.getItem('signed_up_users') || '[]');
+    const localUser = signedUpUsers.find((u: any) => u.username === username && u.password === password);
+
+    if (localUser) {
+        localStorage.setItem('user', JSON.stringify({ username: localUser.username, role: 'consumer', meterId: localUser.meterId, location: localUser.location }));
+        toast({ title: "Login Successful", description: `Welcome back, ${localUser.username}!` });
+        router.push('/profile');
+        setLoading(false);
+        return;
     }
-    else if (consumer && password === 'password') { // Generic password for seeded data
-        localStorage.setItem('user', JSON.stringify({ username: consumer.name, role: 'consumer', meterId: consumer.id, location: consumer.location }));
-      toast({
-        title: "Login Successful",
-        description: `Welcome back, ${consumer.name}!`,
-      });
-      router.push('/profile');
+
+    // Check Firestore if no local user is found
+    try {
+        const q = query(collection(db, "consumers"), where("username", "==", username));
+        const querySnapshot = await getDocs(q);
+
+        if (!querySnapshot.empty) {
+            // A user with this username exists in the database.
+            // Now we need to find their password from the local simulation.
+            // This is not secure for production but matches the app's current auth model.
+            const storedUserWithPassword = signedUpUsers.find((u:any) => u.username === username);
+            
+            if (storedUserWithPassword && storedUserWithPassword.password === password) {
+                 const dbUserDoc = querySnapshot.docs[0];
+                 const dbUserData = dbUserDoc.data();
+                 localStorage.setItem('user', JSON.stringify({ username: dbUserData.username, role: 'consumer', meterId: dbUserData.meterId, location: dbUserData.location }));
+                 toast({ title: "Login Successful", description: `Welcome back, ${dbUserData.username}!` });
+                 router.push('/profile');
+            } else {
+                 toast({ title: "Login Failed", description: "Invalid username or password.", variant: "destructive" });
+            }
+        } else {
+             // Fallback for original seeded users with generic password
+            const seededConsumer = await getConsumerByName(username);
+            if (seededConsumer && password === 'password') {
+                localStorage.setItem('user', JSON.stringify({ username: seededConsumer.name, role: 'consumer', meterId: seededConsumer.id, location: seededConsumer.location }));
+                toast({ title: "Login Successful", description: `Welcome back, ${seededConsumer.name}!` });
+                router.push('/profile');
+            } else {
+                toast({ title: "Login Failed", description: "Invalid username or password.", variant: "destructive" });
+            }
+        }
+    } catch (error) {
+        console.error("Login error:", error);
+        toast({ title: "Login Failed", description: "An error occurred during login. Please try again.", variant: "destructive" });
     }
-    else {
-      toast({
-        title: "Login Failed",
-        description: "Invalid username or password.",
-        variant: "destructive",
-      });
-    }
+
     setLoading(false);
   };
 
