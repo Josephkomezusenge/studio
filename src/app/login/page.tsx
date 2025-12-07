@@ -28,7 +28,7 @@ export default function LoginPage() {
     e.preventDefault();
     setLoading(true);
 
-    // Hardcoded admin/dispatch/technician logins
+    // Hardcoded admin/dispatch/technician/consumer logins
     if (username === 'dispatch@123' && password === '@Reg123') {
       localStorage.setItem('user', JSON.stringify({ username: 'REG Dispatch', role: 'dispatch' }));
       toast({ title: "Login Successful", description: "Welcome back, REG Dispatch!" });
@@ -45,6 +45,22 @@ export default function LoginPage() {
       localStorage.setItem('user', JSON.stringify({ username: 'technician@1234', role: 'technician' }));
       toast({ title: "Login Successful", description: `Welcome back, Technician!` });
       router.push('/technician');
+      setLoading(false);
+      return;
+    } else if (username === 'joseph123' && password === '@joe123456') {
+      const user = { username: 'joseph123', role: 'consumer', meterId: 'METER-789', location: 'Kicukiro, Kigali' };
+      localStorage.setItem('user', JSON.stringify(user));
+      
+      // Also add to signed_up_users if not present for consistency
+      const signedUpUsers = JSON.parse(localStorage.getItem('signed_up_users') || '[]');
+      const userExists = signedUpUsers.some((u: any) => u.username === user.username);
+      if (!userExists) {
+        signedUpUsers.push({ ...user, password: password });
+        localStorage.setItem('signed_up_users', JSON.stringify(signedUpUsers));
+      }
+
+      toast({ title: "Login Successful", description: `Welcome back, ${user.username}!` });
+      router.push('/profile');
       setLoading(false);
       return;
     }
