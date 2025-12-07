@@ -30,28 +30,12 @@ export default function SignupPage() {
   const router = useRouter();
   const { toast } = useToast();
 
-  const validatePassword = (password: string) => {
-    const hasUpperCase = /[A-Z]/.test(password);
-    const hasNumber = /\d/.test(password);
-    const hasSpecialChar = /[!@#$%^&*(),.?":{}|<>]/.test(password);
-    return hasUpperCase && hasNumber && hasSpecialChar;
-  }
-
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
     if (password !== confirmPassword) {
       toast({
         title: "Signup Failed",
         description: "Passwords do not match.",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    if (!validatePassword(password)) {
-       toast({
-        title: "Password Not Strong Enough",
-        description: "Password must include at least one uppercase letter, one number, and one special character.",
         variant: "destructive",
       });
       return;
@@ -96,7 +80,6 @@ export default function SignupPage() {
         });
 
         if (firestoreResult.success) {
-          // Now save credentials to local storage for login simulation
           const existingUsers = JSON.parse(localStorage.getItem('signed_up_users') || '[]');
           const newUser = { username, password, meterId, phoneNumber, location, role: 'consumer' };
           existingUsers.push(newUser);
@@ -221,9 +204,6 @@ export default function SignupPage() {
                   )}
                 </button>
               </div>
-              <p id="password-hint" className="text-xs text-muted-foreground">
-                Must include an uppercase letter, a number, and a special character.
-              </p>
             </div>
              <div className="space-y-2">
               <Label htmlFor="confirm-password">Confirm Password</Label>
@@ -282,5 +262,3 @@ export default function SignupPage() {
     </div>
   );
 }
-
-    
