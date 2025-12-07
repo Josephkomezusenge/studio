@@ -35,19 +35,22 @@ export default function LoginPage() {
       router.push('/');
       setLoading(false);
       return;
-    } else if (username === 'admin123' && password === '@admin123') {
+    } 
+    if (username === 'admin123' && password === '@admin123') {
       localStorage.setItem('user', JSON.stringify({ username: 'Admin', role: 'admin' }));
       toast({ title: "Login Successful", description: "Welcome back, Admin!" });
       router.push('/admin');
       setLoading(false);
       return;
-    } else if (username === 'technician@1234' && password === '@Technician1234') {
+    } 
+    if (username === 'technician@1234' && password === '@Technician1234') {
       localStorage.setItem('user', JSON.stringify({ username: 'technician@1234', role: 'technician' }));
       toast({ title: "Login Successful", description: `Welcome back, Technician!` });
       router.push('/technician');
       setLoading(false);
       return;
-    } else if (username === 'joseph123' && password === '@joe123456') {
+    } 
+    if (username === 'joseph123' && password === '@joe123456') {
       const user = { username: 'joseph123', role: 'consumer', meterId: 'METER-789', location: 'Kicukiro, Kigali' };
       localStorage.setItem('user', JSON.stringify(user));
       
