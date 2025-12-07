@@ -259,7 +259,6 @@ export function TechnicianDashboardLayout({ children, onLanguageChange }: Techni
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuLabel>{t.myAccount}</DropdownMenuLabel>
-              <DropdownMenuSeparator />
               <div className="p-2 space-y-1">
                  <div className="flex items-center gap-2 text-sm">
                     <User className="h-4 w-4 text-muted-foreground" />

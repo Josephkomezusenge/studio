@@ -173,7 +173,7 @@ interface KwezaPowerDashboardProps {
     onLanguageChange?: (language: 'en' | 'fr' | 'rw') => void;
 }
 
-export function KwezaPowerDashboard({ children, onLanguageChange: onExternalLanguageChange }: KwezaPowerDashboardProps) {
+export function KwezaPowerDashboard({ children, onExternalLanguageChange }: KwezaPowerDashboardProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [incidentCounts, setIncidentCounts] = useState({
@@ -558,7 +558,6 @@ export function KwezaPowerDashboard({ children, onLanguageChange: onExternalLang
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuLabel>{t.myAccount}</DropdownMenuLabel>
-              <DropdownMenuSeparator />
               <DropdownMenuItem onSelect={() => router.push('/profile')}>{t.profile}</DropdownMenuItem>
               <DropdownMenuItem>{t.settings}</DropdownMenuItem>
               <DropdownMenuItem>{t.support}</DropdownMenuItem>
