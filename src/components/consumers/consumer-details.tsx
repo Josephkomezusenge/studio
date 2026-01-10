@@ -35,7 +35,7 @@ interface ConsumerDetailsProps {
 }
 
 export function ConsumerDetails({ params }: ConsumerDetailsProps) {
-    const consumerId = params.id;
+    const { id: consumerId } = params;
     const [consumer, setConsumer] = useState<Consumer | null>(null);
     const [billingHistory, setBillingHistory] = useState<BillingHistoryItem[]>([]);
     const [loading, setLoading] = useState(true);
@@ -65,7 +65,9 @@ export function ConsumerDetails({ params }: ConsumerDetailsProps) {
     };
 
     useEffect(() => {
-        fetchConsumerData();
+        if (consumerId) {
+            fetchConsumerData();
+        }
     }, [consumerId]);
 
     const handleFormOpen = () => {
