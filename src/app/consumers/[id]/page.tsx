@@ -8,7 +8,7 @@ export default function ConsumerDetailPage({ params }: { params: { id: string } 
   
   return (
     <KwezaPowerDashboard>
-      <ConsumerDetails params={params} />
+      <ConsumerDetails consumerId={params.id} />
     </KwezaPowerDashboard>
   );
 }

@@ -31,11 +31,10 @@ import { StatisticsChart } from "../profile/statistics-chart";
 import { ScrollArea } from "../ui/scroll-area";
 
 interface ConsumerDetailsProps {
-    params: { id: string };
+    consumerId: string;
 }
 
-export function ConsumerDetails({ params }: ConsumerDetailsProps) {
-    const { id: consumerId } = params;
+export function ConsumerDetails({ consumerId }: ConsumerDetailsProps) {
     const [consumer, setConsumer] = useState<Consumer | null>(null);
     const [billingHistory, setBillingHistory] = useState<BillingHistoryItem[]>([]);
     const [loading, setLoading] = useState(true);
