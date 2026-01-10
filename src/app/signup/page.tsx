@@ -15,7 +15,6 @@ import { addConsumerToFirestore } from '@/services/firestore';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { collection, getDocs, query, where, or } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
-import { Separator } from '@/components/ui/separator';
 
 export default function SignupPage() {
   const [username, setUsername] = useState('');
@@ -262,3 +261,5 @@ export default function SignupPage() {
     </div>
   );
 }
+
+    
