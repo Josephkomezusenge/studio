@@ -95,7 +95,121 @@ export interface ConsumerDashboardData {
     notifications: Notification[];
 }
 
-let consumers: Consumer[] = [];
+let consumers: Consumer[] = [
+    {
+        id: 'METER-001',
+        name: 'John Doe',
+        location: 'Kacyiru, Kigali',
+        gpsData: '1.9441° S, 30.0619° E',
+        meterReadings: [1200, 1250, 1280, 1310, 1345, 1380, 1420],
+        normalConsumptionPattern: [50, 40, 30, 35, 35, 40, 45],
+        status: 'Active',
+        balance: 150.5,
+        phoneNumber: '0788000001',
+        createdAt: subMonths(new Date(), 1),
+        incidents: [
+            {
+                id: 'CASE-87654',
+                date: '2024-07-20',
+                status: 'Pending',
+                report: 'Unusually low consumption reported, followed by a spike. Suspected meter tampering.',
+                meterId: 'METER-001',
+                location: 'Kacyiru, Kigali'
+            },
+            {
+                id: 'CASE-87650',
+                date: '2024-06-15',
+                status: 'Resolved',
+                report: 'Consumer reported a meter fault. Investigation found a loose connection.',
+                meterId: 'METER-001',
+                location: 'Kacyiru, Kigali',
+                assignedTechnician: 'Mary N.',
+                resolutionDate: '2024-06-16',
+                resolution: {
+                    details: "Found and tightened a loose connection at the meter base. System is now stable.",
+                    beforePhotoUrl: "https://placehold.co/600x400/f87171/ffffff?text=Loose+Wire",
+                    afterPhotoUrl: "https://placehold.co/600x400/4ade80/ffffff?text=Connection+Secured"
+                }
+            }
+        ]
+    },
+    {
+        id: 'METER-002',
+        name: 'Jane Smith',
+        location: 'Gisozi, Kigali',
+        gpsData: '1.9360° S, 30.0632° E',
+        meterReadings: [2000, 2010, 2020, 2025, 2030, 2035, 2040],
+        normalConsumptionPattern: [10, 10, 5, 5, 5, 5, 5],
+        status: 'Alert',
+        balance: 25.2,
+        phoneNumber: '0788000002',
+        createdAt: subMonths(new Date(), 3),
+        incidents: [
+            {
+                id: 'CASE-87651',
+                date: '2024-07-18',
+                status: 'In Progress',
+                report: 'Meter bypass detected. Consumption readings are flat despite the property being occupied.',
+                meterId: 'METER-002',
+                location: 'Gisozi, Kigali',
+                assignedTechnician: 'Peter M.',
+                assignmentDate: '2024-07-19',
+                resolutionDeadline: '2024-07-26',
+            }
+        ]
+    },
+    {
+        id: 'METER-003',
+        name: 'Peter Jones',
+        location: 'Kimihurura, Kigali',
+        gpsData: '1.9580° S, 30.0865° E',
+        meterReadings: [500, 550, 600, 650, 700, 750, 800],
+        normalConsumptionPattern: [50, 50, 50, 50, 50, 50, 50],
+        status: 'Inactive',
+        balance: 0,
+        phoneNumber: '0788000003',
+        createdAt: subMonths(new Date(), 6),
+        incidents: []
+    },
+     {
+        id: 'METER-004',
+        name: 'Alice Williams',
+        location: 'Kacyiru, Kigali',
+        gpsData: '1.9441° S, 30.0619° E',
+        meterReadings: [300, 320, 340, 360, 380, 400, 420],
+        normalConsumptionPattern: [20, 20, 20, 20, 20, 20, 20],
+        status: 'Active',
+        balance: 75.0,
+        phoneNumber: '0788000004',
+        createdAt: subMonths(new Date(), 2),
+        incidents: [
+             {
+                id: 'CASE-87652',
+                date: '2024-07-22',
+                status: 'To be rechecked',
+                report: 'Reported outage, but meter shows power. Technician noted unusual wiring.',
+                meterId: 'METER-004',
+                location: 'Kacyiru, Kigali',
+                assignedTechnician: 'Mary N.',
+                assignmentDate: '2024-07-23',
+                resolutionDeadline: '2024-07-25',
+            }
+        ]
+    },
+    {
+        id: 'METER-005',
+        name: 'Bob Brown',
+        location: 'Gisozi, Kigali',
+        gpsData: '1.9360° S, 30.0632° E',
+        meterReadings: [1500, 1550, 1600, 1650, 1700, 1750, 1800],
+        normalConsumptionPattern: [50, 50, 50, 50, 50, 50, 50],
+        status: 'Active',
+        balance: 300,
+        phoneNumber: '0788000005',
+        createdAt: subMonths(new Date(), 12),
+        incidents: []
+    }
+];
 
 let mockBillingHistory: Omit<BillingHistoryItem, 'units'>[] = [
     { id: 'TXN-ABC123', date: '2024-07-20T10:00:00Z', amount: 5000, status: 'Completed', meterId: 'METER-001' },
@@ -162,11 +276,15 @@ export async function getConsumers(): Promise<Consumer[]> {
             };
         });
         
-        return firestoreConsumers;
+        // Combine and remove duplicates, giving preference to Firestore data
+        const combined = [...firestoreConsumers, ...consumers];
+        const uniqueConsumers = Array.from(new Map(combined.map(item => [item.id, item])).values());
+        
+        return uniqueConsumers;
 
     } catch (error) {
         console.error("Error fetching consumers from Firestore:", error);
-        return [];
+        return consumers; // Fallback to mock data on error
     }
 }
 
