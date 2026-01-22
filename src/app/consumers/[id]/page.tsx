@@ -1,6 +1,4 @@
 
-'use client';
-
 import { KwezaPowerDashboard } from '@/components/dashboard/layout';
 import { ConsumerDetails } from '@/components/consumers/consumer-details';
 
