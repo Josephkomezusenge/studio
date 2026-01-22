@@ -95,7 +95,7 @@ export function SupportDialog({ isOpen, onClose }: SupportDialogProps) {
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-[425px] md:max-w-lg flex flex-col h-[70vh]">
         <DialogHeader>
-          <DialogTitle>AI Support Assistant</DialogTitle>
+          <DialogTitle>Kweza Support Assistant</DialogTitle>
           <DialogDescription>
             Ask me anything about the Kweza Power application or its policies.
           </DialogDescription>

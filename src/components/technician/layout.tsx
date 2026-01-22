@@ -1,4 +1,5 @@
 
+
 "use client"
 
 import React, { useEffect, useState } from 'react';
@@ -48,7 +49,7 @@ const translations = {
         logout: "Logout",
         needHelp: "Need Help?",
         helpDescription: "Contact our AI assistant for support with any questions.",
-        aiSupport: "AI Support",
+        aiSupport: "Kweza Support",
         assignedAlerts: "Assigned Alerts",
         statistics: "Statistics",
         settings: "Settings",
@@ -60,7 +61,7 @@ const translations = {
         logout: "Déconnexion",
         needHelp: "Besoin d'aide ?",
         helpDescription: "Contactez notre assistant IA pour toute question.",
-        aiSupport: "Support IA",
+        aiSupport: "Support Kweza",
         assignedAlerts: "Alertes Assignées",
         statistics: "Statistiques",
         settings: "Paramètres",
@@ -72,7 +73,7 @@ const translations = {
         logout: "Gusohoka",
         needHelp: "Ukeneye ubufasha?",
         helpDescription: "Vugana n'umufasha wacu wa AI ku bibazo byose.",
-        aiSupport: "Ubufasha bwa AI",
+        aiSupport: "Ubufasha bwa Kweza",
         assignedAlerts: "Impuruza Nahawe",
         statistics: "Sitatisitiki",
         settings: "Igenamiterere",

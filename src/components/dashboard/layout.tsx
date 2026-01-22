@@ -81,7 +81,7 @@ const translations = {
     costManagement: "Cost Management",
     needHelp: "Need Help?",
     helpDescription: "Contact our AI assistant for support with the dispatch system.",
-    aiSupport: "AI Support",
+    aiSupport: "Kweza Support",
     moreInfo: "More Information",
     regOffice: "REG Head Office",
     howToUse: "How to Use",
@@ -115,7 +115,7 @@ const translations = {
     costManagement: "Gestion des Coûts",
     needHelp: "Besoin d'Aide ?",
     helpDescription: "Contactez notre assistant IA pour obtenir de l'aide sur le système.",
-    aiSupport: "Support IA",
+    aiSupport: "Support Kweza",
     moreInfo: "Plus d'Informations",
     regOffice: "Siège de REG",
     howToUse: "Comment Utiliser",
@@ -149,7 +149,7 @@ const translations = {
     costManagement: "Igenzura ry'ibiciro",
     needHelp: "Ukeneye ubufasha?",
     helpDescription: "Vugana n'umufasha wacu wa AI kugirango ugobwe.",
-aiSupport: "Ubufasha bwa AI",
+    aiSupport: "Ubufasha bwa Kweza",
     moreInfo: "Amakuru y'inyongera",
     regOffice: "Ibiro bikuru bya REG",
     howToUse: "Uko bikoreshwa",
@@ -558,6 +558,7 @@ export function KwezaPowerDashboard({ children, onExternalLanguageChange }: Kwez
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuLabel>{t.myAccount}</DropdownMenuLabel>
+              <DropdownMenuSeparator />
               <DropdownMenuItem onSelect={() => router.push('/profile')}>{t.profile}</DropdownMenuItem>
               <DropdownMenuItem>{t.settings}</DropdownMenuItem>
               <DropdownMenuItem>{t.support}</DropdownMenuItem>

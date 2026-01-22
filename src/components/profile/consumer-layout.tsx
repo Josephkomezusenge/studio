@@ -200,7 +200,7 @@ export function ConsumerDashboardLayout({ children }: { children: React.ReactNod
           <div className="mt-auto p-4 space-y-4">
             <Card>
               <CardHeader className="p-2 pt-0 md:p-4">
-                <CardTitle>AI Support</CardTitle>
+                <CardTitle>Kweza Support</CardTitle>
                 <CardDescription>
                   Have questions? Ask our AI assistant for help.
                 </CardDescription>
@@ -297,7 +297,7 @@ export function ConsumerDashboardLayout({ children }: { children: React.ReactNod
               <div className="mt-auto">
                 <Card>
                   <CardHeader>
-                    <CardTitle>AI Support</CardTitle>
+                    <CardTitle>Kweza Support</CardTitle>
                     <CardDescription>
                       Have questions? Ask our AI assistant for help.
                     </CardDescription>
