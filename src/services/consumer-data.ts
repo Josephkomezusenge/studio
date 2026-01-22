@@ -208,6 +208,66 @@ let consumers: Consumer[] = [
         phoneNumber: '0788000005',
         createdAt: subMonths(new Date(), 12),
         incidents: []
+    },
+    {
+        id: 'METER-006',
+        name: 'Charlie Davis',
+        location: 'Remera, Kigali',
+        gpsData: '1.9630° S, 30.1030° E',
+        meterReadings: [800, 820, 830, 835, 840, 845, 850],
+        normalConsumptionPattern: [20, 10, 5, 5, 5, 5, 5],
+        status: 'Alert',
+        balance: 42.8,
+        phoneNumber: '0788000006',
+        createdAt: subMonths(new Date(), 4),
+        incidents: [
+            {
+                id: 'CASE-90001',
+                date: '2024-07-25',
+                status: 'Pending',
+                report: 'Suspiciously consistent low readings despite being a high-traffic commercial property. Possible meter tampering or bypass.',
+                meterId: 'METER-006',
+                location: 'Remera, Kigali'
+            }
+        ]
+    },
+    {
+        id: 'METER-007',
+        name: 'Diana Evans',
+        location: 'Nyamirambo, Kigali',
+        gpsData: '1.9706° S, 30.0500° E',
+        meterReadings: [2500, 2550, 2600, 2650, 2700, 2750, 2800],
+        normalConsumptionPattern: [50, 50, 50, 50, 50, 50, 50],
+        status: 'Active',
+        balance: 180.2,
+        phoneNumber: '0788000007',
+        createdAt: subMonths(new Date(), 8),
+        incidents: [
+            {
+                id: 'CASE-90002',
+                date: '2024-07-24',
+                status: 'In Progress',
+                report: 'Meter connection appears to have been illegally re-routed to bypass the main meter. High energy signature detected off-meter.',
+                meterId: 'METER-007',
+                location: 'Nyamirambo, Kigali',
+                assignedTechnician: 'Peter M.',
+                assignmentDate: '2024-07-25',
+                resolutionDeadline: '2024-08-01',
+            }
+        ]
+    },
+    {
+        id: 'METER-008',
+        name: 'Frank Green',
+        location: 'Kibagabaga, Kigali',
+        gpsData: '1.9546° S, 30.1219° E',
+        meterReadings: [400, 410, 415, 420, 425, 430, 435],
+        normalConsumptionPattern: [10, 5, 5, 5, 5, 5, 5],
+        status: 'Active',
+        balance: 99.0,
+        phoneNumber: '0788000008',
+        createdAt: subMonths(new Date(), 5),
+        incidents: []
     }
 ];
 
